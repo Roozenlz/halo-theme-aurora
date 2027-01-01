@@ -7,7 +7,7 @@
         </style>
         <ul id="post_tab" th:if="${type=='tag'}" th:with="tags = ${tagFinder.listAll()}" class="tab"
             style="z-index: 9;">
-            <li onclick="javascript:window.location.href='/#article-list'" th:classappend="${tag==null}?'active':''">
+            <li th:data-href="@{/#article-list}" onclick="window.location.href=this.dataset.href" th:classappend="${tag==null}?'active':''">
                 <span class="tab-span first-tab" style="">全部</span>
             </li>
             <li th:each="tagItem : ${tags}"
@@ -19,7 +19,7 @@
         </ul>
         <ul id="post_tab" th:if="${type=='category'}" th:with="categories = ${categoryFinder.listAll()}" class="tab"
             style="z-index: 9;">
-            <li onclick="javascript:window.location.href='/#article-list'"
+            <li th:data-href="@{/#article-list}" onclick="window.location.href=this.dataset.href"
                 th:classappend="${category==null}?'active':''">
                 <span class="tab-span first-tab" style="">全部</span>
             </li>

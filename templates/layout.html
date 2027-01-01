@@ -5,7 +5,7 @@
     <th:block th:replace="~{modules/head :: head(htmlType = ${htmlType})}"></th:block>
     <title th:text="${title}"></title>
 </head>
-<body id="body-container" th:with="ASSETS='/themes/theme-aurora/assets'">
+<body id="body-container" th:with="ASSETS=@{/assets}">
     <noscript>
         <strong>We're sorry but this app doesn't work properly without JavaScript enabled. Please enable it to
             continue.</strong>
@@ -540,5 +540,6 @@
         //代码块
         btf.addPrismTool()
     </script>
+    <halo:footer />
 </body>
 </html>

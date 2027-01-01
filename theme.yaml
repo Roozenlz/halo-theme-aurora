@@ -14,4 +14,4 @@ spec:
   settingName: "theme-aurora-setting"
   configMapName: "theme-aurora-configMap"
   version: "1.0.3"
-  require: ">=2.8.0"
+  requires: ">=2.28.0"
