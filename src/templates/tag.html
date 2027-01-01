@@ -1,0 +1,31 @@
+<!doctype html>
+<th:block
+  xmlns:th="https://www.thymeleaf.org"
+  th:replace="~{layout :: shell(head = ~{::head}, content = ~{::body}, bodyClass = 'aurora-page aurora-page--tag')}"
+>
+  <head th:remove="tag">
+    <title th:text="|${tag.spec.displayName} - #{aurora.page.tags} - ${site.title}|"></title>
+    <script src="/src/scripts/pages/tag.ts" type="module"></script>
+  </head>
+  <body th:remove="tag">
+    <th:block
+      th:replace="~{modules/common/banner :: banner(${theme.config.top?.tag_img}, #{aurora.page.tags}, ${tag.spec.displayName})}"
+    ></th:block>
+    <div class="aurora-container space-y-8">
+      <div th:with="allTags=${tagFinder.listAll()}" class="aurora-surface">
+        <div class="aurora-chip-list">
+          <a
+            class="aurora-chip"
+            th:each="t : ${allTags}"
+            th:classappend="${t.spec.displayName == tag.spec.displayName ? ' is-active' : ''}"
+            th:href="@{${t.status.permalink}}"
+            th:text="${t.spec.displayName}"
+          ></a>
+        </div>
+      </div>
+      <div
+        th:replace="~{macro/post-grid :: post-grid(${posts}, ${theme.config.article?.tag_number ?: 2}, true, ${theme.config.sidebar?.widgets?.tagWidgets})}"
+      ></div>
+    </div>
+  </body>
+</th:block>

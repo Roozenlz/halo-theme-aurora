@@ -1,0 +1,69 @@
+<html
+  xmlns:th="https://www.thymeleaf.org"
+  th:fragment="shell (head, content, bodyClass)"
+  th:lang="${#locale.toLanguageTag}"
+  class="color-scheme-auto"
+  th:class="${theme.config.appearance?.theme_mode == 'dark' ? 'color-scheme-dark' : (theme.config.appearance?.theme_mode == 'light' ? 'color-scheme-light' : 'color-scheme-auto')}"
+  th:attr="data-theme=${theme.config.appearance?.theme_mode == 'dark' ? 'dark' : 'light'},data-color-scheme=${#strings.defaultString(theme.config.appearance?.theme_mode, 'auto')}"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Only fall back to site title when caller did not supply a head fragment -->
+    <title th:if="${head == null}" th:text="${site.title}"></title>
+    <th:block th:replace="~{modules/common/seo :: head}"></th:block>
+
+    <!-- Inline theme boot prevents flash of wrong color-scheme before module scripts load -->
+    <script th:inline="javascript">
+      (function () {
+        var defaultMode = /*[[${#strings.defaultString(theme.config.appearance?.theme_mode, 'auto')}]]*/ "auto";
+        if (defaultMode !== "light" && defaultMode !== "dark" && defaultMode !== "auto") defaultMode = "auto";
+        var stored = null;
+        try {
+          stored = localStorage.getItem("aurora-theme-mode") || localStorage.getItem("data-theme");
+        } catch (e) {}
+        var pref = stored === "light" || stored === "dark" || stored === "auto" ? stored : defaultMode;
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var effective = pref === "auto" ? (prefersDark ? "dark" : "light") : pref;
+        var root = document.documentElement;
+        root.setAttribute("data-theme", effective);
+        root.setAttribute("data-color-scheme", pref);
+        root.classList.remove("color-scheme-auto", "color-scheme-dark", "color-scheme-light");
+        root.classList.add("color-scheme-" + pref);
+        window.auroraConfig = { themeMode: defaultMode };
+      })();
+    </script>
+
+    <script th:inline="javascript" th:if="${theme.config.code?.enable != false}">
+      window.auroraCodeConfig = {
+        enabled: /*[[${theme.config.code?.enable != false}]]*/ true,
+        showTitle: /*[[${theme.config.code?.enable_title != false}]]*/ true,
+        showDivider: /*[[${theme.config.code?.enable_hr != false}]]*/ true,
+        showLineNumbers: /*[[${theme.config.code?.enable_line == true}]]*/ false,
+        showCopy: /*[[${theme.config.code?.enable_copy != false}]]*/ true,
+        showExpander: /*[[${theme.config.code?.enable_expander != false}]]*/ true,
+        enableHeightLimit: /*[[${theme.config.code?.enable_height_limit == true}]]*/ false,
+        heightLimit: /*[[${#strings.isEmpty(theme.config.code?.height_limit) ? 300 : theme.config.code.height_limit}]]*/ 300,
+      };
+    </script>
+
+    <script src="/src/scripts/main.ts" type="module"></script>
+    <th:block th:if="${head != null}" th:insert="${head}"></th:block>
+  </head>
+  <body th:lang="${#locale.toLanguageTag}">
+    <div class="aurora-page" th:classappend="${bodyClass != null ? ' ' + bodyClass : ''}">
+      <th:block th:replace="~{modules/common/navbar :: navbar}"></th:block>
+
+      <main class="aurora-content-wrap flex-1">
+        <th:block th:replace="${content}"></th:block>
+      </main>
+
+      <th:block th:replace="~{modules/common/footer :: footer}"></th:block>
+    </div>
+
+    <th:block th:replace="~{modules/common/navigator :: navigator}"></th:block>
+
+    <halo:footer />
+  </body>
+</html>

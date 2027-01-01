@@ -1,0 +1,49 @@
+<!doctype html>
+<th:block
+  xmlns:th="https://www.thymeleaf.org"
+  th:replace="~{layout :: shell(head = ~{::head}, content = ~{::body}, bodyClass = 'aurora-page aurora-page--moment')}"
+>
+  <head th:remove="tag">
+    <title th:text="|瞬间详情 - ${site.title}|"></title>
+    <script src="/src/scripts/pages/moment.ts" type="module"></script>
+  </head>
+  <body th:remove="tag">
+    <th:block
+      th:replace="~{modules/common/banner :: banner(${theme.config.top?.moments_img}, #{aurora.page.moments}, #{aurora.page.moments})}"
+    ></th:block>
+    <div
+      class="aurora-container"
+      th:with="hasMomentsPlugin=${pluginFinder != null and pluginFinder.available('PluginMoments', '>=1.14.0')}"
+    >
+      <th:block th:if="${!hasMomentsPlugin or moment == null}">
+        <div th:replace="~{modules/common/plugin-empty :: pluginEmpty('PluginMoments')}"></div>
+      </th:block>
+      <article
+        th:if="${hasMomentsPlugin and moment != null}"
+        class="aurora-surface mx-auto max-w-3xl"
+        th:with="c=${moment.spec.content}"
+      >
+        <p
+          class="text-xs text-[var(--aurora-text-dim)]"
+          th:if="${moment.spec.releaseTime != null}"
+          th:text="${#temporals.format(moment.spec.releaseTime, 'yyyy-MM-dd HH:mm')}"
+        ></p>
+        <div class="halo-content" th:if="${c != null and not #strings.isEmpty(c.html)}" th:utext="${c.html}"></div>
+        <div class="aurora-moment-media" th:if="${c != null and c.medium != null and not #lists.isEmpty(c.medium)}">
+          <th:block th:each="media : ${c.medium}">
+            <img
+              th:if="${media.type != null and media.type.name == 'PHOTO'}"
+              th:src="${media.url}"
+              alt=""
+              loading="lazy"
+            />
+            <video th:if="${media.type != null and media.type.name == 'VIDEO'}" th:src="${media.url}" controls></video>
+          </th:block>
+        </div>
+        <div class="mt-6">
+          <a class="aurora-chip" th:href="@{/moments}">← <span th:text="#{aurora.page.moments}">瞬间</span></a>
+        </div>
+      </article>
+    </div>
+  </body>
+</th:block>

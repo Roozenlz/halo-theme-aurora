@@ -1,0 +1,48 @@
+<!doctype html>
+<html
+  xmlns:th="https://www.thymeleaf.org"
+  th:lang="${#locale.toLanguageTag}"
+  th:fragment="layout (title,head,body)"
+  class="color-scheme-auto"
+  th:attr="data-theme=${theme?.config?.appearance?.theme_mode == 'dark' ? 'dark' : 'light'},data-color-scheme=${#strings.defaultString(theme?.config?.appearance?.theme_mode, 'auto')}"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title th:text="${title}"></title>
+    <link th:unless="${#strings.isEmpty(site.favicon)}" rel="icon" th:href="${site.favicon}" />
+    <th:block th:replace="~{gateway_fragments/common::basicStaticResources}"></th:block>
+    <th:block th:if="${head != null}"><th:block th:replace="${head}"></th:block></th:block>
+    <script src="/src/scripts/pages/gateway.ts" type="module"></script>
+    <style>
+      .gateway-layout-main {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        max-width: 26rem;
+        margin: 0 auto;
+      }
+      .gateway-layout-main form,
+      .gateway-layout-main .card {
+        background: var(--aurora-card);
+        color: var(--aurora-text);
+        border-color: var(--aurora-border);
+        border-radius: 1.4rem;
+        box-shadow: var(--aurora-shadow);
+      }
+    </style>
+  </head>
+  <body class="aurora-gateway-body" data-aurora-gateway>
+    <a
+      th:href="@{/}"
+      class="fixed top-5 left-5 inline-flex items-center gap-2 rounded-full border border-[var(--aurora-border)] bg-[var(--aurora-card)] px-4 py-2 text-sm text-[var(--aurora-text)] shadow"
+      th:text="#{aurora.breadcrumb.home}"
+      >首页</a
+    >
+    <main class="gateway-layout-main w-full">
+      <th:block th:replace="${body}"></th:block>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,70 @@
+<!doctype html>
+<th:block
+  xmlns:th="https://www.thymeleaf.org"
+  th:replace="~{layout :: shell(head = ~{::head}, content = ~{::body}, bodyClass = 'aurora-page aurora-page--moments')}"
+>
+  <head th:remove="tag">
+    <title th:text="|${#strings.defaultString(theme.config.title?.moments_title, '我的瞬间')} - ${site.title}|"></title>
+    <script src="/src/scripts/pages/moments.ts" type="module"></script>
+  </head>
+  <body th:remove="tag">
+    <th:block
+      th:replace="~{modules/common/banner :: banner(${theme.config.top?.moments_img}, #{aurora.page.moments}, ${#strings.defaultString(theme.config.title?.moments_title, '我的瞬间')})}"
+    ></th:block>
+
+    <div
+      class="aurora-container"
+      th:with="hasMomentsPlugin=${pluginFinder != null and pluginFinder.available('PluginMoments', '>=1.14.0')}"
+    >
+      <th:block th:if="${!hasMomentsPlugin}">
+        <div th:replace="~{modules/common/plugin-empty :: pluginEmpty('PluginMoments')}"></div>
+      </th:block>
+
+      <section th:if="${hasMomentsPlugin}" class="aurora-surface">
+        <h2
+          class="aurora-section-heading"
+          th:text="${#strings.defaultString(theme.config.title?.moments_title, '我的瞬间')}"
+        ></h2>
+        <ul
+          class="aurora-timeline"
+          th:if="${moments != null and moments.items != null and not #lists.isEmpty(moments.items)}"
+        >
+          <li class="aurora-timeline__item" th:each="m : ${moments.items}" th:with="c=${m.spec.content}">
+            <div
+              class="aurora-timeline__date"
+              th:if="${m.spec.releaseTime != null}"
+              th:text="${#temporals.format(m.spec.releaseTime, 'yyyy-MM-dd HH:mm')}"
+            ></div>
+            <div
+              class="halo-content halo-content-sm mt-2"
+              th:if="${c != null and not #strings.isEmpty(c.html)}"
+              th:utext="${c.html}"
+            ></div>
+            <div class="aurora-moment-media" th:if="${c != null and c.medium != null and not #lists.isEmpty(c.medium)}">
+              <th:block th:each="media : ${c.medium}">
+                <img
+                  th:if="${media.type != null and media.type.name == 'PHOTO'}"
+                  th:src="${media.url}"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+                <video
+                  th:if="${media.type != null and media.type.name == 'VIDEO'}"
+                  th:src="${media.url}"
+                  controls
+                ></video>
+              </th:block>
+            </div>
+          </li>
+        </ul>
+        <div
+          class="aurora-empty"
+          th:if="${moments == null or #lists.isEmpty(moments.items)}"
+          th:text="#{aurora.page.empty}"
+        ></div>
+        <th:block th:replace="~{modules/common/pagination :: pagination(${moments})}"></th:block>
+      </section>
+    </div>
+  </body>
+</th:block>

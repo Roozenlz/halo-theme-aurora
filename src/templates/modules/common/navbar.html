@@ -1,0 +1,92 @@
+<nav
+  xmlns:th="https://www.thymeleaf.org"
+  class="aurora-topbar"
+  th:fragment="navbar"
+  th:with="menu=${#strings.isEmpty(theme.config.nav?.menu) ? menuFinder.getPrimary() : menuFinder.getByName(theme.config.nav.menu)}"
+>
+  <div class="aurora-container">
+    <div class="aurora-topbar__bar">
+      <a th:href="@{/}" class="aurora-brand">
+        <img
+          th:src="${site.logo != null and site.logo != '' ? site.logo : '/themes/theme-aurora/assets/img/logo.png'}"
+          th:alt="${site.title}"
+          decoding="async"
+        />
+        <span class="flex min-w-0 flex-col">
+          <span class="aurora-brand__title" th:text="${site.title}">Aurora</span>
+          <span
+            class="aurora-brand__sub"
+            th:if="${not #strings.isEmpty(site.subtitle)}"
+            th:text="${site.subtitle}"
+          ></span>
+        </span>
+      </a>
+
+      <ul class="aurora-menu hidden lg:flex" th:if="${menu != null and not #lists.isEmpty(menu.menuItems)}">
+        <li class="aurora-menu__item" th:each="item : ${menu.menuItems}">
+          <a
+            class="aurora-menu__link"
+            th:href="@{${item.status.href}}"
+            th:target="${item.spec?.target?.value}"
+            th:text="${item.status.displayName}"
+            >首页</a
+          >
+          <div class="aurora-submenu" th:if="${item.children != null and not #lists.isEmpty(item.children)}">
+            <a
+              th:each="child : ${item.children}"
+              th:href="@{${child.status.href}}"
+              th:target="${child.spec?.target?.value}"
+              th:text="${child.status.displayName}"
+            ></a>
+          </div>
+        </li>
+      </ul>
+
+      <div class="aurora-topbar__actions">
+        <button
+          type="button"
+          class="aurora-icon-btn"
+          data-aurora-search
+          th:attr="data-search-fallback=@{/search}"
+          aria-label="搜索"
+          th:title="#{aurora.nav.search}"
+        >
+          <span class="icon-[tabler--search] h-4 w-4" aria-hidden="true"></span>
+        </button>
+        <button
+          type="button"
+          class="aurora-icon-btn"
+          data-aurora-theme-toggle
+          aria-label="切换明暗主题"
+          th:title="#{aurora.nav.theme}"
+        >
+          <span class="icon-[tabler--sun] h-4 w-4" aria-hidden="true"></span>
+        </button>
+        <button
+          type="button"
+          class="aurora-icon-btn lg:hidden"
+          data-aurora-mobile-toggle
+          aria-controls="aurora-mobile-menu"
+          aria-expanded="false"
+          aria-label="菜单"
+          th:title="#{aurora.nav.menu}"
+        >
+          <span class="icon-[tabler--menu-2] h-4 w-4" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+
+    <div id="aurora-mobile-menu" class="aurora-mobile-menu lg:hidden">
+      <th:block
+        th:with="mobileMenu=${#strings.isEmpty(theme.config.nav?.appMenu) ? menu : menuFinder.getByName(theme.config.nav.appMenu)}"
+      >
+        <a
+          th:each="item : ${mobileMenu != null ? mobileMenu.menuItems : null}"
+          th:href="@{${item.status.href}}"
+          th:target="${item.spec?.target?.value}"
+          th:text="${item.status.displayName}"
+        ></a>
+      </th:block>
+    </div>
+  </div>
+</nav>

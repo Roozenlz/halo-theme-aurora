@@ -1,0 +1,20 @@
+name: CD
+
+on:
+  release:
+    types:
+      - published
+
+jobs:
+  cd:
+    # https://github.com/halo-sigs/reusable-workflows?tab=readme-ov-file#theme
+    uses: halo-sigs/reusable-workflows/.github/workflows/theme-cd.yaml@v5
+    secrets:
+      halo-pat: ${{ secrets.HALO_PAT }}
+    permissions:
+      contents: write
+    with:
+      skip-appstore-release: true
+      app-id: app-pqKNX
+      pnpm-version: 12
+      node-version: 22

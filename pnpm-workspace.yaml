@@ -1,0 +1,8 @@
+overrides:
+  vite@*: "catalog:"
+catalog:
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
+  vite-plus: 1.12.0
+minimumReleaseAgeExclude:
+  - "@fontsource/jetbrains-mono@6.0.3"
+  - vite-plugin-compression2@2.6.0

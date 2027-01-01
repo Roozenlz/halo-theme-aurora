@@ -1,0 +1,62 @@
+<!doctype html>
+<!-- Unified error template covering 400/401/403/404/500/502/503/504 and fallback codes.
+     Uses main.ts so Aurora CSS/JS & back-button handler load cleanly; omits <halo:footer /> because Halo skips footer extension replacement on error views. -->
+<html
+  xmlns:th="https://www.thymeleaf.org"
+  th:lang="${#locale.toLanguageTag}"
+  th:class="${theme.config.appearance?.theme_mode == 'dark' ? 'color-scheme-dark' : (theme.config.appearance?.theme_mode == 'light' ? 'color-scheme-light' : 'color-scheme-auto')}"
+  th:attr="data-theme=${theme.config.appearance?.theme_mode == 'dark' ? 'dark' : 'light'},data-color-scheme=${#strings.defaultString(theme.config.appearance?.theme_mode, 'auto')}"
+  th:with="
+        rawStatus=${error != null and error.status != null ? error.status.toString() : '500'},
+        statusCode=${T(java.lang.Integer).parseInt(rawStatus)},
+        statusKey=${statusCode == 400 or statusCode == 401 or statusCode == 403 or statusCode == 404 or statusCode == 500 or statusCode == 502 or statusCode == 503 or statusCode == 504 ? statusCode.toString() : 'generic'},
+        custom404=${statusCode == 404 ? theme.config.other?.error_404?.subtitle : null},
+        custom500=${statusCode == 500 ? theme.config.other?.error_500?.subtitle : null},
+        heading=${statusKey == '400' ? '请求参数有误' : (statusKey == '401' ? '请先登录后访问' : (statusKey == '403' ? '没有权限访问此页面' : (statusKey == '404' ? '页面不存在或已被移除' : (statusKey == '500' ? '服务器内部错误' : (statusKey == '502' ? '网关暂时不可用' : (statusKey == '503' ? '服务暂时不可用' : (statusKey == '504' ? '网关响应超时' : '请求暂时无法处理')))))))},
+        subtitle=${custom404 != null and custom404 != '' ? custom404 : (custom500 != null and custom500 != '' ? custom500 : (statusKey == '400' ? '请求参数不正确，请检查访问地址后重试。' : (statusKey == '401' ? '请先登录站点账号后再访问该页面。' : (statusKey == '403' ? '当前账号无权查看该内容，可返回首页继续浏览。' : (statusKey == '404' ? '你访问的页面可能已被删除、移动，或地址拼写有误。' : '服务器暂时无法完成请求，请稍后重试或返回首页继续浏览。')))))}
+      "
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex,follow" />
+    <title th:text="|${statusCode} ${heading} - ${site.title}|">404</title>
+    <script src="/src/scripts/main.ts" type="module"></script>
+    <script src="/src/scripts/pages/error.ts" type="module"></script>
+  </head>
+  <body>
+    <main class="aurora-gateway-body">
+      <section
+        class="aurora-gateway-card text-center"
+        data-aurora-error-code="404"
+        th:attr="data-aurora-error-code=${statusCode}"
+      >
+        <p
+          class="m-0 bg-clip-text text-7xl font-extrabold text-transparent"
+          style="background-image: var(--aurora-gradient)"
+          th:text="${statusCode}"
+        >
+          404
+        </p>
+        <h1 class="mt-4 mb-2 text-2xl font-bold text-[var(--aurora-heading)]" th:text="${heading}">页面不存在</h1>
+        <p class="m-0 text-sm text-[var(--aurora-text-dim)]" th:text="${subtitle}"></p>
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            class="aurora-chip cursor-pointer"
+            data-aurora-history-back
+            th:text="#{aurora.action.goBack}"
+          >
+            返回上一页
+          </button>
+          <a
+            th:href="@{/}"
+            class="aurora-chip !bg-[var(--aurora-accent)] !text-white"
+            th:text="#{aurora.action.backHome}"
+            >返回首页</a
+          >
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

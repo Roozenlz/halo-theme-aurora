@@ -1,0 +1,36 @@
+<!doctype html>
+<th:block
+  xmlns:th="https://www.thymeleaf.org"
+  th:replace="~{layout :: shell(head = ~{::head}, content = ~{::body}, bodyClass = 'aurora-page aurora-page--page')}"
+>
+  <head th:remove="tag">
+    <title th:text="|${singlePage.spec.title} - ${site.title}|"></title>
+    <script src="/src/scripts/pages/page.ts" type="module"></script>
+  </head>
+  <body th:remove="tag">
+    <th:block
+      th:replace="~{modules/common/banner :: banner(${singlePage.spec?.cover}, ${singlePage.spec.title}, ${singlePage.spec.title})}"
+    ></th:block>
+
+    <div class="aurora-container">
+      <div class="aurora-main-grid">
+        <article class="aurora-surface min-w-0">
+          <div class="aurora-article-meta" th:if="${singlePage.spec.publishTime != null}">
+            <span th:text="${#temporals.format(singlePage.spec.publishTime, 'yyyy-MM-dd')}"></span>
+          </div>
+          <!-- Fixed: no longer imports links.css on single pages; uses halo-content for content-css tokens -->
+          <div class="halo-content post-content" th:utext="${singlePage.content?.content}"></div>
+
+          <th:block
+            th:replace="~{modules/comment/comment :: comment('content.halo.run', 'SinglePage', ${singlePage.metadata.name}, ${singlePage.spec.allowComment})}"
+          ></th:block>
+        </article>
+
+        <aside
+          class="aurora-aside hidden lg:flex"
+          th:replace="~{modules/aside/aside :: aside(${theme.config.sidebar?.widgets?.pageWidgets ?: 'profile,tags'})}"
+        ></aside>
+      </div>
+    </div>
+  </body>
+</th:block>

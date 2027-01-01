@@ -1,0 +1,8 @@
+@import "tailwindcss";
+@import "@halo-dev/content-css/content.css";
+
+@source "../templates/**/*.html";
+@source "../components/**/*.html";
+@source "../scripts/**/*.ts";
+
+@plugin "@iconify/tailwind4";

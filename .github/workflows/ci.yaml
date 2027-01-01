@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run checks & unit tests
+        run: |
+          pnpm exec vp lint
+          pnpm exec vp test run
+
+      - name: Build theme & package ZIP
+        run: |
+          pnpm exec vp run verify:structure
+          pnpm exec vp run build
+          pnpm exec vp run verify:build
+
+      - name: Verify ZIP hygiene
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const { execFileSync } = require("node:child_process");
+            const zips = fs.readdirSync("dist").filter(f => f.endsWith(".zip"));
+            if (zips.length === 0) throw new Error("No ZIP produced in dist/");
+            const list = execFileSync("unzip", ["-Z1", "dist/" + zips[0]], { encoding: "utf8" }).split(/\r?\n/).filter(Boolean);
+            for (const req of [
+              "theme.yaml",
+              "settings.yaml",
+              "annotations.yaml",
+              "templates/layout.html",
+              "templates/index.html",
+              "templates/error/error.html",
+              "templates/assets/LICENSE.txt",
+              "templates/assets/img/logo.png",
+              "templates/assets/img/default-cover.jpg",
+              "templates/assets/img/ObsidianestLogo.png",
+            ]) {
+              if (!list.includes(req)) throw new Error("Missing from ZIP: " + req);
+            }
+            for (const bad of ["pnpm-lock.yaml", "pnpm-workspace.yaml", "package.json", "vite.config.ts", "tsconfig.json"]) {
+              if (list.includes(bad)) throw new Error("Forbidden file in ZIP: " + bad);
+            }
+            if (list.some(f => f.startsWith("src/") || f.startsWith("node_modules/") || f.startsWith("plugins/") || f.startsWith("scripts/") || f.startsWith("docs/"))) {
+              throw new Error("Development files leaked into ZIP");
+            }
+            console.log("ZIP OK:", zips[0], list.length, "entries");
+          '

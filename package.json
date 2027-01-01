@@ -1,6 +1,44 @@
 {
-  "name": "halo-theme-aurora",
-  "version": "1.0.3",
+  "name": "theme-aurora",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Halo-Theme-Aurora 2.0 — build-based Halo >=2.28 theme powered by Vite+ and Tailwind CSS v4",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "clean:templates": "node -e \"import('node:fs').then(fs => fs.rmSync('templates', { recursive: true, force: true }))\"",
+    "build": "vp run clean:templates && tsc && vp build && node scripts/copy-license.mjs && node scripts/package-theme.mjs",
+    "postbuild": "node scripts/copy-license.mjs",
+    "build-only": "vp run clean:templates && tsc && vp build",
+    "postbuild-only": "node scripts/copy-license.mjs",
+    "dev": "vp build --watch",
+    "postdev": "node scripts/copy-license.mjs",
+    "package": "node scripts/copy-license.mjs && node scripts/package-theme.mjs",
+    "verify:structure": "node scripts/verify-structure.mjs",
+    "verify:build": "node scripts/verify-build-output.mjs",
+    "skills:bind": "node scripts/bind-skills.mjs",
+    "prepare": "vp config"
+  },
   "dependencies": {
-  }
+    "@fontsource/jetbrains-mono": "^6.0.3",
+    "@fontsource/rubik": "^6.0.1",
+    "@halo-dev/content-css": "2.28.0",
+    "prismjs": "^1.30.0"
+  },
+  "devDependencies": {
+    "@halo-dev/theme-package-cli": "^1.2.0",
+    "@iconify-json/simple-icons": "^1.2.108",
+    "@iconify-json/tabler": "^1.2.56",
+    "@iconify/tailwind4": "^1.2.3",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^22.20.5",
+    "@types/prismjs": "^1.26.5",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "vite": "catalog:",
+    "vite-plugin-compression2": "^2.6.0",
+    "vite-plugin-sri3": "^2.0.0",
+    "vite-plus": "catalog:"
+  },
+  "packageManager": "pnpm@12.31.0"
 }

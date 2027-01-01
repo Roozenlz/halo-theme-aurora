@@ -1,0 +1,19 @@
+# 默认按文本自动识别，仓库与工作区统一使用 LF 换行符
+* text=auto eol=lf
+
+# Windows 批处理脚本保留 CRLF 以确保命令解析正常
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# 常见二进制资源禁止换行符转换
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.zip binary
+*.jar binary

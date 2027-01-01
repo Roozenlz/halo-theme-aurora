@@ -1,0 +1,84 @@
+<!doctype html>
+<th:block
+  xmlns:th="https://www.thymeleaf.org"
+  th:replace="~{layout :: shell(head = ~{::head}, content = ~{::body}, bodyClass = 'aurora-page aurora-page--post')}"
+>
+  <head th:remove="tag">
+    <title th:text="|${post.spec.title} - ${site.title}|"></title>
+    <script src="/src/scripts/pages/post.ts" type="module"></script>
+  </head>
+  <body th:remove="tag">
+    <th:block
+      th:replace="~{modules/common/banner :: banner(${post.spec?.cover}, ${bannerCrumb}, ${post.spec.title})}"
+      th:with="bannerCrumb=${post.categories != null and not #lists.isEmpty(post.categories) ? post.categories[0].spec.displayName : 'Post'}"
+    ></th:block>
+
+    <div class="aurora-container">
+      <div class="aurora-main-grid">
+        <article class="aurora-surface min-w-0">
+          <div class="aurora-chip-list mb-4">
+            <a
+              class="aurora-chip"
+              th:each="cat : ${post.categories}"
+              th:href="@{${cat.status.permalink}}"
+              th:text="${cat.spec.displayName}"
+            ></a>
+            <span class="aurora-chip" th:each="t : ${post.tags}" th:text="'#' + ${t.spec.displayName}"></span>
+          </div>
+
+          <div class="aurora-article-meta">
+            <img
+              th:src="${post.owner?.avatar != null and post.owner.avatar != '' ? post.owner.avatar : (site.logo ?: '/themes/theme-aurora/assets/img/logo.png')}"
+              th:alt="${post.owner?.displayName}"
+            />
+            <a
+              th:if="${post.owner?.permalink != null}"
+              th:href="@{${post.owner.permalink}}"
+              th:text="${post.owner.displayName}"
+            ></a>
+            <span
+              th:unless="${post.owner?.permalink != null}"
+              th:text="${post.owner?.displayName ?: post.spec.owner}"
+            ></span>
+            <span th:if="${post.spec.publishTime != null}"
+              ><span th:text="#{aurora.post.publishedAt}">发布于</span>
+              <time th:text="${#temporals.format(post.spec.publishTime, 'yyyy-MM-dd')}"></time
+            ></span>
+            <span th:if="${post.stats != null}" th:text="'👁 ' + ${post.stats.visit ?: 0}"></span>
+          </div>
+
+          <!-- Halo-processed rich text; sanitized upstream by Halo -->
+          <div class="halo-content post-content" th:utext="${post.content.content}"></div>
+
+          <nav class="aurora-prev-next" th:with="nav=${postFinder.cursor(post.metadata.name)}" aria-label="相邻文章">
+            <div class="aurora-surface !p-4" th:if="${nav != null and nav.hasPrevious()}">
+              <p class="m-0 text-xs text-[var(--aurora-text-dim)]" th:text="#{aurora.post.prev}"></p>
+              <a
+                class="text-sm font-semibold"
+                th:href="@{${nav.previous.status.permalink}}"
+                th:text="${nav.previous.spec.title}"
+              ></a>
+            </div>
+            <div class="aurora-surface !p-4 md:text-right" th:if="${nav != null and nav.hasNext()}">
+              <p class="m-0 text-xs text-[var(--aurora-text-dim)]" th:text="#{aurora.post.next}"></p>
+              <a
+                class="text-sm font-semibold"
+                th:href="@{${nav.next.status.permalink}}"
+                th:text="${nav.next.spec.title}"
+              ></a>
+            </div>
+          </nav>
+
+          <th:block
+            th:replace="~{modules/comment/comment :: comment('content.halo.run', 'Post', ${post.metadata.name}, ${post.spec.allowComment})}"
+          ></th:block>
+        </article>
+
+        <aside
+          class="aurora-aside hidden lg:flex"
+          th:replace="~{modules/aside/aside :: aside(${theme.config.sidebar?.widgets?.postWidgets ?: 'profile,toc'})}"
+        ></aside>
+      </div>
+    </div>
+  </body>
+</th:block>

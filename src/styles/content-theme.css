@@ -1,0 +1,176 @@
+/* Aurora mapping onto @halo-dev/content-css (--halo-content-* tokens) */
+.halo-content {
+  --halo-content-font-sans: var(--aurora-font-sans);
+  --halo-content-font-mono: var(--aurora-font-mono);
+  --halo-content-font-size: 1rem;
+  --halo-content-line-height: 1.85;
+  --halo-content-text: var(--aurora-text);
+  --halo-content-heading: var(--aurora-heading);
+  --halo-content-muted: var(--aurora-text-dim);
+  --halo-content-link: var(--aurora-accent);
+  --halo-content-link-hover: var(--aurora-accent-pink);
+  --halo-content-border: var(--aurora-border);
+  --halo-content-surface: var(--aurora-surface-soft);
+  --halo-content-surface-subtle: color-mix(in srgb, var(--aurora-text) 4%, transparent);
+  --halo-content-surface-strong: var(--aurora-card);
+  --halo-content-code-bg: color-mix(in srgb, var(--aurora-accent-cyan) 12%, transparent);
+  --halo-content-code-border: color-mix(in srgb, var(--aurora-accent-cyan) 24%, transparent);
+  --halo-content-code-text: var(--aurora-accent-cyan);
+  --halo-content-code-block-bg: var(--aurora-code-bg);
+  --halo-content-code-block-text: var(--aurora-code-text);
+  --halo-content-quote-border: var(--aurora-accent-pink);
+  --halo-content-quote-bg: linear-gradient(90deg, rgba(255, 0, 153, 0.08), rgba(84, 51, 255, 0.03));
+  --halo-content-table-border: var(--aurora-border);
+  --halo-content-table-header-bg: var(--aurora-surface-soft);
+  --halo-content-table-stripe-bg: color-mix(in srgb, var(--aurora-text) 3%, transparent);
+  --halo-content-radius: 0.85rem;
+}
+
+.halo-content pre {
+  position: relative;
+  border-radius: 0.85rem;
+  border: 1px solid var(--aurora-border);
+  box-shadow: 0 12px 32px -18px rgba(15, 23, 42, 0.55);
+}
+
+.halo-content pre > code {
+  font-family: var(--aurora-font-mono);
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+
+/* Optional theme code-block toolbar */
+.aurora-code-wrap {
+  position: relative;
+  margin: 1.4rem 0;
+}
+.aurora-code-wrap > pre {
+  margin: 0 !important;
+}
+.aurora-code-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0.9rem;
+  font-size: 0.78rem;
+  font-family: var(--aurora-font-mono);
+  background: color-mix(in srgb, var(--aurora-code-bg) 92%, white 8%);
+  color: var(--aurora-code-text);
+  border: 1px solid var(--aurora-border);
+  border-bottom: 0;
+  border-radius: 0.85rem 0.85rem 0 0;
+}
+.aurora-code-wrap:has(.aurora-code-toolbar) > pre {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  margin-top: 0 !important;
+}
+.aurora-code-toolbar.is-divider {
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+}
+.aurora-code-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.aurora-code-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 0.45rem;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.75rem;
+  color: inherit;
+  opacity: 0.85;
+  cursor: pointer;
+  background: rgba(148, 163, 184, 0.14);
+  border: 0;
+}
+.aurora-code-btn:hover {
+  opacity: 1;
+  background: rgba(36, 198, 220, 0.24);
+}
+.aurora-code-wrap.is-collapsed > pre {
+  max-height: 0 !important;
+  overflow: hidden !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  margin: 0 !important;
+  border-width: 0 !important;
+}
+.aurora-code-wrap.is-height-limited:not(.is-expanded) > pre {
+  max-height: var(--aurora-code-max-height, 300px);
+  overflow: hidden;
+}
+.aurora-code-expand-bar {
+  display: block;
+  width: 100%;
+  padding: 0.35rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--aurora-accent-cyan);
+  background: var(--aurora-code-bg);
+  border: 1px solid var(--aurora-border);
+  border-top: 0;
+  border-radius: 0 0 0.85rem 0.85rem;
+  cursor: pointer;
+}
+
+/* Lightweight Prism token palette (only applied to non-plugin Prism markup) */
+.aurora-prism .token.comment,
+.aurora-prism .token.prolog,
+.aurora-prism .token.doctype,
+.aurora-prism .token.cdata {
+  color: #7f8c98;
+}
+.aurora-prism .token.punctuation {
+  color: #a5b4fc;
+}
+.aurora-prism .token.property,
+.aurora-prism .token.tag,
+.aurora-prism .token.boolean,
+.aurora-prism .token.number,
+.aurora-prism .token.constant,
+.aurora-prism .token.symbol {
+  color: #ff7ab8;
+}
+.aurora-prism .token.selector,
+.aurora-prism .token.attr-name,
+.aurora-prism .token.string,
+.aurora-prism .token.char,
+.aurora-prism .token.builtin,
+.aurora-prism .token.inserted {
+  color: #24c6dc;
+}
+.aurora-prism .token.operator,
+.aurora-prism .token.entity,
+.aurora-prism .token.url {
+  color: #c4b6ff;
+}
+.aurora-prism .token.atrule,
+.aurora-prism .token.attr-value,
+.aurora-prism .token.keyword {
+  color: #a78bfa;
+}
+.aurora-prism .token.function,
+.aurora-prism .token.class-name {
+  color: #fbbf24;
+}
+.aurora-prism .token.regex,
+.aurora-prism .token.important,
+.aurora-prism .token.variable {
+  color: #34d399;
+}
+
+.aurora-line-numbers > code {
+  counter-reset: aurora-line;
+}
+.aurora-line-numbers .aurora-line-num {
+  display: inline-block;
+  width: 2.2rem;
+  margin-right: 0.9rem;
+  text-align: right;
+  opacity: 0.45;
+  user-select: none;
+}

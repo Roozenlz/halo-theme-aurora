@@ -1,0 +1,62 @@
+<footer
+  xmlns:th="https://www.thymeleaf.org"
+  class="aurora-footer"
+  th:fragment="footer"
+  th:with="stats=${siteStatsFinder.getStats()}"
+>
+  <div class="aurora-footer__stripe"></div>
+  <div class="aurora-container aurora-footer__inner">
+    <div class="space-y-2 text-center lg:text-left">
+      <p class="m-0">
+        ©
+        <th:block
+          th:if="${not #strings.isEmpty(theme.config.basics?.siteStartTime)}"
+          th:text="${#strings.arraySplit(theme.config.basics.siteStartTime, '-')[0]} + ' - '"
+        ></th:block>
+        <span th:text="${#temporals.format(#temporals.createNow(), 'yyyy')}">2026</span>
+        <strong class="font-bold text-[var(--aurora-heading)]" th:text="${site.title}"></strong>.
+        <span th:text="#{aurora.footer.rights}">版权所有</span>
+      </p>
+      <p class="m-0">
+        <span th:text="#{aurora.footer.poweredBy}">驱动支持</span>
+        <a href="https://halo.run" target="_blank" rel="noopener">Halo</a> &amp;
+        <span th:text="#{aurora.footer.themedBy}">主题</span>
+        <a href="https://github.com/Roozenlz/halo-theme-aurora" target="_blank" rel="noopener">Aurora</a>
+      </p>
+      <p class="m-0 flex flex-wrap justify-center gap-3 text-xs lg:justify-start">
+        <a
+          th:if="${not #strings.isEmpty(theme.config.basics?.icp)}"
+          href="https://beian.miit.gov.cn/"
+          target="_blank"
+          rel="noopener"
+          th:text="${theme.config.basics.icp}"
+        ></a>
+        <a
+          th:if="${not #strings.isEmpty(theme.config.basics?.gongan)}"
+          href="https://www.beian.gov.cn/portal/registerSystemInfo"
+          target="_blank"
+          rel="noopener"
+          th:text="${theme.config.basics.gongan}"
+        ></a>
+      </p>
+    </div>
+
+    <div class="space-y-1.5 text-center text-xs lg:text-left">
+      <div><span th:text="#{aurora.footer.visits}">浏览次数</span>：<strong th:text="${stats.visit}">0</strong></div>
+      <div th:if="${not #strings.isEmpty(theme.config.basics?.siteStartTime)}">
+        <span th:text="#{aurora.footer.since}">建站日期</span>：<span
+          th:text="${theme.config.basics.siteStartTime}"
+        ></span>
+      </div>
+    </div>
+
+    <div class="flex justify-center">
+      <img
+        th:src="${site.logo != null and site.logo != '' ? site.logo : '/themes/theme-aurora/assets/img/ObsidianestLogo.png'}"
+        th:alt="${site.title}"
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+  </div>
+</footer>
