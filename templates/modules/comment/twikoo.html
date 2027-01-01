@@ -11,11 +11,11 @@
         <div id="twikoo-wrap"></div>
     </div>
 
-    <script>(() => {
+    <script th:inline="javascript">(() => {
         const init = () => {
             twikoo.init(Object.assign({
                 el: '#twikoo-wrap',
-                envId: "[(${theme.config.comments.twikoos.envId})]",
+                envId: [[${theme.config.comments.twikoos.envId}]],
                 region: ''
             }, null))
         }
@@ -29,7 +29,7 @@
                 setTimeout(runFn, 0)
                 return
             }
-            $.getScript("/themes/theme-aurora/assets/libs/twikoo/twikoo.all.min.js").then(runFn)
+            $.getScript(/*[[@{/assets/libs/twikoo/twikoo.all.min.js}]]*/ '').then(runFn)
         }
 
         if ('Twikoo' === 'Twikoo' || !false) {

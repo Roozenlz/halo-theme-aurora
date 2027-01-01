@@ -1,7 +1,7 @@
 apiVersion: v1alpha1
 kind: AnnotationSetting
 metadata:
-  generateName: annotation-setting-
+  name: theme-aurora-link-group-annotation
 spec:
   targetRef:
     group: "core.halo.run"
@@ -23,7 +23,7 @@ spec:
 apiVersion: v1alpha1
 kind: AnnotationSetting
 metadata:
-  generateName: annotation-setting-
+  name: theme-aurora-link-annotation
 spec:
   targetRef:
     group: "core.halo.run"
@@ -39,4 +39,3 @@ spec:
       name: "labelColor"
       value: "#425AEF"
       label: "标签颜色"
----

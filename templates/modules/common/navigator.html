@@ -49,7 +49,7 @@
                     </svg>
                 </div>
                 <span class="Ob-Navigator-tips">打开菜单</span></li>
-            <li id="Ob-Navigator-home" onclick="javascript:window.location.href='/'"
+            <li id="Ob-Navigator-home" th:data-href="@{/}" onclick="window.location.href=this.dataset.href"
                 style="background: linear-gradient(130deg, rgb(36, 198, 220), rgb(84, 51, 255) 41.07%, rgb(255, 0, 153) 76.05%);">
                 <div>
                     <svg class="svg-icon text-ob-bright">

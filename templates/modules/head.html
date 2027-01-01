@@ -6,7 +6,6 @@
     <meta charset="UTF-8"/>
     <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2"/>
-    <link rel="icon" href="/favicon.ico">
     <link rel="stylesheet" th:href="@{/assets/css/aurora.css}">
     <script async="" rel="prefetch"
             src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"
@@ -37,7 +36,7 @@
             isHome: [[${ htmlType == 'index'}]],
             source: {
                 twikoo: {
-                    js: '/themes/theme-aurora/assets/libs/twikoo/twikoo.all.min.js',
+                    js: /*[[@{/assets/libs/twikoo/twikoo.all.min.js}]]*/ '',
                 }
             },
             prism: {
@@ -65,7 +64,7 @@
     </script>
 
     <link rel="stylesheet" href="https://cdn.staticfile.org/font-awesome/6.2.0/css/all.min.css">
-    <link rel="stylesheet" href="/themes/theme-aurora/assets/libs/iconfont/iconfont.css">
+    <link rel="stylesheet" th:href="@{/assets/libs/iconfont/iconfont.css}">
 
     <style>
         *::-webkit-scrollbar-thumb {
