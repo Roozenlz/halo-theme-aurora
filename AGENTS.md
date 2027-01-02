@@ -16,7 +16,7 @@ Halo-Theme-Aurora 2.0 是移植自 [Hexo-Theme-Aurora](https://github.com/aurora
 ## 本地环境与访问
 
 - 前台（主分支）：`http://localhost:8090/` ｜ 后台：`http://localhost:8090/console/`
-- **Worktree / Orca 并行开发**：若当前目录为独立 worktree（`.git` 为文件），先加载 `halo-theme-worktree` Skill。构建型主题必须先运行 `vp run build` 生成 `templates/`，再执行 `node .agents/skills/halo-theme-worktree/scripts/worktree.mjs scan --json` / `reload --json`，并访问 `http://<slug>.localhost:8090/` 完成验收，切勿把主站 `http://localhost:8090/` 当作 worktree 验收结果。
+- **Worktree / Orca 并行开发**：若当前目录为独立 worktree（`.git` 为文件），先加载 `halo-theme-worktree` Skill。构建型主题必须先运行 `vp run build` 生成 `templates/`，再执行 `node .agents/skills/halo-theme-worktree/scripts/worktree.mjs scan --json` 登记并获取 `http://<slug>.localhost:8090/` 预览链接验收（修改 `settings.yaml` / `theme.yaml` 或首次构建出 `templates/` 后执行 `reload --json`），切勿把主站 `http://localhost:8090/` 当作 worktree 验收结果。
 - 若持久化 PAT 在 `scan`/`reload` 返回 `403`，可临时通过环境变量 `HALO_COOKIE` 使用 admin 会话 Cookie 验收，严禁将任何凭据写入仓库或持久化配置。
 
 ## 上下文指针与 Skills 路由
