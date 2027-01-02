@@ -12,18 +12,31 @@
   <ul
     id="aurora-recent-comments"
     class="m-0 list-none space-y-2.5 p-0 text-xs"
-    th:attr="data-fallback-avatar=${site.logo != null and site.logo != '' ? site.logo : '/themes/theme-aurora/assets/img/logo.png'}"
+    th:attr="data-fallback-avatar=${site.logo != null and site.logo != '' ? site.logo : '/themes/theme-aurora/assets/img/logo.png'},data-anonymous-label=${#messages.msg('aurora.comment.anonymous')}"
   >
     <li class="py-2 text-[var(--aurora-text-dim)]" th:if="${theme.config.comments?.use != 'Twikoo'}">
       <span th:text="#{aurora.widget.commentsEmpty}">请在文章或页面底部评论区参与互动。</span>
     </li>
+    <th:block th:if="${theme.config.comments?.use == 'Twikoo'}">
+      <li
+        class="flex items-start gap-2 rounded-lg bg-[var(--background-primary)] px-2 py-3 shadow-sm"
+        th:each="n : ${#numbers.sequence(1, 3)}"
+        aria-hidden="true"
+      >
+        <span class="ob-skeleton !h-5 !w-5 shrink-0 rounded-full"></span>
+        <span class="flex flex-1 flex-col gap-1.5">
+          <span class="ob-skeleton !h-2.5 !w-16"></span>
+          <span class="ob-skeleton !h-2.5 w-full"></span>
+        </span>
+      </li>
+    </th:block>
   </ul>
 
   <!-- SECURITY: serialize ONLY non-secret Twikoo fields; accessToken and mailMd5 are NEVER exposed -->
   <script
     type="application/json"
     data-aurora-twikoos
-    th:if="${theme.config.comments?.use == 'Twikoo' and theme.config.comments?.twikooEnable == true and not #strings.isEmpty(theme.config.comments?.twikoos?.envId)}"
+    th:if="${theme.config.comments?.use == 'Twikoo' and not #strings.isEmpty(theme.config.comments?.twikoos?.envId)}"
     th:inline="javascript"
   >
     {

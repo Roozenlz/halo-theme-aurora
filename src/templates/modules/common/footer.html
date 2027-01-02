@@ -2,13 +2,72 @@
   xmlns:th="https://www.thymeleaf.org"
   class="aurora-footer"
   th:fragment="footer"
-  th:with="stats=${siteStatsFinder.getStats()},startDate=${theme.config.basics?.siteStartTime},hasStart=${not #strings.isEmpty(startDate) and #strings.length(startDate) >= 10},startParsed=${hasStart ? T(java.time.LocalDate).parse(#strings.substring(startDate, 0, 10)) : null},today=${T(java.time.LocalDate).now()},runDays=${startParsed != null ? T(java.time.temporal.ChronoUnit).DAYS.between(startParsed, today) : 0}"
+  th:with="
+    stats=${auroraStats != null ? auroraStats : siteStatsFinder.getStats()},
+    startDate=${theme.config.basics?.siteStartTime},
+    hasStart=${not #strings.isEmpty(startDate) and #strings.length(startDate) >= 10},
+    startParsed=${hasStart ? T(java.time.LocalDate).parse(#strings.substring(startDate, 0, 10)) : null},
+    today=${T(java.time.LocalDate).now()},
+    runDays=${startParsed != null ? T(java.time.temporal.ChronoUnit).DAYS.between(startParsed, today) : 0},
+    fShape=${#strings.defaultString(theme.config.appearance?.profile_shape, 'diamond')},
+    fShapeClass=${fShape == 'circle' ? 'circle-avatar' : (fShape == 'rounded' ? 'rounded-avatar' : 'diamond-avatar')},
+    showRandomLinks=${theme.config.basics?.footer_random_links == true and pluginFinder != null and pluginFinder.available('PluginLinks', '>=2.0.0')}
+  "
 >
+  <div
+    class="aurora-footer-links aurora-container"
+    th:if="${showRandomLinks}"
+    th:with="linkGroups=${linkFinder.groupBy()}"
+    data-aurora-footer-links
+  >
+    <div class="footer-link-divider" aria-hidden="true">
+      <div class="footer-link-img-wrapper">
+        <img
+          th:class="${fShapeClass}"
+          th:src="${site.logo != null and site.logo != '' ? site.logo : '/themes/theme-aurora/assets/img/logo.png'}"
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+    </div>
+    <div class="aurora-footer-links__head">
+      <span class="aurora-footer-links__title" th:text="#{aurora.footer.randomLinks}">随机友链</span>
+      <button
+        type="button"
+        class="aurora-footer-links__refresh"
+        data-aurora-footer-links-refresh
+        th:aria-label="#{aurora.footer.refreshLinks}"
+        th:title="#{aurora.footer.refreshLinks}"
+      >
+        <span class="icon-[tabler--refresh] h-4 w-4" aria-hidden="true"></span>
+      </button>
+    </div>
+    <ul class="aurora-footer-links__list" th:if="${linkGroups != null and not #lists.isEmpty(linkGroups)}">
+      <th:block th:each="g : ${linkGroups}">
+        <th:block th:if="${g != null and g.links != null}">
+          <li
+            th:each="l : ${g.links}"
+            th:if="${l?.spec != null and not #strings.isEmpty(l.spec.url)}"
+            data-aurora-footer-link-item
+          >
+            <a
+              th:href="${l.spec.url}"
+              target="_blank"
+              rel="noopener noreferrer"
+              th:text="${l.spec.displayName ?: l.spec.url}"
+            ></a>
+          </li>
+        </th:block>
+      </th:block>
+    </ul>
+  </div>
+
   <div class="aurora-footer__stripe"></div>
   <div class="aurora-container aurora-footer__inner">
     <div class="space-y-2 text-center lg:text-left">
       <p class="m-0">
-        <span>Copyright ©</span>
+        <span th:text="#{aurora.footer.copyright}">Copyright ©</span>
         <th:block
           th:if="${hasStart}"
           th:text="${#strings.arraySplit(theme.config.basics.siteStartTime, '-')[0]} + ' - '"
@@ -33,7 +92,7 @@
           target="_blank"
           rel="noopener"
           th:text="${theme.config.basics.icp}"
-          style="border-bottom: none"
+          class="!border-b-0"
         ></a>
         <a
           th:if="${not #strings.isEmpty(theme.config.basics?.gongan)}"
@@ -41,7 +100,7 @@
           target="_blank"
           rel="noopener"
           th:text="${theme.config.basics.gongan}"
-          style="border-bottom: none"
+          class="!border-b-0"
         ></a>
       </p>
     </div>
@@ -65,7 +124,9 @@
 
     <div class="hidden justify-center lg:flex">
       <img
-        th:src="${site.logo != null and site.logo != '' ? site.logo : '/themes/theme-aurora/assets/img/ObsidianestLogo.png'}"
+        class="footer-avatar"
+        th:classappend="${' ' + fShapeClass}"
+        th:src="${site.logo != null and site.logo != '' ? site.logo : '/themes/theme-aurora/assets/img/logo.png'}"
         th:alt="${site.title}"
         loading="lazy"
         decoding="async"

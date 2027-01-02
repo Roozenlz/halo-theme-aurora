@@ -9,7 +9,7 @@
   </head>
   <body th:remove="tag">
     <th:block
-      th:replace="~{modules/common/banner :: banner(${null}, #{aurora.page.photos}, #{aurora.page.photos})}"
+      th:replace="~{modules/common/banner :: banner(${theme.config.top?.photos_img}, #{aurora.page.photos}, #{aurora.page.photos})}"
     ></th:block>
     <div
       class="aurora-container"
@@ -38,10 +38,11 @@
             th:each="p : ${photos.items}"
             th:if="${p?.spec != null and not #strings.isEmpty(p.spec.url)}"
             class="aurora-photo-card"
+            th:with="isLocal=${#strings.startsWith(p.spec.url, '/') and !#strings.startsWith(p.spec.url, '//')},thumbSrc=${isLocal ? thumbnail.gen(p.spec.url, 'm') : p.spec.url}"
           >
             <a th:href="${p.permalink ?: p.spec.url}" class="block overflow-hidden"
               ><img
-                th:src="${p.spec.url}"
+                th:src="${thumbSrc}"
                 th:alt="${p.spec.displayName ?: #messages.msg('aurora.page.photoAlt')}"
                 class="!rounded-none !shadow-none"
                 loading="lazy"

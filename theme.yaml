@@ -16,6 +16,16 @@ spec:
   configMapName: "theme-aurora-configMap"
   version: "2.0.0"
   requires: ">=2.28.0"
+  customTemplates:
+    page:
+      - name: 关于页 / About
+        description: 对齐上游 Aurora about.vue 的博主介绍与极光渐变相框关于页模板
+        screenshot: ""
+        file: page_about.html
+      - name: 宽屏单页 / Fullwidth
+        description: 无侧边栏宽屏单页布局，适合项目展示、文档或时间轴类独立页面
+        screenshot: ""
+        file: page_fullwidth.html
   license:
     - name: MIT
       url: /themes/theme-aurora/assets/LICENSE.txt

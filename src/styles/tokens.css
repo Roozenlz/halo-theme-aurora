@@ -1,0 +1,366 @@
+/* ==========================================================================
+ * Aurora 1:1 Design Tokens (aligned with hexo-theme-aurora theme-variables.scss
+ * + App.vue dynamic 3-color gradient mapping, MIT License)
+ * ========================================================================== */
+
+:root {
+  --max-width: 1600px;
+  --gap: 1.75rem;
+
+  --aurora-gradient-c1: #24c6dc;
+  --aurora-gradient-c2: #5433ff;
+  --aurora-gradient-c3: #ff0099;
+  --main-gradient: linear-gradient(
+    130deg,
+    var(--aurora-gradient-c1),
+    var(--aurora-gradient-c2) 41.07%,
+    var(--aurora-gradient-c3) 76.05%
+  );
+  --aurora-gradient: var(--main-gradient);
+  --aurora-gradient-soft: linear-gradient(
+    130deg,
+    rgba(36, 198, 220, 0.18),
+    rgba(84, 51, 255, 0.14),
+    rgba(255, 0, 153, 0.12)
+  );
+  --theme-transition: all 250ms ease;
+  --trans-ease: all 250ms ease;
+
+  --aurora-font-sans: "Rubik", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --aurora-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --aurora-radius-card: 1rem;
+  --aurora-radius-pill: 0.75rem;
+  --aurora-radius-sm: 0.5rem;
+}
+
+/* Light Mode Tokens (upstream .theme-light) */
+html[data-theme="light"],
+.theme-light {
+  --background-primary: rgb(241, 243, 249);
+  --background-primary-alt: #fafafa;
+  --background-secondary: #ffffff;
+  --background-secondary-alt: #2e3236;
+  --background-trans: rgba(0, 0, 0, 0.15);
+  --background-backdrop: rgba(241, 243, 249, 0.8);
+  --background-blur: rgba(241, 243, 249, 0.35);
+  --skeleton-bg: #eeeeee;
+  --skeleton-hl: #f5f5f5;
+
+  --text-bright: #000000;
+  --text-invert: #ffffff;
+  --text-normal: #333333;
+  /* App.vue L233-239: Light maps --text-accent -> c3, --text-sub-accent -> c2 */
+  --text-accent: var(--aurora-gradient-c3, #e93796);
+  --text-sub-accent: var(--aurora-gradient-c2, #547ce7);
+  --text-faint: #b2b2b2;
+  --text-dim: #858585;
+  --text-title-h1: #333333;
+  --text-title-h2: #333333;
+  --text-title-h3: #333333;
+  --text-title-h4: #333333;
+  --text-title-h5: #333333;
+  --text-link: #b4b4b4;
+  --text-a: #db4d52;
+  --text-a-hover: #db4d52;
+
+  --bg-accent-55: rgba(244, 86, 157, 0.55);
+  --bg-sub-accent-55: rgba(13, 185, 215, 0.55);
+  --bg-accent-05: rgba(244, 86, 157, 0.05);
+  --strong-gradient: linear-gradient(62deg, #188bfd 0%, #a03bff 100%);
+  --aurora-strong-gradient: var(--strong-gradient);
+
+  /* 16-stop smooth gradient masks (upstream theme-variables.scss) */
+  --gradient-cover: linear-gradient(
+    90deg,
+    hsla(0, 0%, 98%, 0) 0,
+    hsla(0, 0%, 98%, 0.013) 8.1%,
+    hsla(0, 0%, 98%, 0.049) 15.5%,
+    hsla(0, 0%, 98%, 0.104) 22.5%,
+    hsla(0, 0%, 98%, 0.175) 29%,
+    hsla(0, 0%, 98%, 0.259) 35.3%,
+    hsla(0, 0%, 98%, 0.352) 41.2%,
+    hsla(0, 0%, 98%, 0.45) 47.1%,
+    hsla(0, 0%, 98%, 0.55) 52.9%,
+    hsla(0, 0%, 98%, 0.648) 58.8%,
+    hsla(0, 0%, 98%, 0.741) 64.7%,
+    hsla(0, 0%, 98%, 0.825) 71%,
+    hsla(0, 0%, 98%, 0.896) 77.5%,
+    hsla(0, 0%, 98%, 0.951) 84.5%,
+    hsla(0, 0%, 98%, 0.987) 91.9%,
+    var(--background-secondary)
+  );
+  --article-cover: linear-gradient(
+    180deg,
+    hsla(0, 0%, 98%, 0) 0,
+    hsla(0, 0%, 98%, 0.013) 8.1%,
+    hsla(0, 0%, 98%, 0.049) 15.5%,
+    hsla(0, 0%, 98%, 0.104) 22.5%,
+    hsla(0, 0%, 98%, 0.175) 29%,
+    hsla(0, 0%, 98%, 0.259) 35.3%,
+    hsla(0, 0%, 98%, 0.352) 41.2%,
+    hsla(0, 0%, 98%, 0.45) 47.1%,
+    hsla(0, 0%, 98%, 0.55) 52.9%,
+    hsla(0, 0%, 98%, 0.648) 58.8%,
+    hsla(0, 0%, 98%, 0.741) 64.7%,
+    hsla(0, 0%, 98%, 0.825) 71%,
+    hsla(0, 0%, 98%, 0.896) 77.5%,
+    hsla(0, 0%, 98%, 0.951) 84.5%,
+    hsla(0, 0%, 98%, 0.987) 91.9%,
+    var(--background-secondary)
+  );
+  --banner-cover: linear-gradient(
+    180deg,
+    hsla(225, 40%, 96%, 0) 0,
+    hsla(225, 40%, 96%, 0.013) 8.1%,
+    hsla(225, 40%, 96%, 0.049) 15.5%,
+    hsla(225, 40%, 96%, 0.104) 22.5%,
+    hsla(225, 40%, 96%, 0.175) 29%,
+    hsla(225, 40%, 96%, 0.259) 35.3%,
+    hsla(225, 40%, 96%, 0.352) 41.2%,
+    hsla(225, 40%, 96%, 0.45) 47.1%,
+    hsla(225, 40%, 96%, 0.55) 52.9%,
+    hsla(225, 40%, 96%, 0.648) 58.8%,
+    hsla(225, 40%, 96%, 0.741) 64.7%,
+    hsla(225, 40%, 96%, 0.825) 71%,
+    hsla(225, 40%, 96%, 0.896) 77.5%,
+    hsla(225, 40%, 96%, 0.951) 84.5%,
+    hsla(225, 40%, 96%, 0.987) 91.9%,
+    var(--background-primary)
+  );
+  --nav-cover: linear-gradient(
+    90deg,
+    hsla(225, 40%, 96%, 0) 0,
+    hsla(225, 40%, 96%, 0.013) 8.1%,
+    hsla(225, 40%, 96%, 0.049) 15.5%,
+    hsla(225, 40%, 96%, 0.104) 22.5%,
+    hsla(225, 40%, 96%, 0.175) 29%,
+    hsla(225, 40%, 96%, 0.259) 35.3%,
+    hsla(225, 40%, 96%, 0.352) 41.2%,
+    hsla(225, 40%, 96%, 0.45) 47.1%,
+    hsla(225, 40%, 96%, 0.55) 52.9%,
+    hsla(225, 40%, 96%, 0.648) 58.8%,
+    hsla(225, 40%, 96%, 0.741) 64.7%,
+    hsla(225, 40%, 96%, 0.825) 71%,
+    hsla(225, 40%, 96%, 0.896) 77.5%,
+    hsla(225, 40%, 96%, 0.951) 84.5%,
+    hsla(225, 40%, 96%, 0.987) 91.9%,
+    var(--background-primary)
+  );
+
+  --app-screen-bg: #1a1a1a;
+  --accent-shadow: 0 20px 25px -5px rgba(232, 57, 255, 0.06), 0 10px 10px -5px rgba(53, 11, 59, 0.1);
+  --sub-accent-shadow: 0 20px 25px -5px rgba(71, 190, 255, 0.06), 0 10px 10px -5px rgba(11, 42, 59, 0.1);
+  --search-modal-key-gradient: linear-gradient(-225deg, #d5dbe4, #f8f8f8);
+  --search-modal-key-shadow: inset 0 -2px 0 0 #cdcde6, inset 0 0 1px 1px #fff, 0 1px 2px 1px rgba(30, 35, 90, 0.4);
+  --custom-quote-tip: #7343d5;
+  --custom-quote-warning: #e98503;
+  --custom-quote-danger: #dd2500;
+  --custom-quote: #e93796;
+
+  /* Aurora semantic aliases */
+  --aurora-page-bg: var(--background-primary);
+  --aurora-page-bg-alt: var(--background-primary-alt);
+  --aurora-text: var(--text-normal);
+  --aurora-heading: #222222;
+  --aurora-heading-sub: #2b3445;
+  --aurora-text-dim: #6b7280;
+  --aurora-text-faint: #9ca3af;
+  --aurora-card: var(--background-secondary);
+  --aurora-card-solid: var(--background-secondary);
+  --aurora-surface-soft: var(--bg-accent-05);
+  --aurora-border: rgba(17, 24, 39, 0.08);
+  --aurora-shadow: var(--accent-shadow);
+  --aurora-shadow-hover: 0 24px 40px -12px rgba(84, 51, 255, 0.2), 0 12px 20px -10px rgba(36, 198, 220, 0.15);
+  --aurora-accent: var(--text-accent);
+  --aurora-accent-cyan: #0ea5c4;
+  --aurora-accent-pink: #e93796;
+  --aurora-accent-sub: var(--text-sub-accent);
+  --aurora-link: var(--text-a);
+  --aurora-bg-accent-55: var(--bg-accent-55);
+  --aurora-bg-sub-accent-55: var(--bg-sub-accent-55);
+  --aurora-banner-cover: var(--banner-cover);
+  --aurora-cover-fade: var(--article-cover);
+  --aurora-cover-fade-hz: var(--gradient-cover);
+  --aurora-topbar-stuck-bg: var(--background-backdrop);
+  --aurora-topbar-stuck-text: #1f2937;
+  --aurora-code-bg: #1e2230;
+  --aurora-code-text: #e2e8f0;
+  --aurora-feature-plate-bg: #ffffff;
+
+  /* Halo SearchWidget compatibility */
+  --halo-search-widget-base-rounded: 1rem;
+  --halo-search-widget-base-border-radius: 0.65rem;
+  --halo-search-widget-primary-color: var(--text-accent);
+  --halo-search-widget-base-bg-color: #212121;
+  --halo-search-widget-modal-bg-color: #212121;
+  --halo-search-widget-color-modal-content-bg: #212121;
+  --halo-search-widget-hit-bg-color: #2a2a2a;
+  --halo-search-widget-color-result-item-bg: #2a2a2a;
+  --halo-search-widget-content-color: #e5e7eb;
+  --halo-search-widget-color-form-input: #ffffff;
+  --halo-search-widget-muted-color: #9ca3af;
+  --halo-search-widget-color-modal-layer: rgba(10, 8, 20, 0.55);
+  --halo-search-widget-modal-layer-color: rgba(13, 11, 18, 0.6);
+  --halo-search-widget-divider-color: rgba(255, 255, 255, 0.08);
+  --halo-search-widget-color-form-divider: rgba(255, 255, 255, 0.08);
+  --halo-search-widget-kbd-border-color: rgba(255, 255, 255, 0.16);
+  --halo-search-widget-color-command-kbd-border: rgba(255, 255, 255, 0.16);
+}
+
+/* Dark Mode Tokens (upstream .theme-dark) */
+html[data-theme="dark"],
+.theme-dark {
+  --background-primary: #1a1a1a;
+  --background-primary-alt: #0d0b12;
+  --background-secondary: #212121;
+  --background-secondary-alt: #0d0b12;
+  --background-trans: rgba(255, 255, 255, 0.15);
+  --background-backdrop: rgba(26, 26, 26, 0.8);
+  --background-blur: rgba(0, 0, 0, 0.09);
+  --skeleton-bg: #2e2e2e;
+  --skeleton-hl: #363636;
+
+  --text-bright: #ffffff;
+  --text-invert: #000000;
+  --text-normal: #bebebe;
+  /* App.vue L226-231: Dark maps --text-accent -> c1, --text-sub-accent -> c3 */
+  --text-accent: var(--aurora-gradient-c1, #0fb6d6);
+  --text-sub-accent: var(--aurora-gradient-c3, #f4569d);
+  --text-dim: #6d6d6d;
+  --text-faint: #7aa2f7;
+  --text-title-h1: var(--text-accent);
+  --text-title-h2: #cbdbe5;
+  --text-title-h3: #cbdbe5;
+  --text-title-h4: #cbdbe5;
+  --text-title-h5: #cbdbe5;
+  --text-link: #b4b4b4;
+  --text-a: #6bcafb;
+  --text-a-hover: #6bcafb;
+
+  --bg-sub-accent-55: rgba(244, 86, 157, 0.55);
+  --bg-accent-55: rgba(13, 185, 215, 0.55);
+  --bg-accent-05: rgba(14, 210, 247, 0.05);
+  --strong-gradient: linear-gradient(62deg, #87c2fd 0%, #dcb9fc 100%);
+  --aurora-strong-gradient: var(--strong-gradient);
+
+  --gradient-cover: linear-gradient(
+    90deg,
+    hsla(0, 0%, 13%, 0) 0,
+    hsla(0, 0%, 13%, 0.013) 8.1%,
+    hsla(0, 0%, 13%, 0.049) 15.5%,
+    hsla(0, 0%, 13%, 0.104) 22.5%,
+    hsla(0, 0%, 13%, 0.175) 29%,
+    hsla(0, 0%, 13%, 0.259) 35.3%,
+    hsla(0, 0%, 13%, 0.352) 41.2%,
+    hsla(0, 0%, 13%, 0.45) 47.1%,
+    hsla(0, 0%, 13%, 0.55) 52.9%,
+    hsla(0, 0%, 13%, 0.648) 58.8%,
+    hsla(0, 0%, 13%, 0.741) 64.7%,
+    hsla(0, 0%, 13%, 0.825) 71%,
+    hsla(0, 0%, 13%, 0.896) 77.5%,
+    hsla(0, 0%, 13%, 0.951) 84.5%,
+    hsla(0, 0%, 13%, 0.987) 91.9%,
+    var(--background-secondary)
+  );
+  --article-cover: linear-gradient(
+    180deg,
+    hsla(0, 0%, 13%, 0) 0,
+    hsla(0, 0%, 13%, 0.013) 8.1%,
+    hsla(0, 0%, 13%, 0.049) 15.5%,
+    hsla(0, 0%, 13%, 0.104) 22.5%,
+    hsla(0, 0%, 13%, 0.175) 29%,
+    hsla(0, 0%, 13%, 0.259) 35.3%,
+    hsla(0, 0%, 13%, 0.352) 41.2%,
+    hsla(0, 0%, 13%, 0.45) 47.1%,
+    hsla(0, 0%, 13%, 0.55) 52.9%,
+    hsla(0, 0%, 13%, 0.648) 58.8%,
+    hsla(0, 0%, 13%, 0.741) 64.7%,
+    hsla(0, 0%, 13%, 0.825) 71%,
+    hsla(0, 0%, 13%, 0.896) 77.5%,
+    hsla(0, 0%, 13%, 0.951) 84.5%,
+    hsla(0, 0%, 13%, 0.987) 91.9%,
+    var(--background-secondary)
+  );
+  --banner-cover: linear-gradient(
+    180deg,
+    hsla(0, 0%, 10%, 0) 0,
+    hsla(0, 0%, 10%, 0.01) 8.1%,
+    hsla(0, 0%, 10%, 0.049) 15.5%,
+    hsla(0, 0%, 10%, 0.104) 22.5%,
+    hsla(0, 0%, 10%, 0.175) 29%,
+    hsla(0, 0%, 10%, 0.259) 35.3%,
+    hsla(0, 0%, 10%, 0.352) 41.2%,
+    hsla(0, 0%, 10%, 0.45) 47.1%,
+    hsla(0, 0%, 10%, 0.55) 52.9%,
+    hsla(0, 0%, 10%, 0.648) 58.8%,
+    hsla(0, 0%, 10%, 0.741) 64.7%,
+    hsla(0, 0%, 10%, 0.825) 71%,
+    hsla(0, 0%, 10%, 0.896) 77.5%,
+    hsla(0, 0%, 10%, 0.951) 84.5%,
+    hsla(0, 0%, 10%, 0.987) 91.9%,
+    var(--background-primary)
+  );
+  --nav-cover: linear-gradient(
+    90deg,
+    hsla(0, 0%, 10%, 0) 0,
+    hsla(0, 0%, 10%, 0.01) 8.1%,
+    hsla(0, 0%, 10%, 0.049) 15.5%,
+    hsla(0, 0%, 10%, 0.104) 22.5%,
+    hsla(0, 0%, 10%, 0.175) 29%,
+    hsla(0, 0%, 10%, 0.259) 35.3%,
+    hsla(0, 0%, 10%, 0.352) 41.2%,
+    hsla(0, 0%, 10%, 0.45) 47.1%,
+    hsla(0, 0%, 10%, 0.55) 52.9%,
+    hsla(0, 0%, 10%, 0.648) 58.8%,
+    hsla(0, 0%, 10%, 0.741) 64.7%,
+    hsla(0, 0%, 10%, 0.825) 71%,
+    hsla(0, 0%, 10%, 0.896) 77.5%,
+    hsla(0, 0%, 10%, 0.951) 84.5%,
+    hsla(0, 0%, 10%, 0.987) 91.9%,
+    var(--background-primary)
+  );
+
+  --app-screen-bg: var(--background-primary);
+  --accent-shadow: 0 20px 25px -5px rgba(11, 42, 59, 0.35), 0 10px 10px -5px rgba(11, 42, 59, 0.14);
+  --sub-accent-shadow: 0 20px 25px -5px rgba(53, 11, 59, 0.35), 0 10px 10px -5px rgba(53, 11, 59, 0.14);
+  --search-modal-key-gradient: linear-gradient(-225deg, #3f3e3e, #2c2c2c);
+  --search-modal-key-shadow: inset 0 -2px 0 0 #363636, inset 0 0 1px 1px #2e2e2e, 0 1px 2px 1px rgba(30, 35, 90, 0.4);
+  --custom-quote-tip: #8d53ff;
+  --custom-quote-warning: #cbcb00;
+  --custom-quote-danger: #dd2500;
+  --custom-quote: #5dc3d9;
+
+  /* Aurora semantic aliases */
+  --aurora-page-bg: var(--background-primary);
+  --aurora-page-bg-alt: var(--background-primary-alt);
+  --aurora-text: var(--text-normal);
+  --aurora-heading: #f3f4f6;
+  --aurora-heading-sub: #cbdbe5;
+  --aurora-text-dim: #9ca3af;
+  --aurora-text-faint: #6d6d6d;
+  --aurora-card: var(--background-secondary);
+  --aurora-card-solid: var(--background-secondary);
+  --aurora-surface-soft: var(--bg-accent-05);
+  --aurora-border: rgba(255, 255, 255, 0.06);
+  --aurora-shadow: var(--accent-shadow);
+  --aurora-shadow-hover: 0 24px 44px -12px rgba(0, 0, 0, 0.55), 0 0 28px -12px rgba(15, 182, 214, 0.25);
+  --aurora-accent: var(--text-accent);
+  --aurora-accent-cyan: #0fb6d6;
+  --aurora-accent-pink: #f4569d;
+  --aurora-accent-sub: var(--text-sub-accent);
+  --aurora-link: var(--text-a);
+  --aurora-bg-accent-55: var(--bg-accent-55);
+  --aurora-bg-sub-accent-55: var(--bg-sub-accent-55);
+  --aurora-banner-cover: var(--banner-cover);
+  --aurora-cover-fade: var(--article-cover);
+  --aurora-cover-fade-hz: var(--gradient-cover);
+  --aurora-topbar-stuck-bg: var(--background-backdrop);
+  --aurora-topbar-stuck-text: #f3f4f6;
+  --aurora-code-bg: #15181e;
+  --aurora-code-text: #dbe4ff;
+  --aurora-feature-plate-bg: #181818;
+
+  --halo-search-widget-base-bg-color: #212121;
+  --halo-search-widget-color-modal-content-bg: #212121;
+  --halo-search-widget-primary-color: var(--text-accent);
+}

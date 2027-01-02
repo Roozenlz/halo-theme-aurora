@@ -1,0 +1,351 @@
+/* ==========================================================================
+ * Aurora 1:1 Keyframes & Transitions (all 15 upstream @keyframes + 5 transitions)
+ * Source: hexo-theme-aurora (MIT License)
+ * ========================================================================== */
+
+/* 1 & 2. Opacity fade keyframes (SearchModal, MobileMenu blur, Lightbox) */
+@keyframes opacity_show {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes opacity_hide {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* 3. Gradient flow keyframe */
+@keyframes gradient {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* 4. NProgress spinner rotation */
+@keyframes nprogress-spinner {
+  0% {
+    transform: rotate(0);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* 5. Skeleton loading shimmer */
+@keyframes SkeletonLoading {
+  0% {
+    background-position: -200px 0;
+  }
+  100% {
+    background-position: calc(200px + 100%) 0;
+  }
+}
+
+/* 6. Friend-link marquee horizontal loop (60s linear infinite, no hover pause) */
+@keyframes rowup {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-66.6666%);
+  }
+}
+
+/* 7. 404 heading text glow */
+@keyframes glow {
+  0% {
+    text-shadow: 0 0 1rem #fefefe;
+  }
+  50% {
+    text-shadow: 0 0 1.85rem #ededed;
+  }
+  100% {
+    text-shadow: 0 0 1rem #fefefe;
+  }
+}
+
+/* 8-15. Aurora Dia mascot keyframes (1:1 from Dia.vue, typo `roate` fixed to `rotate`) */
+@keyframes deactivate {
+  0% {
+    border-color: var(--text-sub-accent);
+  }
+  20%,
+  60% {
+    border-color: var(--text-accent);
+  }
+  40%,
+  80%,
+  100% {
+    border-color: var(--background-secondary);
+  }
+}
+
+@keyframes tips-breathe {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes bounce-then-breathe {
+  0%,
+  5%,
+  10%,
+  15% {
+    transform: translateY(0);
+  }
+  2.5%,
+  7.5%,
+  12.5% {
+    transform: translateY(-15px);
+  }
+  20%,
+  40%,
+  60%,
+  80%,
+  100% {
+    height: var(--auora-dia--jump-1, 55px);
+    transform: translateY(0);
+  }
+  30%,
+  50%,
+  70%,
+  90% {
+    height: var(--auora-dia--jump-2, 60px);
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes breathe-and-jump {
+  0%,
+  40%,
+  80%,
+  100% {
+    height: var(--auora-dia--jump-1, 55px);
+    transform: translateY(0);
+  }
+  20%,
+  60%,
+  70%,
+  90% {
+    height: var(--auora-dia--jump-2, 60px);
+    transform: translateY(-5px);
+  }
+  85% {
+    height: var(--auora-dia--jump-3, 45px);
+    transform: translateY(-20px);
+  }
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    transform: scale(1, 0.05);
+  }
+  5%,
+  95% {
+    transform: scale(1, 1);
+  }
+}
+
+@keyframes jump-pulse {
+  0%,
+  40%,
+  80%,
+  100% {
+    box-shadow:
+      0 0 30px var(--aurora-dia--platform-light),
+      0 0 45px var(--aurora-dia--platform-light) inset;
+  }
+  20%,
+  60%,
+  70%,
+  90% {
+    box-shadow:
+      0 0 70px var(--aurora-dia--platform-light),
+      0 0 25px var(--aurora-dia--platform-light) inset;
+  }
+  85% {
+    box-shadow:
+      0 0 100px var(--aurora-dia--platform-light),
+      0 0 15px var(--aurora-dia--platform-light) inset;
+  }
+}
+
+@keyframes shake-to-alert {
+  0%,
+  20%,
+  40%,
+  60%,
+  80%,
+  100% {
+    transform: rotate(0) translateY(-8px);
+  }
+  10%,
+  25%,
+  35%,
+  50%,
+  65% {
+    transform: rotate(7deg) translateY(-8px);
+  }
+  15%,
+  30%,
+  45%,
+  55%,
+  70% {
+    transform: rotate(-7deg) translateY(-8px);
+  }
+}
+
+@keyframes shake-pulse {
+  0%,
+  20%,
+  40%,
+  60%,
+  80%,
+  100% {
+    box-shadow:
+      0 0 var(--auora-dia--platform-size, 60px) #2cdcff,
+      0 0 15px #2cdcff inset;
+  }
+  10%,
+  25%,
+  35%,
+  50%,
+  65% {
+    box-shadow:
+      0 0 var(--auora-dia--platform-size-shake-1, 75px) #2cdcff,
+      0 0 15px #2cdcff inset;
+  }
+  15%,
+  30%,
+  45%,
+  55%,
+  70% {
+    box-shadow:
+      0 0 var(--auora-dia--platform-size-shake-2, 45px) #2cdcff,
+      0 0 15px #2cdcff inset;
+  }
+}
+
+/* ==========================================================================
+ * 5 Upstream Transition Curves (transitions.scss + DropdownMenu.vue)
+ * ========================================================================== */
+
+/* 1. fade-bounce-y */
+.fade-bounce-y-enter-active,
+.fade-bounce-y-leave-active {
+  transition: all 0.35s cubic-bezier(0, 1.8, 1, 1.2);
+}
+.fade-bounce-y-enter-from,
+.fade-bounce-y-leave-to {
+  transform: translateY(20%);
+  opacity: 0;
+}
+
+/* 2. fade-bounce-pure-y */
+.fade-bounce-pure-y-enter-active,
+.fade-bounce-pure-y-leave-active {
+  transition: transform 0.35s cubic-bezier(0, 1.8, 1, 1.2);
+}
+.fade-bounce-pure-y-enter-from,
+.fade-bounce-pure-y-leave-to {
+  transform: translateY(15%);
+  opacity: 0;
+}
+
+/* 3. fade-slide-y */
+.fade-slide-y-enter-active {
+  transition: all 0.3s ease;
+}
+.fade-slide-y-leave-active {
+  transition: all 0.3s cubic-bezier(1, 0.5, 0.8, 1);
+}
+.fade-slide-y-enter-from,
+.fade-slide-y-leave-to {
+  transform: translateY(10px);
+  opacity: 0;
+}
+
+/* 4. breadcrumb */
+.breadcrumb-enter-active,
+.breadcrumb-leave-active {
+  transition: all 0.5s;
+}
+.breadcrumb-enter,
+.breadcrumb-leave-active {
+  opacity: 0;
+  transform: translateX(20px);
+}
+.breadcrumb-move {
+  transition: all 0.5s;
+}
+.breadcrumb-leave-active {
+  position: absolute;
+}
+
+/* 5. dropdown-content */
+.dropdown-content-enter-active,
+.dropdown-content-leave-active {
+  transition: all 0.2s;
+}
+.dropdown-content-enter-from,
+.dropdown-content-enter,
+.dropdown-content-leave-to {
+  opacity: 0;
+  transform: translateY(-5px);
+}
+
+/* Skeleton shimmer classes (upstream Skeleton.vue & theme-variables.scss) */
+.ob-skeleton {
+  background-color: var(--skeleton-bg, #eeeeee);
+  background-image: linear-gradient(
+    90deg,
+    var(--skeleton-bg, #eeeeee),
+    var(--skeleton-hl, #f5f5f5),
+    var(--skeleton-bg, #eeeeee)
+  );
+  background-size: 200px 100%;
+  background-repeat: no-repeat;
+  border-radius: 10px;
+  display: inline-block;
+  line-height: 1;
+  width: 100%;
+  height: inherit;
+  animation: SkeletonLoading 1.5s ease-in-out infinite;
+}
+
+.animation-text {
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  background-color: #cccccc;
+  background-image: linear-gradient(90deg, #cccccc, #ffffff, #cccccc);
+  background-size: 200px 100%;
+  animation: 1.5s ease-in-out 0s infinite normal none running SkeletonLoading;
+}
+
+/* Utility gradient-flow helper */
+.aurora-gradient-animate {
+  background-size: 200% 200%;
+  animation: gradient 8s ease infinite;
+}

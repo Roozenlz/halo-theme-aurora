@@ -4,7 +4,16 @@
   th:lang="${#locale.toLanguageTag}"
   class="color-scheme-auto"
   th:class="${theme.config.appearance?.theme_mode == 'dark' ? 'color-scheme-dark' : (theme.config.appearance?.theme_mode == 'light' ? 'color-scheme-light' : 'color-scheme-auto')}"
-  th:attr="data-theme=${theme.config.appearance?.theme_mode == 'dark' ? 'dark' : 'light'},data-color-scheme=${#strings.defaultString(theme.config.appearance?.theme_mode, 'auto')}"
+  th:attr="
+    data-theme=${theme.config.appearance?.theme_mode == 'dark' ? 'dark' : 'light'},
+    data-color-scheme=${#strings.defaultString(theme.config.appearance?.theme_mode, 'auto')},
+    data-profile-shape=${#strings.defaultString(theme.config.appearance?.profile_shape, 'diamond')},
+    data-code-theme-light=${#strings.defaultString(theme.config.code?.theme_light, 'one-light')},
+    data-code-theme-dark=${#strings.defaultString(theme.config.code?.theme_dark, 'one-dark')},
+    data-copy-protection=${theme.config.basics?.copy_protection == true ? 'true' : 'false'},
+    data-copy-license=${#strings.defaultString(theme.config.basics?.copy_license, 'CC BY-NC-SA 4.0')},
+    data-enable-lightbox=${theme.config.article?.enable_lightbox != false ? 'true' : 'false'}
+  "
 >
   <head>
     <meta charset="UTF-8" />
@@ -14,7 +23,7 @@
     <title th:if="${head == null}" th:text="${site.title}"></title>
     <th:block th:replace="~{modules/common/seo :: head}"></th:block>
 
-    <!-- Inline theme boot prevents flash of wrong color-scheme before module scripts load -->
+    <!-- Inline theme boot prevents flash of wrong color-scheme or gradient before module scripts load -->
     <script th:inline="javascript">
       (function () {
         var defaultMode = /*[[${#strings.defaultString(theme.config.appearance?.theme_mode, 'auto')}]]*/ "auto";
@@ -31,7 +40,29 @@
         root.setAttribute("data-color-scheme", pref);
         root.classList.remove("color-scheme-auto", "color-scheme-dark", "color-scheme-light");
         root.classList.add("color-scheme-" + pref);
-        window.auroraConfig = { themeMode: defaultMode };
+
+        function safeHex(val, fallback) {
+          return typeof val === "string" && /^#[0-9a-fA-F]{3,8}$/.test(val.trim()) ? val.trim() : fallback;
+        }
+        var c1 = safeHex(/*[[${theme.config.appearance?.gradient_color_1}]]*/ "#24c6dc", "#24c6dc");
+        var c2 = safeHex(/*[[${theme.config.appearance?.gradient_color_2}]]*/ "#5433ff", "#5433ff");
+        var c3 = safeHex(/*[[${theme.config.appearance?.gradient_color_3}]]*/ "#ff0099", "#ff0099");
+        var gradient = "linear-gradient(130deg, " + c1 + ", " + c2 + " 41.07%, " + c3 + " 76.05%)";
+        root.style.setProperty("--aurora-gradient-c1", c1);
+        root.style.setProperty("--aurora-gradient-c2", c2);
+        root.style.setProperty("--aurora-gradient-c3", c3);
+        root.style.setProperty("--aurora-gradient", gradient);
+        root.style.setProperty("--main-gradient", gradient);
+
+        window.auroraConfig = {
+          themeMode: defaultMode,
+          gradient: [c1, c2, c3],
+          copyProtection: /*[[${theme.config.basics?.copy_protection == true}]]*/ false,
+          copyLicense:
+            /*[[${#strings.defaultString(theme.config.basics?.copy_license, 'CC BY-NC-SA 4.0')}]]*/ "CC BY-NC-SA 4.0",
+          copyToast: /*[[#{aurora.copy.notice}]]*/ "Copied with source attribution",
+          enableLightbox: /*[[${theme.config.article?.enable_lightbox != false}]]*/ true,
+        };
       })();
     </script>
 
@@ -55,11 +86,19 @@
     <script src="/src/scripts/main.ts" type="module"></script>
     <th:block th:if="${head != null}" th:insert="${head}"></th:block>
   </head>
-  <body th:lang="${#locale.toLanguageTag}">
+  <body
+    th:lang="${#locale.toLanguageTag}"
+    th:with="
+      auroraStats=${siteStatsFinder.getStats()},
+      auroraAllTags=${tagFinder.listAll()},
+      auroraAllCategories=${categoryFinder.listAll()}
+    "
+  >
     <div class="aurora-page" th:classappend="${bodyClass != null ? ' ' + bodyClass : ''}">
-      <div class="aurora-sky" aria-hidden="true">
-        <div class="aurora-sky__glow"></div>
-        <div class="aurora-sky__cover"></div>
+      <div class="aurora-sky app-banner" aria-hidden="true">
+        <div class="app-banner app-banner-image"></div>
+        <div class="aurora-sky__glow app-banner app-banner-screen"></div>
+        <div class="aurora-sky__cover app-banner app-banner-cover"></div>
       </div>
       <th:block th:replace="~{modules/common/navbar :: navbar}"></th:block>
 

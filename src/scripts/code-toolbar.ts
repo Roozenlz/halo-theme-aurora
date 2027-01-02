@@ -23,6 +23,10 @@ declare global {
 }
 
 const SUPPORTED_LANGS: Record<string, () => Promise<unknown>> = {
+  markup: () => import("prismjs/components/prism-markup"),
+  html: () => import("prismjs/components/prism-markup"),
+  xml: () => import("prismjs/components/prism-markup"),
+  svg: () => import("prismjs/components/prism-markup"),
   javascript: () => import("prismjs/components/prism-javascript"),
   typescript: () => import("prismjs/components/prism-typescript"),
   jsx: () => import("prismjs/components/prism-jsx"),
@@ -39,6 +43,42 @@ const SUPPORTED_LANGS: Record<string, () => Promise<unknown>> = {
   yaml: () => import("prismjs/components/prism-yaml"),
   sql: () => import("prismjs/components/prism-sql"),
   markdown: () => import("prismjs/components/prism-markdown"),
+  c: () => import("prismjs/components/prism-c"),
+  cpp: () => import("prismjs/components/prism-cpp"),
+  csharp: () => import("prismjs/components/prism-csharp"),
+  php: () => import("prismjs/components/prism-php"),
+  ruby: () => import("prismjs/components/prism-ruby"),
+  kotlin: () => import("prismjs/components/prism-kotlin"),
+  swift: () => import("prismjs/components/prism-swift"),
+  diff: () => import("prismjs/components/prism-diff"),
+  docker: () => import("prismjs/components/prism-docker"),
+  dockerfile: () => import("prismjs/components/prism-docker"),
+  toml: () => import("prismjs/components/prism-toml"),
+  ini: () => import("prismjs/components/prism-ini"),
+  nginx: () => import("prismjs/components/prism-nginx"),
+  powershell: () => import("prismjs/components/prism-powershell"),
+  makefile: () => import("prismjs/components/prism-makefile"),
+  groovy: () => import("prismjs/components/prism-groovy"),
+  scala: () => import("prismjs/components/prism-scala"),
+  dart: () => import("prismjs/components/prism-dart"),
+  graphql: () => import("prismjs/components/prism-graphql"),
+  http: () => import("prismjs/components/prism-http"),
+  regex: () => import("prismjs/components/prism-regex"),
+};
+
+const LANG_ALIASES: Record<string, string> = {
+  js: "javascript",
+  ts: "typescript",
+  sh: "bash",
+  yml: "yaml",
+  cs: "csharp",
+  py: "python",
+  rb: "ruby",
+  kt: "kotlin",
+  md: "markdown",
+  ps1: "powershell",
+  "c++": "cpp",
+  "c#": "csharp",
 };
 
 function detectLanguage(block: HTMLElement, code: HTMLElement): string {
@@ -47,22 +87,31 @@ function detectLanguage(block: HTMLElement, code: HTMLElement): string {
     [...code.classList].find((c) => c.startsWith("language-"))?.slice("language-".length) ||
     [...block.classList].find((c) => c.startsWith("language-"))?.slice("language-".length) ||
     "text";
-  return raw.toLowerCase().replace(/^lang-/, "");
+  const lower = raw.toLowerCase().replace(/^lang-/, "");
+  return LANG_ALIASES[lower] || lower;
 }
 
-function addLineNumbers(code: HTMLElement): void {
-  if (code.querySelector(".aurora-line-num")) return;
-  const lines = code.textContent?.split("\n") ?? [];
-  if (lines.length < 2) return;
-  code.textContent = "";
-  lines.forEach((line, index) => {
-    const span = document.createElement("span");
-    span.className = "aurora-line-num";
-    span.textContent = String(index + 1);
-    span.setAttribute("aria-hidden", "true");
-    code.appendChild(span);
-    code.appendChild(document.createTextNode(line + (index < lines.length - 1 ? "\n" : "")));
-  });
+/**
+ * Build a separate non-destructive line-number gutter column without clearing code.textContent
+ * or interfering with Prism.highlightElement() syntax token spans.
+ */
+export function buildLineNumbersGutter(code: Pick<HTMLElement, "textContent">): HTMLElement | null {
+  const raw = code.textContent ?? "";
+  if (!raw) return null;
+  const normalized = raw.endsWith("\n") ? raw.slice(0, -1) : raw;
+  const lineCount = normalized.split("\n").length;
+  if (lineCount < 2) return null;
+
+  const gutter = document.createElement("div");
+  gutter.className = "aurora-code-lines";
+  gutter.setAttribute("aria-hidden", "true");
+  for (let i = 1; i <= lineCount; i += 1) {
+    const num = document.createElement("span");
+    num.className = "aurora-line-num";
+    num.textContent = String(i);
+    gutter.appendChild(num);
+  }
+  return gutter;
 }
 
 async function copyText(text: string): Promise<boolean> {
@@ -90,6 +139,14 @@ async function copyText(text: string): Promise<boolean> {
   return ok;
 }
 
+function isOfficialHighlighterActive(): boolean {
+  return (
+    document.documentElement.hasAttribute("data-plugin-prismjs") ||
+    Boolean(window.PluginPrismJS) ||
+    Boolean(document.querySelector(".prismjs, pre.prism, [data-plugin-prismjs]"))
+  );
+}
+
 export function initCodeToolbar(): void {
   const config: CodeToolbarConfig = window.auroraCodeConfig || {
     enabled: false,
@@ -106,9 +163,7 @@ export function initCodeToolbar(): void {
   // Prism language grammars are UMD modules that attach to globalThis.Prism when loaded.
   globalThis.Prism = Prism;
 
-  // Respect PluginPrismJS if enabled: never re-highlight its output or fight plugin styles.
-  const isPluginPrismActive =
-    document.documentElement.hasAttribute("data-plugin-prismjs") || Boolean(window.PluginPrismJS);
+  const isPluginPrismActive = isOfficialHighlighterActive();
 
   const blocks = Array.from(document.querySelectorAll<HTMLElement>(".halo-content pre, .post-content pre, pre"))
     .filter((pre, idx, arr) => arr.indexOf(pre) === idx)
@@ -125,18 +180,7 @@ export function initCodeToolbar(): void {
   for (const pre of blocks) {
     const code = pre.querySelector<HTMLElement>("code") || pre;
     if (pre.hasAttribute("data-shiki") || pre.querySelector(".shiki, [class*='shiki']")) continue;
-    const lang = detectLanguage(pre, code);
-    const normalizedLang = lang === "js" ? "javascript" : lang === "ts" ? "typescript" : lang === "sh" ? "bash" : lang;
-
-    if (!isPluginPrismActive && SUPPORTED_LANGS[normalizedLang] && !code.querySelector(".token")) {
-      loadPromises.push(
-        SUPPORTED_LANGS[normalizedLang]()
-          .then(() => {
-            Prism.highlightElement(code);
-          })
-          .catch(() => undefined),
-      );
-    }
+    const normalizedLang = detectLanguage(pre, code);
 
     const wrap = document.createElement("div");
     wrap.className = "aurora-code-wrap aurora-prism";
@@ -186,7 +230,18 @@ export function initCodeToolbar(): void {
 
     toolbar.appendChild(actions);
     wrap.appendChild(toolbar);
-    wrap.appendChild(pre);
+
+    const body = document.createElement("div");
+    body.className = "aurora-code-body";
+    if (config.showLineNumbers && !isPluginPrismActive) {
+      const gutter = buildLineNumbersGutter(code);
+      if (gutter) {
+        body.appendChild(gutter);
+        pre.classList.add("aurora-line-numbers");
+      }
+    }
+    body.appendChild(pre);
+    wrap.appendChild(body);
 
     if (config.enableHeightLimit && config.heightLimit > 0) {
       const expandBar = document.createElement("button");
@@ -200,15 +255,20 @@ export function initCodeToolbar(): void {
       wrap.appendChild(expandBar);
     }
 
-    if (config.showLineNumbers && !isPluginPrismActive) {
-      addLineNumbers(code);
-      pre.classList.add("aurora-line-numbers");
+    if (!isPluginPrismActive && SUPPORTED_LANGS[normalizedLang] && !code.querySelector(".token")) {
+      loadPromises.push(
+        SUPPORTED_LANGS[normalizedLang]()
+          .then(() => {
+            Prism.highlightElement(code);
+          })
+          .catch(() => undefined),
+      );
     }
   }
 
   if (loadPromises.length > 0) {
     void Promise.all(loadPromises).then(() => {
-      // Prism tokenization runs asynchronously for lazy language grammars.
+      // Prism tokenization runs asynchronously for lazy language grammars without touching the gutter.
     });
   }
 }

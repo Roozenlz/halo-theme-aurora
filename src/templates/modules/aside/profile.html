@@ -2,24 +2,34 @@
   xmlns:th="https://www.thymeleaf.org"
   class="aurora-profile-frame"
   th:fragment="profile"
-  th:with="stats=${siteStatsFinder.getStats()},prof=${theme.config.sidebar?.profile},tagCount=${#lists.size(tagFinder.listAll())}"
+  th:with="
+    stats=${auroraStats != null ? auroraStats : siteStatsFinder.getStats()},
+    prof=${theme.config.sidebar?.profile},
+    tagCount=${auroraAllTags != null ? #lists.size(auroraAllTags) : #lists.size(tagFinder.listAll())},
+    shape=${#strings.defaultString(theme.config.appearance?.profile_shape, 'diamond')},
+    shapeClass=${shape == 'circle' ? 'circle-avatar' : (shape == 'rounded' ? 'rounded-avatar' : 'diamond-avatar')}
+  "
 >
   <div class="aurora-profile-frame__plate">
     <div class="aurora-profile">
       <img
         class="aurora-profile__avatar"
-        th:src="${site.logo != null and site.logo != '' ? site.logo : '/themes/theme-aurora/assets/img/ObsidianestLogo.png'}"
+        th:classappend="${' ' + shapeClass}"
+        th:src="${site.logo != null and site.logo != '' ? site.logo : '/themes/theme-aurora/assets/img/logo.png'}"
         th:alt="${site.title}"
         loading="lazy"
+        decoding="async"
       />
       <h2
         class="aurora-profile__name"
         th:text="${#strings.isEmpty(prof?.profileName) ? site.title : prof.profileName}"
       ></h2>
       <span class="aurora-profile__line" aria-hidden="true"></span>
-      <p class="aurora-profile__desc" th:if="${not #strings.isEmpty(prof?.profileDesc)}" th:text="${prof.profileDesc}">
-        这就是我
-      </p>
+      <p
+        class="aurora-profile__desc"
+        th:if="${not #strings.isEmpty(prof?.profileDesc)}"
+        th:text="${prof.profileDesc}"
+      ></p>
 
       <div class="aurora-profile__social" th:if="${prof?.socialMedia != null and not #lists.isEmpty(prof.socialMedia)}">
         <a
@@ -32,7 +42,7 @@
           rel="noopener noreferrer me"
           th:aria-label="${not #strings.isEmpty(s.name) ? s.name : #messages.msg('aurora.profile.socialLink')}"
         >
-          <span class="icon-[tabler--link] h-4 w-4" aria-hidden="true"></span>
+          <th:block th:replace="~{modules/common/social-icon :: icon(${s.icon})}"></th:block>
         </a>
       </div>
 

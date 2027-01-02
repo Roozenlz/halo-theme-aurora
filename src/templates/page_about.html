@@ -1,0 +1,76 @@
+<!doctype html>
+<th:block
+  xmlns:th="https://www.thymeleaf.org"
+  th:replace="~{layout :: shell(head = ~{::head}, content = ~{::body}, bodyClass = 'aurora-page aurora-page--page-about')}"
+>
+  <head th:remove="tag">
+    <title th:text="|${singlePage.spec.title} - ${site.title}|"></title>
+    <script src="/src/scripts/pages/page_about.ts" type="module"></script>
+  </head>
+  <body th:remove="tag">
+    <header
+      class="aurora-post-hero"
+      th:with="
+        heroCover=${singlePage.spec?.cover},
+        isLocalHero=${not #strings.isEmpty(heroCover) and #strings.startsWith(heroCover, '/') and !#strings.startsWith(heroCover, '//')},
+        heroSrc=${isLocalHero ? thumbnail.gen(heroCover, 'l') : heroCover},
+        aProf=${theme.config.sidebar?.profile},
+        aShape=${#strings.defaultString(theme.config.appearance?.profile_shape, 'diamond')},
+        aShapeClass=${aShape == 'circle' ? 'circle-avatar' : (aShape == 'rounded' ? 'rounded-avatar' : 'diamond-avatar')}
+      "
+    >
+      <img
+        class="aurora-post-hero__bg object-cover"
+        th:if="${not #strings.isEmpty(heroSrc)}"
+        th:src="${heroSrc}"
+        alt=""
+        loading="eager"
+        decoding="async"
+        aria-hidden="true"
+      />
+      <div class="aurora-container relative z-10">
+        <nav class="aurora-post-hero__crumb">
+          <a th:href="@{/}" th:text="#{aurora.breadcrumb.home}">首页</a>
+          <span aria-hidden="true">›</span>
+          <span th:text="${singlePage.spec.title}"></span>
+        </nav>
+        <div class="mt-4 flex flex-col items-start gap-5 sm:flex-row sm:items-center">
+          <img
+            class="h-24 w-24 shrink-0 object-cover shadow-xl"
+            th:classappend="${' ' + aShapeClass}"
+            th:src="${site.logo != null and site.logo != '' ? site.logo : '/themes/theme-aurora/assets/img/logo.png'}"
+            th:alt="${site.title}"
+            decoding="async"
+          />
+          <div>
+            <h1 class="aurora-post-hero__title !mb-2" th:text="${singlePage.spec.title}"></h1>
+            <p
+              class="m-0 text-sm opacity-85"
+              th:if="${not #strings.isEmpty(aProf?.profileDesc)}"
+              th:text="${aProf.profileDesc}"
+            ></p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="aurora-container">
+      <div class="aurora-main-grid">
+        <div class="min-w-0">
+          <article class="aurora-surface aurora-surface--content">
+            <div class="halo-content post-content" th:utext="${singlePage.content?.content}"></div>
+          </article>
+
+          <th:block
+            th:replace="~{modules/comment/comment :: comment('content.halo.run', 'SinglePage', ${singlePage.metadata.name}, ${singlePage.spec.allowComment})}"
+          ></th:block>
+        </div>
+
+        <aside class="aurora-aside hidden lg:flex">
+          <th:block th:replace="~{modules/aside/profile :: profile}"></th:block>
+          <th:block th:replace="~{modules/aside/toc :: toc}"></th:block>
+        </aside>
+      </div>
+    </div>
+  </body>
+</th:block>

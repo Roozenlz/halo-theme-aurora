@@ -72,26 +72,33 @@
   -webkit-text-fill-color: currentColor;
 }
 
-/* Upstream body link bottom-highlight bar */
+/* Upstream body link brush-paint animation (article.scss:556-590 1:1) */
 .halo-content :is(p, li, blockquote, td) > a:not(.wp-block-button__link) {
-  color: var(--aurora-link);
-  background-image: linear-gradient(to bottom, var(--aurora-bg-sub-accent-55) 0%, var(--aurora-bg-sub-accent-55) 100%);
-  background-repeat: no-repeat;
+  color: var(--text-bright);
+  -webkit-text-fill-color: var(--text-bright);
+  text-shadow:
+    -1px -1px 2px var(--background-primary),
+    -1px 1px 2px var(--background-primary),
+    1px -1px 2px var(--background-primary),
+    1px 1px 2px var(--background-primary);
+  background-image: linear-gradient(to bottom, var(--bg-sub-accent-55) 0%, var(--bg-sub-accent-55) 100%);
   background-position: 0 100%;
-  background-size: 100% 4px;
-  transition: background-size 0.3s ease, color 0.25s ease;
-  padding-bottom: 1px;
+  background-repeat: repeat-x;
+  background-size: 5px 5px;
   text-decoration: none;
+  transition: all 350ms ease;
 }
 .halo-content :is(p, li, blockquote, td) > a:not(.wp-block-button__link):hover {
-  color: var(--aurora-accent);
-  background-size: 100% 45%;
+  color: var(--text-bright);
+  -webkit-text-fill-color: var(--text-bright);
+  background-size: 4px 50px;
 }
 
-/* Upstream blockquote with top/bottom gradient hairlines */
-.halo-content blockquote {
+/* Upstream blockquote & callouts (--custom-quote*) */
+.halo-content blockquote,
+.halo-content .custom-quote {
   position: relative;
-  border-left: 3px solid var(--aurora-accent) !important;
+  border-left: 3px solid var(--custom-quote, var(--text-accent)) !important;
   border-top: 0 !important;
   border-right: 0 !important;
   border-bottom: 0 !important;
@@ -100,25 +107,48 @@
   margin: 1.75rem 0;
   background: var(--halo-content-quote-bg);
 }
-.halo-content blockquote::before {
+.halo-content blockquote::before,
+.halo-content .custom-quote::before {
   content: "";
   position: absolute;
   top: 0;
   left: 0;
   height: 2px;
   width: 76%;
-  background: linear-gradient(90deg, var(--aurora-accent), var(--aurora-card) 76%);
+  background: linear-gradient(90deg, var(--custom-quote, var(--text-accent)), var(--background-secondary) 76.05%);
   pointer-events: none;
 }
-.halo-content blockquote::after {
+.halo-content blockquote::after,
+.halo-content .custom-quote::after {
   content: "";
   position: absolute;
   bottom: 0;
   left: 0;
   height: 2px;
   width: 45%;
-  background: linear-gradient(90deg, var(--aurora-accent), var(--aurora-page-bg) 45%);
+  background: linear-gradient(90deg, var(--custom-quote, var(--text-accent)), var(--background-primary) 45%);
   pointer-events: none;
+}
+.halo-content .custom-quote.tip {
+  border-left-color: var(--custom-quote-tip) !important;
+}
+.halo-content .custom-quote.tip::before,
+.halo-content .custom-quote.tip::after {
+  background: linear-gradient(90deg, var(--custom-quote-tip), var(--background-primary));
+}
+.halo-content .custom-quote.warning {
+  border-left-color: var(--custom-quote-warning) !important;
+}
+.halo-content .custom-quote.warning::before,
+.halo-content .custom-quote.warning::after {
+  background: linear-gradient(90deg, var(--custom-quote-warning), var(--background-primary));
+}
+.halo-content .custom-quote.danger {
+  border-left-color: var(--custom-quote-danger) !important;
+}
+.halo-content .custom-quote.danger::before,
+.halo-content .custom-quote.danger::after {
+  background: linear-gradient(90deg, var(--custom-quote-danger), var(--background-primary));
 }
 
 /* Custom details (upstream .custom-details) */
@@ -134,6 +164,11 @@
   padding: 0.4rem 0.85rem;
   background: linear-gradient(135deg, var(--aurora-bg-accent-55), transparent 46%);
   font-weight: 600;
+  opacity: 1;
+  transition: all 250ms ease;
+}
+.halo-content summary:hover {
+  opacity: 0.6;
 }
 
 .halo-content ul > li::marker {
@@ -152,10 +187,11 @@
 
 .halo-content img {
   border-radius: 0.75rem;
-  transition: opacity 0.25s ease;
+  cursor: zoom-in;
+  transition: all 250ms ease;
 }
 .halo-content img:hover {
-  opacity: 0.88;
+  opacity: 0.6;
 }
 
 .halo-content pre {
@@ -236,6 +272,7 @@
   color: #ffffff;
   background: rgba(36, 198, 220, 0.28);
 }
+.aurora-code-wrap.is-collapsed > .aurora-code-body,
 .aurora-code-wrap.is-collapsed > pre {
   max-height: 0 !important;
   overflow: hidden !important;
@@ -244,9 +281,39 @@
   margin: 0 !important;
   border-width: 0 !important;
 }
+.aurora-code-wrap.is-height-limited:not(.is-expanded) > .aurora-code-body,
 .aurora-code-wrap.is-height-limited:not(.is-expanded) > pre {
   max-height: var(--aurora-code-max-height, 300px);
   overflow: hidden;
+}
+.aurora-code-body {
+  display: flex;
+  align-items: stretch;
+  background: var(--aurora-code-bg, #181b24);
+}
+.aurora-code-body > pre {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+.aurora-code-lines {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  min-width: 2.6rem;
+  padding: 1rem 0.65rem;
+  text-align: right;
+  font-family: var(--aurora-font-mono);
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: var(--aurora-code-gutter, rgba(148, 163, 184, 0.55));
+  background: var(--aurora-code-gutter-bg, rgba(0, 0, 0, 0.14));
+  border-right: 1px solid var(--aurora-code-divider, rgba(255, 255, 255, 0.07));
+  user-select: none;
 }
 .aurora-code-expand-bar {
   display: block;
@@ -254,14 +321,125 @@
   padding: 0.45rem;
   text-align: center;
   font-size: 0.75rem;
-  color: #24c6dc;
-  background: #181b24;
+  color: var(--aurora-code-lang, #24c6dc);
+  background: var(--aurora-code-toolbar-bg, #181b24);
   border: 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  border-top: 1px solid var(--aurora-code-divider, rgba(255, 255, 255, 0.07));
   cursor: pointer;
 }
 
+/* Theme-mapped code block palettes (settings.yaml: code.theme_light / code.theme_dark) */
+html[data-theme="light"] .aurora-code-wrap,
+html[data-theme="light"][data-code-theme-light="one-light"] .aurora-code-wrap {
+  --aurora-code-bg: #fafafa;
+  --aurora-code-text: #383a42;
+  --aurora-code-toolbar-bg: #f0f2f7;
+  --aurora-code-toolbar-text: #383a42;
+  --aurora-code-divider: rgba(15, 23, 42, 0.08);
+  --aurora-code-lang: #4078f2;
+  --aurora-code-gutter: rgba(56, 58, 66, 0.45);
+  --aurora-code-gutter-bg: rgba(15, 23, 42, 0.03);
+  border-color: rgba(15, 23, 42, 0.1);
+}
+html[data-theme="light"][data-code-theme-light="github"] .aurora-code-wrap {
+  --aurora-code-bg: #f6f8fa;
+  --aurora-code-text: #24292f;
+  --aurora-code-toolbar-bg: #eaeef2;
+  --aurora-code-toolbar-text: #24292f;
+  --aurora-code-divider: rgba(31, 35, 40, 0.1);
+  --aurora-code-lang: #0969da;
+  --aurora-code-gutter: rgba(87, 96, 106, 0.55);
+  --aurora-code-gutter-bg: rgba(31, 35, 40, 0.03);
+  border-color: rgba(31, 35, 40, 0.12);
+}
+html[data-theme="light"] .aurora-code-toolbar {
+  background: var(--aurora-code-toolbar-bg);
+  color: var(--aurora-code-toolbar-text);
+  border-bottom-color: var(--aurora-code-divider);
+}
+html[data-theme="light"] .aurora-code-lang {
+  color: var(--aurora-code-lang);
+  background: color-mix(in srgb, var(--aurora-code-lang) 12%, transparent);
+}
+html[data-theme="light"] .aurora-code-btn {
+  color: var(--aurora-code-toolbar-text);
+  background: rgba(15, 23, 42, 0.05);
+  border-color: rgba(15, 23, 42, 0.1);
+}
+html[data-theme="light"] .aurora-code-btn:hover {
+  color: #ffffff;
+  background: var(--aurora-code-lang);
+}
+
+html[data-theme="dark"][data-code-theme-dark="one-dark"] .aurora-code-wrap {
+  --aurora-code-bg: #282c34;
+  --aurora-code-text: #abb2bf;
+  --aurora-code-toolbar-bg: #21252b;
+  --aurora-code-toolbar-text: #dbe4ff;
+  --aurora-code-divider: rgba(255, 255, 255, 0.07);
+  --aurora-code-lang: #61afef;
+}
+html[data-theme="dark"][data-code-theme-dark="dracula"] .aurora-code-wrap {
+  --aurora-code-bg: #282a36;
+  --aurora-code-text: #f8f8f2;
+  --aurora-code-toolbar-bg: #21222c;
+  --aurora-code-toolbar-text: #f8f8f2;
+  --aurora-code-divider: rgba(189, 147, 249, 0.16);
+  --aurora-code-lang: #bd93f9;
+}
+html[data-theme="dark"][data-code-theme-dark="tokyo-night"] .aurora-code-wrap {
+  --aurora-code-bg: #1a1b26;
+  --aurora-code-text: #c0caf5;
+  --aurora-code-toolbar-bg: #16161e;
+  --aurora-code-toolbar-text: #c0caf5;
+  --aurora-code-divider: rgba(122, 162, 247, 0.14);
+  --aurora-code-lang: #7aa2f7;
+}
+html[data-theme="dark"] .aurora-code-toolbar {
+  background: var(--aurora-code-toolbar-bg, #181b24);
+  color: var(--aurora-code-toolbar-text, #dbe4ff);
+  border-bottom-color: var(--aurora-code-divider, rgba(255, 255, 255, 0.07));
+}
+html[data-theme="dark"] .aurora-code-lang {
+  color: var(--aurora-code-lang, #24c6dc);
+}
+
 /* Lightweight Prism token palette (only applied to non-plugin Prism markup) */
+html[data-theme="light"] .aurora-prism .token.comment,
+html[data-theme="light"] .aurora-prism .token.prolog,
+html[data-theme="light"] .aurora-prism .token.doctype,
+html[data-theme="light"] .aurora-prism .token.cdata {
+  color: #6e7781;
+}
+html[data-theme="light"] .aurora-prism .token.punctuation {
+  color: #57606a;
+}
+html[data-theme="light"] .aurora-prism .token.property,
+html[data-theme="light"] .aurora-prism .token.tag,
+html[data-theme="light"] .aurora-prism .token.boolean,
+html[data-theme="light"] .aurora-prism .token.number,
+html[data-theme="light"] .aurora-prism .token.constant,
+html[data-theme="light"] .aurora-prism .token.symbol {
+  color: #cf222e;
+}
+html[data-theme="light"] .aurora-prism .token.selector,
+html[data-theme="light"] .aurora-prism .token.attr-name,
+html[data-theme="light"] .aurora-prism .token.string,
+html[data-theme="light"] .aurora-prism .token.char,
+html[data-theme="light"] .aurora-prism .token.builtin,
+html[data-theme="light"] .aurora-prism .token.inserted {
+  color: #0a7a3e;
+}
+html[data-theme="light"] .aurora-prism .token.atrule,
+html[data-theme="light"] .aurora-prism .token.attr-value,
+html[data-theme="light"] .aurora-prism .token.keyword {
+  color: #8250df;
+}
+html[data-theme="light"] .aurora-prism .token.function,
+html[data-theme="light"] .aurora-prism .token.class-name {
+  color: #953800;
+}
+
 .aurora-prism .token.comment,
 .aurora-prism .token.prolog,
 .aurora-prism .token.doctype,
@@ -307,14 +485,7 @@
   color: #34d399;
 }
 
-.aurora-line-numbers > code {
-  counter-reset: aurora-line;
-}
-.aurora-line-numbers .aurora-line-num {
-  display: inline-block;
-  width: 2.2rem;
-  margin-right: 0.9rem;
-  text-align: right;
-  opacity: 0.45;
-  user-select: none;
+.aurora-line-num {
+  display: block;
+  line-height: 1.7;
 }

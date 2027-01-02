@@ -1,0 +1,97 @@
+<!doctype html>
+<th:block
+  xmlns:th="https://www.thymeleaf.org"
+  th:replace="~{layout :: shell(head = ~{::head}, content = ~{::body}, bodyClass = 'aurora-page aurora-page--search')}"
+>
+  <head th:remove="tag">
+    <title th:text="|#{aurora.page.search} - ${site.title}|"></title>
+    <script src="/src/scripts/pages/search.ts" type="module"></script>
+  </head>
+  <body th:remove="tag">
+    <th:block
+      th:replace="~{modules/common/banner :: banner(${theme.config.top?.search_img}, #{aurora.page.search}, #{aurora.page.search})}"
+    ></th:block>
+
+    <div
+      class="aurora-container space-y-8"
+      th:with="
+        kw=${param.keyword != null and !#lists.isEmpty(param.keyword) ? #strings.trim(param.keyword[0]) : ''},
+        recentPosts=${postFinder.list(1, 30)},
+        allCats=${auroraAllCategories != null ? auroraAllCategories : categoryFinder.listAll()},
+        allTags=${auroraAllTags != null ? auroraAllTags : tagFinder.listAll()}
+      "
+    >
+      <section class="aurora-surface !p-6">
+        <form
+          class="aurora-search-form flex flex-col gap-3 sm:flex-row"
+          th:action="@{/search}"
+          method="get"
+          role="search"
+        >
+          <input
+            type="search"
+            name="keyword"
+            class="aurora-search-input flex-1 rounded-xl border border-[var(--aurora-border)] bg-transparent px-4 py-2.5 text-sm outline-none focus:border-[var(--aurora-accent)]"
+            th:value="${kw}"
+            th:placeholder="#{aurora.search.placeholder}"
+            th:aria-label="#{aurora.search.placeholder}"
+            data-aurora-search-input
+          />
+          <button type="submit" class="aurora-badge !px-6 !py-2.5 !text-sm" th:text="#{aurora.nav.search}">搜索</button>
+        </form>
+      </section>
+
+      <div class="aurora-main-grid">
+        <div class="min-w-0 space-y-6">
+          <div
+            class="flex items-center justify-between gap-2 text-sm text-[var(--aurora-text-dim)]"
+            th:if="${kw != ''}"
+          >
+            <span th:text="#{aurora.search.resultsFor(${kw})}"></span>
+            <button type="button" class="aurora-chip" data-aurora-search-clear th:text="#{aurora.search.clear}">
+              清除
+            </button>
+          </div>
+
+          <ul
+            class="aurora-post-grid aurora-post-grid--cols-2 m-0 list-none p-0"
+            data-aurora-search-results
+            th:if="${recentPosts != null and recentPosts.items != null and not #lists.isEmpty(recentPosts.items)}"
+          >
+            <th:block th:each="p : ${recentPosts.items}">
+              <th:block
+                th:if="${kw == '' or (#strings.containsIgnoreCase(#strings.defaultString(p.spec?.title, ''), kw) or #strings.containsIgnoreCase(#strings.defaultString(p.status?.excerpt, ''), kw))}"
+              >
+                <th:block th:replace="~{macro/post-card :: post-card(${p}, false)}"></th:block>
+              </th:block>
+            </th:block>
+          </ul>
+
+          <div
+            class="aurora-surface aurora-empty"
+            data-aurora-search-empty
+            th:hidden="${recentPosts != null and recentPosts.items != null and not #lists.isEmpty(recentPosts.items)}"
+          >
+            <span class="icon-[tabler--search-off] mx-auto mb-3 block h-10 w-10" aria-hidden="true"></span>
+            <p class="mb-4" th:text="#{aurora.search.empty}">未找到匹配文章</p>
+            <div class="aurora-chip-list justify-center" th:if="${allTags != null and not #lists.isEmpty(allTags)}">
+              <a
+                class="aurora-sidebar-tag"
+                th:each="t, st : ${allTags}"
+                th:if="${st.index lt 8 and t != null and t.spec != null}"
+                th:href="@{${t.status.permalink}}"
+              >
+                <span th:text="${t.spec.displayName}"></span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <aside class="aurora-aside hidden lg:flex">
+          <th:block th:replace="~{modules/aside/categories :: categories}"></th:block>
+          <th:block th:replace="~{modules/aside/tags :: tags}"></th:block>
+        </aside>
+      </div>
+    </div>
+  </body>
+</th:block>

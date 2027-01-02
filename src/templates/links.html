@@ -14,7 +14,10 @@
 
     <div
       class="aurora-container space-y-8"
-      th:with="hasLinksPlugin=${pluginFinder != null and pluginFinder.available('PluginLinks', '>=2.0.0')}"
+      th:with="
+        hasLinksPlugin=${pluginFinder != null and pluginFinder.available('PluginLinks', '>=2.0.0')},
+        heroStyle=${#strings.defaultString(theme.config.link?.heroStyle, 'marquee')}
+      "
     >
       <!-- Graceful degradation when PluginLinks is absent: no ReferenceError on groups -->
       <th:block th:if="${!hasLinksPlugin}">
@@ -46,8 +49,37 @@
           </div>
         </div>
 
-        <!-- Interactive friend-link physics canvas (native TS module, no iframe / no box2d.js) -->
-        <section th:if="${theme.config.link?.linksCanvas != false}">
+        <!-- Upstream-aligned hexagonal marquee avatar wall (heroStyle == 'marquee') -->
+        <section class="aurora-links-marquee" data-aurora-links-marquee th:if="${heroStyle == 'marquee'}">
+          <div class="aurora-links-marquee__plate">
+            <div class="aurora-links-marquee__track">
+              <th:block th:each="pass : ${#numbers.sequence(1, 3)}">
+                <th:block th:each="group : ${groups}" th:if="${group != null and group.links != null}">
+                  <a
+                    class="aurora-links-marquee__avatar"
+                    th:each="link : ${group.links}"
+                    th:if="${link?.spec != null and not #strings.isEmpty(link.spec.logo)}"
+                    th:href="${link.spec.url}"
+                    th:title="${link.spec.displayName ?: ''}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    th:attr="aria-hidden=${pass > 1 ? 'true' : null},tabindex=${pass > 1 ? '-1' : null}"
+                  >
+                    <img
+                      th:src="${#strings.startsWith(link.spec.logo, '/') and !#strings.startsWith(link.spec.logo, '//') ? thumbnail.gen(link.spec.logo, 's') : link.spec.logo}"
+                      th:alt="${pass == 1 ? (link.spec.displayName ?: '') : ''}"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </a>
+                </th:block>
+              </th:block>
+            </div>
+          </div>
+        </section>
+
+        <!-- Interactive friend-link physics canvas (heroStyle == 'canvas', native TS module) -->
+        <section th:if="${heroStyle == 'canvas'}">
           <div class="aurora-links-canvas" data-aurora-links-canvas>
             <canvas th:aria-label="#{aurora.links.canvasLabel}"></canvas>
           </div>
@@ -63,7 +95,12 @@
           </div>
         </section>
 
-        <section th:each="group : ${groups}" th:if="${group != null}" class="space-y-4">
+        <section
+          th:each="group : ${groups}"
+          th:if="${group != null}"
+          th:with="groupStyle=${#strings.defaultString(#annotations.get(group, 'displayStyle'), 'default')}"
+          class="space-y-4"
+        >
           <h2 class="aurora-section-heading" th:if="${not #strings.isEmpty(group.spec?.displayName)}">
             <span th:text="${group.spec.displayName}"></span>
             <small
@@ -77,23 +114,42 @@
             th:text="${#annotations.get(group, 'description')}"
           ></p>
 
-          <ul class="aurora-link-grid" th:if="${group.links != null and not #lists.isEmpty(group.links)}">
+          <ul
+            class="aurora-link-grid"
+            th:classappend="${groupStyle == 'beautify' ? ' aurora-link-grid--beautify' : ' aurora-link-grid--default'}"
+            th:attr="data-display-style=${groupStyle}"
+            th:if="${group.links != null and not #lists.isEmpty(group.links)}"
+          >
             <li
               class="aurora-link-card"
+              th:classappend="${groupStyle == 'beautify' ? ' aurora-link-card--beautify' : ''}"
               th:each="link : ${group.links}"
               th:if="${link?.spec != null}"
               data-aurora-link-item="1"
               th:attr="data-link-name=${link.spec.displayName ?: ''},data-link-url=${link.spec.url ?: ''},data-link-logo=${link.spec.logo ?: ''}"
-              th:with="shot=${#annotations.get(link, 'siteshot')}, tagLabel=${#annotations.get(link, 'label')}, tagColor=${#annotations.get(link, 'labelColor')}"
+              th:with="
+                rawShot=${#annotations.get(link, 'siteshot')},
+                isLocalShot=${not #strings.isEmpty(rawShot) and #strings.startsWith(rawShot, '/') and !#strings.startsWith(rawShot, '//')},
+                shot=${isLocalShot ? thumbnail.gen(rawShot, 'm') : rawShot},
+                tagLabel=${#annotations.get(link, 'label')},
+                rawColor=${#annotations.get(link, 'labelColor')},
+                safeColor=${not #strings.isEmpty(rawColor) and #strings.matches(rawColor, '^#[0-9a-fA-F]{3,8}$') ? rawColor : ''}
+              "
             >
-              <div
-                class="aurora-link-card__thumb"
-                th:style="${not #strings.isEmpty(shot) ? 'background-image: url(&quot;' + shot + '&quot;)' : ''}"
-              >
+              <div class="aurora-link-card__thumb relative overflow-hidden">
+                <img
+                  th:if="${not #strings.isEmpty(shot)}"
+                  th:src="${shot}"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  class="h-full w-full object-cover"
+                />
                 <span
                   class="aurora-link-card__tag"
                   th:if="${not #strings.isEmpty(tagLabel)}"
-                  th:style="${not #strings.isEmpty(tagColor) ? 'background-color: ' + tagColor : ''}"
+                  th:attr="data-aurora-tag-color=${safeColor != '' ? safeColor : null}"
+                  th:style="${safeColor != '' ? 'background-color:' + safeColor : null}"
                   th:text="${tagLabel}"
                 ></span>
               </div>
@@ -109,7 +165,7 @@
                   <img
                     class="aurora-link-card__logo"
                     th:if="${not #strings.isEmpty(link.spec.logo)}"
-                    th:src="${link.spec.logo}"
+                    th:src="${#strings.startsWith(link.spec.logo, '/') and !#strings.startsWith(link.spec.logo, '//') ? thumbnail.gen(link.spec.logo, 's') : link.spec.logo}"
                     th:alt="${link.spec.displayName ?: ''}"
                     loading="lazy"
                     decoding="async"

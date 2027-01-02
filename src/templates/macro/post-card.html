@@ -25,9 +25,13 @@
     </div>
     <div class="aurora-card__body">
       <div class="aurora-card__badges">
-        <span class="aurora-badge" th:if="${showBadge == true or (showBadge == null and post?.spec?.pinned == true)}">
+        <span
+          class="aurora-badge article-tag"
+          th:if="${showBadge == true or (showBadge == null and post?.spec?.pinned == true)}"
+        >
           <span class="icon-[tabler--flame] h-3.5 w-3.5" aria-hidden="true"></span>
           <span
+            class="aurora-badge__label"
             th:text="${post?.spec?.pinned == true ? #messages.msg('aurora.section.pinned') : #messages.msg('aurora.section.featuredBadge')}"
           ></span>
         </span>
@@ -102,9 +106,10 @@
     </div>
     <div class="aurora-card__body">
       <div class="aurora-card__badges">
-        <span class="aurora-badge" th:if="${showBadge == true or post?.spec?.pinned == true}">
+        <span class="aurora-badge article-tag" th:if="${showBadge == true or post?.spec?.pinned == true}">
           <span class="icon-[tabler--flame] h-3 w-3" aria-hidden="true"></span>
           <span
+            class="aurora-badge__label"
             th:text="${post?.spec?.pinned == true ? #messages.msg('aurora.section.pinned') : #messages.msg('aurora.section.featuredBadge')}"
           ></span>
         </span>

@@ -13,7 +13,11 @@
   "
 >
   <li th:if="${pageInfo.hasPrevious()}">
-    <a class="aurora-pagination__item aurora-pagination__nav" th:href="@{${pageInfo.prevUrl}}" rel="prev">
+    <a
+      class="aurora-pagination__item aurora-pagination__nav aurora-pagination__nav--prev"
+      th:href="@{${pageInfo.prevUrl}}"
+      rel="prev"
+    >
       <span class="icon-[tabler--chevron-left] h-4 w-4" aria-hidden="true"></span>
       <span th:text="#{aurora.action.prevPage}">上一页</span>
     </a>
@@ -30,7 +34,7 @@
       th:classappend="${p == cur ? ' is-active' : ''}"
       th:href="@{${p == 1 ? (basePath == '' ? '/' : basePath) : (basePath + '/page/' + p)}}"
       th:attr="aria-current=${p == cur ? 'page' : null}"
-      th:text="${p}"
+      ><span th:text="${p}"></span
     ></a>
   </li>
 

@@ -5,13 +5,13 @@
 >
   <head th:remove="tag">
     <title
-      th:text="|${#strings.defaultString(theme.config.title?.moments_title, #messages.msg('aurora.page.moments'))} - ${site.title}|"
+      th:text="|${#strings.isEmpty(theme.config.title?.moments_title) ? #messages.msg('aurora.page.moments') : theme.config.title.moments_title} - ${site.title}|"
     ></title>
     <script src="/src/scripts/pages/moments.ts" type="module"></script>
   </head>
   <body th:remove="tag">
     <th:block
-      th:replace="~{modules/common/banner :: banner(${theme.config.top?.moments_img}, #{aurora.page.moments}, ${#strings.defaultString(theme.config.title?.moments_title, #messages.msg('aurora.page.moments'))})}"
+      th:replace="~{modules/common/banner :: banner(${theme.config.top?.moments_img}, #{aurora.page.moments}, ${#strings.isEmpty(theme.config.title?.moments_title) ? #messages.msg('aurora.page.moments') : theme.config.title.moments_title})}"
     ></th:block>
 
     <div
@@ -25,7 +25,7 @@
       <section th:if="${hasMomentsPlugin}" class="aurora-surface aurora-surface--content">
         <h2
           class="aurora-section-heading"
-          th:text="${#strings.defaultString(theme.config.title?.moments_title, #messages.msg('aurora.page.moments'))}"
+          th:text="${#strings.isEmpty(theme.config.title?.moments_title) ? #messages.msg('aurora.page.moments') : theme.config.title.moments_title}"
         ></h2>
         <ul
           class="aurora-timeline"
@@ -55,7 +55,7 @@
                 <th:block th:each="media : ${c.medium}">
                   <img
                     th:if="${media?.type != null and media.type.name == 'PHOTO' and not #strings.isEmpty(media.url)}"
-                    th:src="${media.url}"
+                    th:src="${#strings.startsWith(media.url, '/') and !#strings.startsWith(media.url, '//') ? thumbnail.gen(media.url, 'm') : media.url}"
                     alt=""
                     loading="lazy"
                     decoding="async"

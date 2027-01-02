@@ -29,7 +29,7 @@ export function persistMode(mode: ThemeModePreference): void {
   }
 }
 
-/** Keep data-theme and Halo official color-scheme markers in sync on <html> and <body>. */
+/** Keep data-theme and Halo official color-scheme markers in sync on <html>, <body>, and comment widgets. */
 export function applyThemeMode(preference: ThemeModePreference, prefersDark: boolean): EffectiveMode {
   const effective = resolveEffectiveMode(preference, prefersDark);
   const targets: Element[] = [document.documentElement];
@@ -42,6 +42,12 @@ export function applyThemeMode(preference: ThemeModePreference, prefersDark: boo
     target.classList.toggle("color-scheme-dark", preference !== "auto" && effective === "dark");
     target.classList.toggle("color-scheme-light", preference !== "auto" && effective === "light");
   }
+
+  // Sync Halo official comment-widget color-scheme attributes on dynamic toggle
+  document.querySelectorAll("comment-widget, halo-comment").forEach((widget) => {
+    widget.setAttribute("color-scheme", effective);
+    widget.setAttribute("data-color-scheme", effective);
+  });
 
   window.dispatchEvent(
     new CustomEvent("aurora:theme-changed", { detail: { mode: preference, effectiveMode: effective } }),

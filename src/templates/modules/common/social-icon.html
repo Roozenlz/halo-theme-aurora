@@ -1,0 +1,21 @@
+<th:block
+  xmlns:th="https://www.thymeleaf.org"
+  th:fragment="icon(name)"
+  th:switch="${#strings.trim(#strings.toLowerCase(#strings.defaultString(name, 'link')))}"
+>
+  <span th:case="'github'" class="icon-[tabler--brand-github] h-4 w-4" aria-hidden="true"></span>
+  <span th:case="'bilibili'" class="icon-[tabler--brand-bilibili] h-4 w-4" aria-hidden="true"></span>
+  <span th:case="'twitter'" class="icon-[tabler--brand-x] h-4 w-4" aria-hidden="true"></span>
+  <span th:case="'weibo'" class="icon-[tabler--brand-weibo] h-4 w-4" aria-hidden="true"></span>
+  <span th:case="'zhihu'" class="icon-[tabler--brand-zhihu] h-4 w-4" aria-hidden="true"></span>
+  <span th:case="'juejin'" class="icon-[simple-icons--juejin] h-4 w-4" aria-hidden="true"></span>
+  <span th:case="'mail'" class="icon-[tabler--mail] h-4 w-4" aria-hidden="true"></span>
+  <span th:case="'rss'" class="icon-[tabler--rss] h-4 w-4" aria-hidden="true"></span>
+  <span th:case="'qq'" class="icon-[tabler--brand-qq] h-4 w-4" aria-hidden="true"></span>
+  <span th:case="'wechat'" class="icon-[tabler--brand-wechat] h-4 w-4" aria-hidden="true"></span>
+  <span th:case="'telegram'" class="icon-[tabler--brand-telegram] h-4 w-4" aria-hidden="true"></span>
+  <span th:case="'discord'" class="icon-[tabler--brand-discord] h-4 w-4" aria-hidden="true"></span>
+  <span th:case="'youtube'" class="icon-[tabler--brand-youtube] h-4 w-4" aria-hidden="true"></span>
+  <span th:case="'instagram'" class="icon-[tabler--brand-instagram] h-4 w-4" aria-hidden="true"></span>
+  <span th:case="*" class="icon-[tabler--link] h-4 w-4" aria-hidden="true"></span>
+</th:block>

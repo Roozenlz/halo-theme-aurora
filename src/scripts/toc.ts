@@ -1,6 +1,6 @@
 /**
  * Lightweight DOM table-of-contents builder.
- * Null-safe for #card-toc and #sticky-sidebar; never touches global Element.prototype.
+ * Null-safe for #card-toc; never touches global Element.prototype.
  */
 export function initTableOfContents(): void {
   const card = document.getElementById("card-toc");
@@ -61,12 +61,5 @@ export function initTableOfContents(): void {
       { rootMargin: "-15% 0px -70% 0px" },
     );
     headings.forEach((h) => observer.observe(h));
-  }
-
-  // Make sticky sidebar positioning null-safe (only when the element exists).
-  const stickySidebar = document.getElementById("sticky-sidebar");
-  if (stickySidebar) {
-    stickySidebar.style.position = "sticky";
-    stickySidebar.style.top = "4.5rem";
   }
 }

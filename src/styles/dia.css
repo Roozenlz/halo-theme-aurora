@@ -1,0 +1,190 @@
+/* ==========================================================================
+ * Aurora Dia Mascot (1:1 port of upstream src/components/Dia.vue)
+ * ========================================================================== */
+
+#bot-container {
+  position: fixed;
+  left: 20px;
+  bottom: 0;
+  z-index: 1000;
+  width: 70px;
+  height: 60px;
+  transition: all 0.35s cubic-bezier(0, 1.8, 1, 1.2);
+}
+
+#bot-container.is-hidden {
+  opacity: 0;
+  transform: translateY(20%);
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  #bot-container {
+    display: none;
+  }
+}
+
+#Aurora-Dia--body {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  --auora-dia--width: 65px;
+  --auora-dia--height: 50px;
+  --auora-dia--hover-height: 60px;
+  --auora-dia--jump-1: 55px;
+  --auora-dia--jump-2: 60px;
+  --auora-dia--jump-3: 45px;
+  --auora-dia--eye-top: 10px;
+  --auora-dia--eye-height: 15px;
+  --auora-dia--eye-width: 8px;
+  --auora-dia--platform-size: var(--auora-dia--jump-2);
+  --auora-dia--platform-size-shake-1: 75px;
+  --auora-dia--platform-size-shake-2: 45px;
+  --auora-dia--platform-top: -15px;
+  --aurora-dia--linear-gradient: var(--main-gradient);
+  --aurora-dia--linear-gradient-hover: linear-gradient(
+    to bottom,
+    var(--aurora-gradient-c2, #25b0cc),
+    var(--aurora-gradient-c3, #3f60de)
+  );
+  --aurora-dia--platform-light: var(--aurora-gradient-c3, #b712ac);
+}
+
+.Aurora-Dia {
+  position: absolute;
+  bottom: 30px;
+  width: var(--auora-dia--width);
+  height: var(--auora-dia--height);
+  border-radius: 45%;
+  border: 4px solid var(--background-secondary);
+  animation: breathe-and-jump 3s linear infinite;
+  cursor: pointer;
+  z-index: 1;
+}
+
+.Aurora-Dia::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  width: calc(100% + 3px);
+  height: calc(100% + 2px);
+  background: var(--aurora-dia--linear-gradient);
+  border-radius: 45%;
+  opacity: 1;
+  transition: 0.3s linear all;
+}
+
+.Aurora-Dia.active {
+  animation:
+    deactivate 0.75s linear,
+    bounce-then-breathe 5s linear infinite;
+}
+
+.Aurora-Dia--eyes > .Aurora-Dia--eye {
+  position: absolute;
+  top: var(--auora-dia--eye-top);
+  width: var(--auora-dia--eye-width);
+  height: var(--auora-dia--eye-height);
+  border-radius: 15px;
+  background-color: #ffffff;
+  box-shadow: 0 0 7px rgba(255, 255, 255, 0.5);
+  animation: blink 5s linear infinite;
+  transition: transform 0.08s linear;
+}
+
+.Aurora-Dia--eyes > .Aurora-Dia--eye.left {
+  left: 25%;
+}
+
+.Aurora-Dia--eyes > .Aurora-Dia--eye.right {
+  right: 25%;
+}
+
+.Aurora-Dia--eyes.moving > .Aurora-Dia--eye {
+  animation: none;
+}
+
+.Aurora-Dia--platform {
+  position: relative;
+  top: 0;
+  transform: rotateX(70deg);
+  width: var(--auora-dia--platform-size);
+  height: var(--auora-dia--platform-size);
+  border-radius: 50%;
+  box-shadow:
+    0 0 var(--auora-dia--platform-size) var(--aurora-dia--platform-light),
+    0 0 15px var(--aurora-dia--platform-light) inset;
+  animation: jump-pulse 3s linear infinite;
+  transition: 0.2s linear all;
+}
+
+.Aurora-Dia:hover {
+  animation: shake-to-alert 0.5s linear;
+  height: var(--auora-dia--hover-height);
+  transform: translateY(-7px);
+  border-color: var(--text-accent);
+  box-shadow: 0 0 5px var(--text-accent);
+}
+
+.Aurora-Dia:hover::before {
+  background: var(--aurora-dia--linear-gradient-hover);
+}
+
+.Aurora-Dia:hover + .Aurora-Dia--platform {
+  box-shadow:
+    0 0 var(--auora-dia--platform-size) var(--text-accent),
+    0 0 15px var(--text-accent) inset;
+  animation: shake-pulse 0.5s linear;
+}
+
+#Aurora-Dia--tips-wrapper {
+  position: absolute;
+  bottom: 80px;
+  right: -120px;
+  width: 200px;
+  min-height: 60px;
+  background: var(--aurora-dia--linear-gradient);
+  color: var(--text-normal);
+  padding: 0.2rem;
+  border-radius: 8px;
+  opacity: 0;
+  pointer-events: none;
+  animation: tips-breathe 3s linear infinite;
+  transition: 0.3s linear opacity, transform 0.35s cubic-bezier(0, 1.8, 1, 1.2);
+  transform: translateY(10%);
+}
+
+#Aurora-Dia--tips-wrapper.active {
+  opacity: 0.86;
+  transform: translateY(0);
+}
+
+.Aurora-Dia--tips {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  min-height: 60px;
+  border-radius: 6px;
+  padding: 0.35rem 0.6rem;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  font-weight: 800;
+  background: var(--background-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.Aurora-Dia--tips > span {
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  padding: 0 0.05rem;
+  color: #7aa2f7;
+  background-color: #7aa2f7;
+  background-image: var(--strong-gradient);
+}

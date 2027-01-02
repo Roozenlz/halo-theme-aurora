@@ -7,6 +7,10 @@ import {
   type FallbackLabelCanvasContext,
 } from "./links-physics";
 import { normalizeThemeMode, resolveEffectiveMode } from "./theme-mode";
+import { buildLineNumbersGutter } from "./code-toolbar";
+import { computeEyeOffset, pickDiaGreetingKey } from "./dia";
+import { clampLightboxIndex } from "./lightbox";
+import { buildCopyAttribution } from "./copy-protection";
 
 describe("theme-mode pure helpers", () => {
   it("normalizes valid preferences and falls back for unknown inputs", () => {
@@ -169,5 +173,88 @@ describe("friend-link avatar fallback monogram helpers", () => {
     expect(mockCtx.textAlign).toBe("center");
     expect(mockCtx.textBaseline).toBe("middle");
     expect(fillText).toHaveBeenCalledWith("HB", 120, 80.5);
+  });
+});
+
+describe("code-toolbar non-destructive line numbers", () => {
+  it("builds a separate line-number gutter without wiping Prism token markup", () => {
+    interface FakeNode {
+      tagName: string;
+      className: string;
+      textContent: string;
+      attrs: Record<string, string>;
+      children: FakeNode[];
+      setAttribute(k: string, v: string): void;
+      appendChild(child: FakeNode): FakeNode;
+    }
+    const created: FakeNode[] = [];
+    const fakeDoc = {
+      createElement(tagName: string): FakeNode {
+        const node: FakeNode = {
+          tagName,
+          className: "",
+          textContent: "",
+          attrs: {},
+          children: [],
+          setAttribute(k: string, v: string) {
+            node.attrs[k] = v;
+          },
+          appendChild(child: FakeNode) {
+            node.children.push(child);
+            return child;
+          },
+        };
+        created.push(node);
+        return node;
+      },
+    };
+    vi.stubGlobal("document", fakeDoc);
+
+    const fakeCode = {
+      textContent: "const a = 1;\nconst b = 2;\nconsole.log(a + b);\n",
+      innerHTML:
+        '<span class="token keyword">const</span> a = 1;\n<span class="token keyword">const</span> b = 2;\nconsole.log(a + b);\n',
+    };
+
+    const gutter = buildLineNumbersGutter(fakeCode);
+    const createdGutter = created[0];
+
+    expect(gutter).not.toBeNull();
+    expect(createdGutter.className).toBe("aurora-code-lines");
+    expect(createdGutter.attrs["aria-hidden"]).toBe("true");
+    expect(createdGutter.children.map((c) => c.textContent)).toEqual(["1", "2", "3"]);
+    // Crucial: Prism highlighted innerHTML must stay completely untouched!
+    expect(fakeCode.innerHTML).toContain('class="token keyword"');
+    expect(fakeCode.textContent).toBe("const a = 1;\nconst b = 2;\nconsole.log(a + b);\n");
+
+    vi.unstubAllGlobals();
+  });
+});
+
+describe("Phase 2B interactive module pure helpers", () => {
+  it("computes bounded Dia eye-tracking offsets and greetings", () => {
+    expect(computeEyeOffset(100, 100, 100, 100)).toEqual({ x: 0, y: 0 });
+    const far = computeEyeOffset(1000, 100, 100, 100, 4);
+    expect(Math.hypot(far.x, far.y)).toBeLessThanOrEqual(4.01);
+    expect(far.x).toBeGreaterThan(0);
+
+    expect(pickDiaGreetingKey(8)).toBe("morning");
+    expect(pickDiaGreetingKey(14)).toBe("afternoon");
+    expect(pickDiaGreetingKey(20)).toBe("evening");
+    expect(pickDiaGreetingKey(2)).toBe("night");
+  });
+
+  it("wraps lightbox slide indices cleanly in both directions", () => {
+    expect(clampLightboxIndex(0, 3)).toBe(0);
+    expect(clampLightboxIndex(3, 3)).toBe(0);
+    expect(clampLightboxIndex(-1, 3)).toBe(2);
+    expect(clampLightboxIndex(2, 0)).toBe(0);
+  });
+
+  it("formats copy protection attribution text", () => {
+    const out = buildCopyAttribution("Hello Aurora", "https://example.com/post", "CC BY-NC-SA 4.0");
+    expect(out).toContain("Hello Aurora");
+    expect(out).toContain("https://example.com/post");
+    expect(out).toContain("License: CC BY-NC-SA 4.0");
   });
 });
