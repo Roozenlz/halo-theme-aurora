@@ -9,16 +9,26 @@
   </head>
   <body th:remove="tag">
     <th:block
-      th:replace="~{modules/common/banner :: banner(${theme.config.top?.tag_img}, 'Tags', #{aurora.page.tags})}"
+      th:replace="~{modules/common/banner :: banner(${theme.config.top?.tag_img}, #{aurora.page.tags}, #{aurora.page.tags})}"
     ></th:block>
     <div class="aurora-container">
-      <section class="aurora-surface">
-        <div class="aurora-chip-list">
-          <a class="aurora-chip" th:each="t : ${tags}" th:href="@{${t.status.permalink}}">
-            <span th:text="'# ' + ${t.spec.displayName}"></span>
-            <small th:text="${t.status.visiblePostCount ?: t.status.postCount ?: 0}"></small>
+      <section class="aurora-surface aurora-surface--content">
+        <h2 class="aurora-section-heading">
+          <span class="icon-[tabler--tag] h-5 w-5" aria-hidden="true"></span>
+          <span th:text="#{aurora.page.tags}">文章标签</span>
+        </h2>
+        <div class="aurora-tag-cloud pt-2" th:if="${tags != null and not #lists.isEmpty(tags)}">
+          <a
+            class="aurora-tag-item-lg"
+            th:each="t : ${tags}"
+            th:if="${t != null and t.spec != null}"
+            th:href="@{${t.status.permalink}}"
+          >
+            <span th:text="${t.spec.displayName}"></span>
+            <sub th:text="${t.status.visiblePostCount ?: t.status.postCount ?: 0}"></sub>
           </a>
         </div>
+        <div class="aurora-empty" th:if="${tags == null or #lists.isEmpty(tags)}" th:text="#{aurora.page.empty}"></div>
       </section>
     </div>
   </body>

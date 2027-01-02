@@ -1,20 +1,52 @@
-<html xmlns:th="https://www.thymeleaf.org">
-  <nav
-    class="aurora-pagination"
-    th:fragment="pagination(pageInfo)"
-    th:aria-label="#{aurora.pagination.label}"
-    th:if="${pageInfo != null and (pageInfo.hasPrevious() or pageInfo.hasNext())}"
-  >
-    <a th:if="${pageInfo.hasPrevious()}" th:href="@{${pageInfo.prevUrl}}">
+<ul
+  xmlns:th="https://www.thymeleaf.org"
+  class="aurora-pagination"
+  th:fragment="pagination(pageInfo)"
+  th:aria-label="#{aurora.pagination.label}"
+  th:if="${pageInfo != null and (pageInfo.hasPrevious() or pageInfo.hasNext())}"
+  th:with="
+      cur=${pageInfo.page},
+      total=${pageInfo.totalPages},
+      basePath=${not #strings.isEmpty(pageInfo.prevUrl) ? pageInfo.prevUrl.replaceAll('/page/\\d+$', '').replaceAll('/$', '') : (!#strings.isEmpty(pageInfo.nextUrl) ? pageInfo.nextUrl.replaceAll('/page/\\d+$', '').replaceAll('/$', '') : '')},
+      fromP=${cur - 2 lt 1 ? 1 : cur - 2},
+      toP=${cur + 2 gt total ? total : cur + 2}
+  "
+>
+  <li th:if="${pageInfo.hasPrevious()}">
+    <a class="aurora-pagination__item aurora-pagination__nav" th:href="@{${pageInfo.prevUrl}}" rel="prev">
       <span class="icon-[tabler--chevron-left] h-4 w-4" aria-hidden="true"></span>
       <span th:text="#{aurora.action.prevPage}">上一页</span>
     </a>
-    <span class="font-semibold text-[var(--aurora-accent)]">
-      <span th:text="${pageInfo.page}">1</span> / <span th:text="${pageInfo.totalPages}">1</span>
-    </span>
-    <a th:if="${pageInfo.hasNext()}" th:href="@{${pageInfo.nextUrl}}">
+  </li>
+
+  <li th:if="${total > 3 and cur > 3}">
+    <a class="aurora-pagination__item" th:href="@{${basePath == '' ? '/' : basePath}}" th:text="1">1</a>
+  </li>
+  <li th:if="${total > 3 and cur > 4}" class="aurora-pagination__item is-ellipsis">...</li>
+
+  <li th:each="p : ${#numbers.sequence(fromP, toP)}">
+    <a
+      class="aurora-pagination__item"
+      th:classappend="${p == cur ? ' is-active' : ''}"
+      th:href="@{${p == 1 ? (basePath == '' ? '/' : basePath) : (basePath + '/page/' + p)}}"
+      th:attr="aria-current=${p == cur ? 'page' : null}"
+      th:text="${p}"
+    ></a>
+  </li>
+
+  <li th:if="${total > 3 and cur < total - 3}" class="aurora-pagination__item is-ellipsis">...</li>
+  <li th:if="${total > 3 and cur < total - 2}">
+    <a class="aurora-pagination__item" th:href="@{${basePath + '/page/' + total}}" th:text="${total}"></a>
+  </li>
+
+  <li th:if="${pageInfo.hasNext()}">
+    <a
+      class="aurora-pagination__item aurora-pagination__nav aurora-pagination__nav--next"
+      th:href="@{${pageInfo.nextUrl}}"
+      rel="next"
+    >
       <span th:text="#{aurora.action.nextPage}">下一页</span>
       <span class="icon-[tabler--chevron-right] h-4 w-4" aria-hidden="true"></span>
     </a>
-  </nav>
-</html>
+  </li>
+</ul>

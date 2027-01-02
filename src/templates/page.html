@@ -8,23 +8,39 @@
     <script src="/src/scripts/pages/page.ts" type="module"></script>
   </head>
   <body th:remove="tag">
-    <th:block
-      th:replace="~{modules/common/banner :: banner(${singlePage.spec?.cover}, ${singlePage.spec.title}, ${singlePage.spec.title})}"
-    ></th:block>
+    <header class="aurora-post-hero">
+      <div class="aurora-container">
+        <nav class="aurora-post-hero__crumb">
+          <a th:href="@{/}" th:text="#{aurora.breadcrumb.home}">首页</a>
+          <span aria-hidden="true">›</span>
+          <span th:text="${singlePage.spec.title}"></span>
+        </nav>
+        <h1 class="aurora-post-hero__title" th:text="${singlePage.spec.title}"></h1>
+        <div class="aurora-post-hero__meta" th:if="${singlePage.spec.publishTime != null}">
+          <span class="aurora-post-hero__stat">
+            <span class="icon-[tabler--calendar] h-4 w-4" aria-hidden="true"></span>
+            <span th:text="${#temporals.format(singlePage.spec.publishTime, 'yyyy-MM-dd')}"></span>
+          </span>
+          <span class="aurora-post-hero__stat" th:if="${singlePage.stats != null}">
+            <span class="icon-[tabler--flame] h-4 w-4" aria-hidden="true"></span>
+            <span th:text="${singlePage.stats.visit ?: 0}"></span>
+          </span>
+        </div>
+      </div>
+    </header>
 
     <div class="aurora-container">
       <div class="aurora-main-grid">
-        <article class="aurora-surface min-w-0">
-          <div class="aurora-article-meta" th:if="${singlePage.spec.publishTime != null}">
-            <span th:text="${#temporals.format(singlePage.spec.publishTime, 'yyyy-MM-dd')}"></span>
-          </div>
-          <!-- Fixed: no longer imports links.css on single pages; uses halo-content for content-css tokens -->
-          <div class="halo-content post-content" th:utext="${singlePage.content?.content}"></div>
+        <div class="min-w-0">
+          <article class="aurora-surface aurora-surface--content">
+            <!-- Fixed: no longer imports links.css on single pages; uses halo-content for content-css tokens -->
+            <div class="halo-content post-content" th:utext="${singlePage.content?.content}"></div>
+          </article>
 
           <th:block
             th:replace="~{modules/comment/comment :: comment('content.halo.run', 'SinglePage', ${singlePage.metadata.name}, ${singlePage.spec.allowComment})}"
           ></th:block>
-        </article>
+        </div>
 
         <aside
           class="aurora-aside hidden lg:flex"

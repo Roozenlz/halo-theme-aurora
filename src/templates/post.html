@@ -8,25 +8,46 @@
     <script src="/src/scripts/pages/post.ts" type="module"></script>
   </head>
   <body th:remove="tag">
-    <th:block
-      th:replace="~{modules/common/banner :: banner(${post.spec?.cover}, ${bannerCrumb}, ${post.spec.title})}"
-      th:with="bannerCrumb=${post.categories != null and not #lists.isEmpty(post.categories) ? post.categories[0].spec.displayName : #messages.msg('aurora.page.post')}"
-    ></th:block>
+    <header
+      class="aurora-post-hero"
+      th:with="wordCount=${post.status != null and post.status.excerpt != null ? #strings.length(post.status.excerpt) : 0},readMins=${wordCount > 120 ? 3 : 1}"
+    >
+      <div
+        class="aurora-post-hero__bg"
+        th:if="${not #strings.isEmpty(post.spec?.cover)}"
+        th:style="${'background-image: url(&quot;' + post.spec.cover + '&quot;);'}"
+        aria-hidden="true"
+      ></div>
+      <div class="aurora-container relative z-10">
+        <nav class="aurora-post-hero__crumb" th:aria-label="#{aurora.breadcrumb.home}">
+          <a th:href="@{/}" th:text="#{aurora.breadcrumb.home}">首页</a>
+          <span aria-hidden="true">›</span>
+          <span th:text="${post.spec.title}"></span>
+        </nav>
 
-    <div class="aurora-container">
-      <div class="aurora-main-grid">
-        <article class="aurora-surface min-w-0">
-          <div class="aurora-chip-list mb-4">
-            <a
-              class="aurora-chip"
-              th:each="cat : ${post.categories}"
-              th:href="@{${cat.status.permalink}}"
-              th:text="${cat.spec.displayName}"
-            ></a>
-            <span class="aurora-chip" th:each="t : ${post.tags}" th:text="'#' + ${t.spec.displayName}"></span>
-          </div>
+        <div
+          class="aurora-post-hero__cats"
+          th:if="${(post.categories != null and not #lists.isEmpty(post.categories)) or (post.tags != null and not #lists.isEmpty(post.tags))}"
+        >
+          <a
+            class="aurora-post-hero__cat"
+            th:each="cat, st : ${post.categories}"
+            th:if="${st.index lt 2}"
+            th:href="@{${cat.status.permalink}}"
+            th:text="${cat.spec.displayName}"
+          ></a>
+          <a
+            class="aurora-post-hero__tag"
+            th:each="t : ${post.tags}"
+            th:href="@{${t.status.permalink}}"
+            th:text="'# ' + ${t.spec.displayName}"
+          ></a>
+        </div>
 
-          <div class="aurora-article-meta">
+        <h1 class="aurora-post-hero__title" th:text="${post.spec.title}">Post</h1>
+
+        <div class="aurora-post-hero__meta">
+          <span class="inline-flex items-center gap-2">
             <img
               th:src="${post.owner?.avatar != null and post.owner.avatar != '' ? post.owner.avatar : (site.logo ?: '/themes/theme-aurora/assets/img/logo.png')}"
               th:alt="${post.owner?.displayName}"
@@ -36,37 +57,72 @@
               th:href="@{${post.owner.permalink}}"
               th:text="${post.owner.displayName}"
             ></a>
-            <span
+            <strong
               th:unless="${post.owner?.permalink != null}"
               th:text="${post.owner?.displayName ?: post.spec.owner}"
-            ></span>
-            <span th:if="${post.spec.publishTime != null}"
-              ><span th:text="#{aurora.post.publishedAt}">发布于</span>
-              <time th:text="${#temporals.format(post.spec.publishTime, 'yyyy-MM-dd')}"></time
-            ></span>
-            <span th:if="${post.stats != null}" th:text="'👁 ' + ${post.stats.visit ?: 0}"></span>
-          </div>
+            ></strong>
+          </span>
+          <span th:if="${post.spec.publishTime != null}" class="opacity-85">
+            <span th:text="#{aurora.post.publishedAt}">发布于</span>
+            <time th:text="${#temporals.format(post.spec.publishTime, 'yyyy-MM-dd')}"></time>
+          </span>
+          <span class="aurora-post-hero__stat">
+            <span class="icon-[tabler--clock] h-4 w-4" aria-hidden="true"></span>
+            <span th:text="${readMins}"></span>
+            <span th:text="#{aurora.post.minRead}">分钟阅读</span>
+          </span>
+          <span class="aurora-post-hero__stat" th:if="${post.stats != null}">
+            <span class="icon-[tabler--flame] h-4 w-4" aria-hidden="true"></span>
+            <span th:text="${post.stats.visit ?: 0}"></span>
+          </span>
+          <span class="aurora-post-hero__stat" th:if="${post.status?.commentsCount != null}">
+            <span class="icon-[tabler--message-circle] h-4 w-4" aria-hidden="true"></span>
+            <span th:text="${post.status.commentsCount}"></span>
+          </span>
+        </div>
+      </div>
+    </header>
 
-          <!-- Halo-processed rich text; sanitized upstream by Halo -->
-          <div class="halo-content post-content" th:utext="${post.content.content}"></div>
+    <div class="aurora-container">
+      <div class="aurora-main-grid">
+        <div class="min-w-0">
+          <article class="aurora-surface aurora-surface--content post-article-card">
+            <!-- Halo-processed rich text; sanitized upstream by Halo -->
+            <div class="halo-content post-content" th:utext="${post.content.content}"></div>
+
+            <div class="aurora-chip-list mt-10" th:if="${post.tags != null and not #lists.isEmpty(post.tags)}">
+              <a
+                class="aurora-chip"
+                th:each="t : ${post.tags}"
+                th:href="@{${t.status.permalink}}"
+                th:text="'# ' + ${t.spec.displayName}"
+              ></a>
+            </div>
+          </article>
 
           <nav
             class="aurora-prev-next"
             th:with="nav=${postFinder.cursor(post.metadata.name)}"
             th:aria-label="#{aurora.post.adjacentNav}"
           >
-            <div class="aurora-surface !p-4" th:if="${nav != null and nav.hasPrevious()}">
-              <p class="m-0 text-xs text-[var(--aurora-text-dim)]" th:text="#{aurora.post.prev}"></p>
+            <div class="aurora-prev-next__card" th:if="${nav != null and nav.hasPrevious()}">
+              <p class="aurora-subheading">
+                <span class="icon-[tabler--circle-arrow-left] h-4 w-4" aria-hidden="true"></span>
+                <span th:text="#{aurora.post.prev}"></span>
+              </p>
               <a
-                class="text-sm font-semibold"
+                class="aurora-prev-next__title"
                 th:href="@{${nav.previous.status.permalink}}"
                 th:text="${nav.previous.spec.title}"
               ></a>
             </div>
-            <div class="aurora-surface !p-4 md:text-right" th:if="${nav != null and nav.hasNext()}">
-              <p class="m-0 text-xs text-[var(--aurora-text-dim)]" th:text="#{aurora.post.next}"></p>
+            <div class="aurora-prev-next__card aurora-prev-next__card--next" th:if="${nav != null and nav.hasNext()}">
+              <p class="aurora-subheading aurora-subheading--right">
+                <span th:text="#{aurora.post.next}"></span>
+                <span class="icon-[tabler--circle-arrow-right] h-4 w-4" aria-hidden="true"></span>
+              </p>
               <a
-                class="text-sm font-semibold"
+                class="aurora-prev-next__title"
                 th:href="@{${nav.next.status.permalink}}"
                 th:text="${nav.next.spec.title}"
               ></a>
@@ -76,7 +132,7 @@
           <th:block
             th:replace="~{modules/comment/comment :: comment('content.halo.run', 'Post', ${post.metadata.name}, ${post.spec.allowComment})}"
           ></th:block>
-        </article>
+        </div>
 
         <aside
           class="aurora-aside hidden lg:flex"

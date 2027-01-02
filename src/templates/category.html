@@ -8,10 +8,40 @@
     <script src="/src/scripts/pages/category.ts" type="module"></script>
   </head>
   <body th:remove="tag">
-    <th:block
-      th:replace="~{modules/common/banner :: banner(${theme.config.top?.category_img}, #{aurora.page.categories}, ${category.spec.displayName})}"
-    ></th:block>
+    <header class="aurora-post-hero">
+      <div class="aurora-container">
+        <nav class="aurora-post-hero__crumb">
+          <a th:href="@{/}" th:text="#{aurora.breadcrumb.home}">首页</a>
+          <span aria-hidden="true">›</span>
+          <a th:href="@{/categories}" th:text="#{aurora.page.categories}">分类</a>
+          <span aria-hidden="true">›</span>
+          <span th:text="${category.spec.displayName}"></span>
+        </nav>
+        <h1 class="aurora-post-hero__title inline-flex items-center gap-3">
+          <span class="icon-[tabler--folder] h-8 w-8 opacity-80 lg:h-10 lg:w-10" aria-hidden="true"></span>
+          <span th:text="${category.spec.displayName}"></span>
+        </h1>
+      </div>
+    </header>
     <div class="aurora-container space-y-8">
+      <div
+        class="aurora-surface !p-5"
+        th:with="allCats=${categoryFinder.listAll()}"
+        th:if="${allCats != null and not #lists.isEmpty(allCats)}"
+      >
+        <h2 class="aurora-subheading" th:text="#{aurora.page.categories}">分类</h2>
+        <div class="aurora-chip-list">
+          <a
+            class="aurora-sidebar-tag"
+            th:each="c : ${allCats}"
+            th:classappend="${c.spec.displayName == category.spec.displayName ? ' is-active' : ''}"
+            th:href="@{${c.status.permalink}}"
+          >
+            <span th:text="${c.spec.displayName}"></span>
+            <small th:text="${c.status.visiblePostCount ?: c.status.postCount ?: 0}"></small>
+          </a>
+        </div>
+      </div>
       <div
         th:replace="~{macro/post-grid :: post-grid(${posts}, ${theme.config.article?.category_number ?: 2}, true, ${theme.config.sidebar?.widgets?.categoryWidgets})}"
       ></div>

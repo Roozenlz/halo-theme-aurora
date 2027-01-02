@@ -45,6 +45,10 @@
         showExpander: /*[[${theme.config.code?.enable_expander != false}]]*/ true,
         enableHeightLimit: /*[[${theme.config.code?.enable_height_limit == true}]]*/ false,
         heightLimit: /*[[${#strings.isEmpty(theme.config.code?.height_limit) ? 300 : theme.config.code.height_limit}]]*/ 300,
+        copyLabel: /*[[#{aurora.code.copy}]]*/ "Copy",
+        copiedLabel: /*[[#{aurora.code.copied}]]*/ "Copied",
+        expandLabel: /*[[#{aurora.code.expand}]]*/ "Expand",
+        collapseLabel: /*[[#{aurora.code.collapse}]]*/ "Collapse",
       };
     </script>
 
@@ -53,9 +57,13 @@
   </head>
   <body th:lang="${#locale.toLanguageTag}">
     <div class="aurora-page" th:classappend="${bodyClass != null ? ' ' + bodyClass : ''}">
+      <div class="aurora-sky" aria-hidden="true">
+        <div class="aurora-sky__glow"></div>
+        <div class="aurora-sky__cover"></div>
+      </div>
       <th:block th:replace="~{modules/common/navbar :: navbar}"></th:block>
 
-      <main class="aurora-content-wrap flex-1">
+      <main class="aurora-content-wrap flex-1" id="main-content">
         <th:block th:replace="${content}"></th:block>
       </main>
 

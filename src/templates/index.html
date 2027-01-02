@@ -8,51 +8,87 @@
     <script src="/src/scripts/pages/index.ts" type="module"></script>
   </head>
   <body th:remove="tag">
-    <section
-      class="aurora-home-hero aurora-container"
-      th:style="${not #strings.isEmpty(theme.config.top?.index_img) ? 'background-image: url(&quot;' + theme.config.top.index_img + '&quot;)' : ''}"
-    >
-      <h1 th:text="${site.title}">Aurora</h1>
-      <p th:if="${not #strings.isEmpty(site.subtitle)}" th:text="${site.subtitle}"></p>
-    </section>
+    <h1 class="sr-only" th:text="${site.title}">Aurora</h1>
 
-    <div class="aurora-container space-y-10">
-      <!-- Pinned post -->
-      <section
-        th:if="${theme.config.index?.enable_pin != false and not #strings.isEmpty(theme.config.index?.pin_post)}"
-        th:with="pinPost=${postFinder.getByName(theme.config.index.pin_post)}"
-      >
-        <th:block th:if="${pinPost != null}">
-          <h2 class="aurora-section-heading"><span th:text="#{aurora.section.pinned}">置顶</span></h2>
-          <ul class="m-0 list-none p-0">
-            <th:block th:replace="~{macro/post-card :: post-card-featured(${pinPost}, true)}"></th:block>
-          </ul>
-        </th:block>
+    <div
+      class="aurora-container space-y-12 pt-6 lg:pt-7"
+      th:with="
+          hasPin=${theme.config.index?.enable_pin != false and not #strings.isEmpty(theme.config.index?.pin_post)},
+          pinPost=${hasPin ? postFinder.getByName(theme.config.index.pin_post) : null},
+          hasF=${theme.config.index?.enable_feature != false and (not #strings.isEmpty(theme.config.index?.feature_post1) or not #strings.isEmpty(theme.config.index?.feature_post2))},
+          f1=${hasF and not #strings.isEmpty(theme.config.index?.feature_post1) ? postFinder.getByName(theme.config.index.feature_post1) : null},
+          f2=${hasF and not #strings.isEmpty(theme.config.index?.feature_post2) ? postFinder.getByName(theme.config.index.feature_post2) : null},
+          heroPost=${pinPost != null ? pinPost : (f1 != null ? f1 : (posts != null and not #lists.isEmpty(posts.items) ? posts.items[0] : null))},
+          catResult=${categoryFinder.list(1, 20)}
+        "
+    >
+      <!-- Magazine top feature card (upstream Feature / HorizontalArticle) -->
+      <section th:if="${heroPost != null}" class="pt-2 lg:pt-4" th:aria-label="#{aurora.section.pinned}">
+        <ul class="m-0 list-none p-0">
+          <th:block th:replace="~{macro/post-card :: post-card-featured(${heroPost}, ${pinPost != null})}"></th:block>
+        </ul>
       </section>
 
-      <!-- Featured / editor's picks -->
+      <!-- EDITOR'S SELECTION feature list (upstream FeatureList.vue inverted-main-grid) -->
       <section
-        th:if="${theme.config.index?.enable_feature != false and (not #strings.isEmpty(theme.config.index?.feature_post1) or not #strings.isEmpty(theme.config.index?.feature_post2))}"
-        th:with="
-                 f1=${not #strings.isEmpty(theme.config.index?.feature_post1) ? postFinder.getByName(theme.config.index.feature_post1) : null},
-                 f2=${not #strings.isEmpty(theme.config.index?.feature_post2) ? postFinder.getByName(theme.config.index.feature_post2) : null}
-               "
+        th:if="${f1 != null or f2 != null}"
+        class="aurora-feature-grid"
+        th:aria-label="#{aurora.section.featured}"
       >
-        <div class="aurora-surface">
-          <h2 class="aurora-section-heading" th:text="#{aurora.section.featured}">推荐文章</h2>
-          <ul class="aurora-post-grid aurora-post-grid--cols-2 m-0 list-none p-0">
-            <th:block th:if="${f1 != null}">
-              <th:block th:replace="~{macro/post-card :: post-card(${f1}, true)}"></th:block>
-            </th:block>
-            <th:block th:if="${f2 != null}">
-              <th:block th:replace="~{macro/post-card :: post-card(${f2}, true)}"></th:block>
-            </th:block>
-          </ul>
+        <div class="aurora-feature-plate">
+          <div class="aurora-feature-plate__inner">
+            <p class="aurora-feature-plate__en">EDITOR'S<br />SELECTION</p>
+            <p class="aurora-feature-plate__zh">
+              <span class="icon-[tabler--flame] h-4 w-4 text-[var(--aurora-accent)]" aria-hidden="true"></span>
+              <span th:text="#{aurora.section.featured}">推荐文章</span>
+            </p>
+          </div>
         </div>
+        <ul class="aurora-post-grid aurora-post-grid--cols-2 m-0 list-none p-0">
+          <th:block th:if="${f1 != null and pinPost != f1}">
+            <th:block th:replace="~{macro/post-card :: post-card(${f1}, true)}"></th:block>
+          </th:block>
+          <th:block th:if="${f2 != null and pinPost != f2}">
+            <th:block th:replace="~{macro/post-card :: post-card(${f2}, true)}"></th:block>
+          </th:block>
+        </ul>
       </section>
 
       <section>
-        <h2 class="aurora-section-heading" th:text="#{aurora.section.latest}">文章列表</h2>
+        <!-- Category tab bar linking to native Halo category archives (B-Halo equivalent) -->
+        <div
+          class="aurora-taxonomy-bar is-collapsible"
+          th:if="${catResult != null and catResult.items != null and not #lists.isEmpty(catResult.items)}"
+        >
+          <ul class="aurora-taxonomy-bar__list" id="aurora-taxonomy-tabs">
+            <li>
+              <a class="aurora-taxonomy-tab is-active" th:href="@{/}">
+                <span class="aurora-taxonomy-tab__name" th:text="#{aurora.filter.all}">全部</span>
+                <b class="aurora-taxonomy-tab__count" th:text="${posts != null ? posts.total : 0}"></b>
+              </a>
+            </li>
+            <li th:each="cat : ${catResult.items}" th:if="${cat != null and cat.spec != null}">
+              <a class="aurora-taxonomy-tab" th:href="@{${cat.status.permalink}}">
+                <span class="aurora-taxonomy-tab__name" th:text="${cat.spec.displayName}"></span>
+                <b
+                  class="aurora-taxonomy-tab__count"
+                  th:text="${cat.status.visiblePostCount ?: cat.status.postCount ?: 0}"
+                ></b>
+              </a>
+            </li>
+          </ul>
+          <button
+            type="button"
+            class="aurora-taxonomy-bar__expand"
+            data-aurora-tabs-toggle
+            aria-controls="aurora-taxonomy-tabs"
+            aria-expanded="false"
+            th:aria-label="#{aurora.page.categories}"
+          >
+            <span class="icon-[tabler--chevron-down] h-4 w-4" aria-hidden="true"></span>
+          </button>
+        </div>
+
         <div
           th:replace="~{macro/post-grid :: post-grid(${posts}, ${theme.config.article?.index_number ?: 2}, true, ${theme.config.sidebar?.widgets?.indexWidgets})}"
         ></div>

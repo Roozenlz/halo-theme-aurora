@@ -9,42 +9,58 @@
   </head>
   <body th:remove="tag">
     <th:block
-      th:replace="~{modules/common/banner :: banner(${theme.config.top?.archives_img}, 'Archives', #{aurora.page.archives})}"
+      th:replace="~{modules/common/banner :: banner(${theme.config.top?.archives_img}, #{aurora.page.archives}, #{aurora.page.archives})}"
     ></th:block>
 
     <div class="aurora-container">
-      <section class="aurora-surface">
-        <th:block th:if="${archives != null and archives.items != null}" th:each="archive : ${archives.items}">
-          <th:block th:if="${archive?.months != null}" th:each="month : ${archive.months}">
-            <h2
-              class="aurora-timeline__period"
-              th:text="#{aurora.archives.period(${archive.year}, ${month.month})}"
-            ></h2>
-            <ul class="aurora-timeline" th:if="${month?.posts != null}">
-              <li class="aurora-timeline__item" th:each="p : ${month.posts}" th:if="${p?.spec != null}">
-                <div
-                  class="aurora-timeline__date"
-                  th:if="${p.spec.publishTime != null}"
-                  th:text="${#temporals.format(p.spec.publishTime, 'yyyy-MM-dd')}"
-                ></div>
-                <h3 class="aurora-timeline__title">
-                  <a th:href="@{${p.status?.permalink}}" th:text="${p.spec.title ?: ''}"></a>
-                </h3>
-                <p
-                  class="m-0 line-clamp-2 text-sm text-[var(--aurora-text-dim)]"
-                  th:if="${not #strings.isEmpty(p.status?.excerpt)}"
-                  th:text="${p.status.excerpt}"
-                ></p>
+      <section class="aurora-surface aurora-surface--content aurora-archives-panel">
+        <ul
+          class="aurora-tl-root"
+          th:if="${archives != null and archives.items != null and not #lists.isEmpty(archives.items)}"
+        >
+          <th:block th:each="archive : ${archives.items}">
+            <th:block th:each="month : ${archive?.months}">
+              <li class="aurora-tl-period">
+                <span class="aurora-tl-period__dash" aria-hidden="true">—</span>
+                <h2
+                  class="aurora-tl-period__title"
+                  th:text="#{aurora.archives.period(${archive.year}, ${month.month})}"
+                ></h2>
               </li>
-            </ul>
+              <th:block th:if="${month?.posts != null}">
+                <li
+                  class="aurora-tl-group"
+                  th:each="p, st : ${month.posts}"
+                  th:if="${p?.spec != null}"
+                  th:classappend="${st.odd ? ' aurora-tl-group--left' : ' aurora-tl-group--right'}"
+                >
+                  <div class="aurora-tl-marker" aria-hidden="true"></div>
+                  <div class="aurora-tl-info">
+                    <span
+                      th:if="${p.spec.publishTime != null}"
+                      th:text="${#temporals.format(p.spec.publishTime, 'yyyy-MM-dd')}"
+                    ></span>
+                  </div>
+                  <div class="aurora-tl-content">
+                    <h3 class="aurora-tl-title">
+                      <a th:href="@{${p.status?.permalink}}" th:text="${p.spec.title ?: ''}"></a>
+                    </h3>
+                    <p
+                      class="aurora-tl-excerpt"
+                      th:if="${not #strings.isEmpty(p.status?.excerpt)}"
+                      th:text="${p.status.excerpt}"
+                    ></p>
+                  </div>
+                </li>
+              </th:block>
+            </th:block>
           </th:block>
-        </th:block>
+        </ul>
         <div
           class="aurora-empty"
           th:if="${archives == null or archives.items == null or #lists.isEmpty(archives.items)}"
           th:text="#{aurora.page.emptyPosts}"
         ></div>
-        <!-- Uses Halo page prevUrl/nextUrl, never manual /page/ concatenation -->
         <th:block th:replace="~{modules/common/pagination :: pagination(${archives})}"></th:block>
       </section>
     </div>

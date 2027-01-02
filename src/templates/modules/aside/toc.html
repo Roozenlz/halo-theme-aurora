@@ -4,4 +4,25 @@
     <span th:text="#{aurora.widget.toc}">文章目录</span>
   </h2>
   <div class="aurora-toc-list" id="aurora-toc-list"></div>
+  <div class="aurora-sidebar-nav" role="group" th:aria-label="#{aurora.nav.quickNav}">
+    <button
+      type="button"
+      data-aurora-history-back
+      th:aria-label="#{aurora.action.goBack}"
+      th:title="#{aurora.action.goBack}"
+    >
+      <span class="icon-[tabler--arrow-back-up] h-5 w-5" aria-hidden="true"></span>
+    </button>
+    <button
+      type="button"
+      data-aurora-back-top
+      th:aria-label="#{aurora.action.backTop}"
+      th:title="#{aurora.action.backTop}"
+    >
+      <span class="icon-[tabler--arrow-up] h-5 w-5" aria-hidden="true"></span>
+    </button>
+    <a href="#aurora-comment-section" th:aria-label="#{aurora.comment.title}" th:title="#{aurora.comment.title}">
+      <span class="icon-[tabler--message-circle] h-5 w-5" aria-hidden="true"></span>
+    </a>
+  </div>
 </div>

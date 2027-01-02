@@ -9,6 +9,10 @@ export interface CodeToolbarConfig {
   showExpander: boolean;
   enableHeightLimit: boolean;
   heightLimit: number;
+  copyLabel?: string;
+  copiedLabel?: string;
+  expandLabel?: string;
+  collapseLabel?: string;
 }
 
 declare global {
@@ -108,12 +112,19 @@ export function initCodeToolbar(): void {
 
   const blocks = Array.from(document.querySelectorAll<HTMLElement>(".halo-content pre, .post-content pre, pre"))
     .filter((pre, idx, arr) => arr.indexOf(pre) === idx)
-    .filter((pre) => !pre.closest(".aurora-code-wrap") && !pre.closest("[data-prismjs]"));
+    .filter(
+      (pre) =>
+        !pre.closest(".aurora-code-wrap") &&
+        !pre.closest("[data-prismjs]") &&
+        !pre.closest("shiki-code") &&
+        pre.tagName.toLowerCase() === "pre",
+    );
 
   const loadPromises: Promise<unknown>[] = [];
 
   for (const pre of blocks) {
     const code = pre.querySelector<HTMLElement>("code") || pre;
+    if (pre.hasAttribute("data-shiki") || pre.querySelector(".shiki, [class*='shiki']")) continue;
     const lang = detectLanguage(pre, code);
     const normalizedLang = lang === "js" ? "javascript" : lang === "ts" ? "typescript" : lang === "sh" ? "bash" : lang;
 
@@ -150,12 +161,12 @@ export function initCodeToolbar(): void {
       const copyBtn = document.createElement("button");
       copyBtn.type = "button";
       copyBtn.className = "aurora-code-btn";
-      copyBtn.textContent = "复制";
+      copyBtn.textContent = config.copyLabel || "Copy";
       copyBtn.addEventListener("click", async () => {
         const ok = await copyText(code.textContent || "");
-        copyBtn.textContent = ok ? "已复制" : "复制失败";
+        copyBtn.textContent = ok ? config.copiedLabel || "Copied" : config.copyLabel || "Copy";
         window.setTimeout(() => {
-          copyBtn.textContent = "复制";
+          copyBtn.textContent = config.copyLabel || "Copy";
         }, 2000);
       });
       actions.appendChild(copyBtn);
@@ -165,10 +176,10 @@ export function initCodeToolbar(): void {
       const foldBtn = document.createElement("button");
       foldBtn.type = "button";
       foldBtn.className = "aurora-code-btn";
-      foldBtn.textContent = "折叠";
+      foldBtn.textContent = config.collapseLabel || "Collapse";
       foldBtn.addEventListener("click", () => {
         const collapsed = wrap.classList.toggle("is-collapsed");
-        foldBtn.textContent = collapsed ? "展开" : "折叠";
+        foldBtn.textContent = collapsed ? config.expandLabel || "Expand" : config.collapseLabel || "Collapse";
       });
       actions.appendChild(foldBtn);
     }
@@ -181,10 +192,10 @@ export function initCodeToolbar(): void {
       const expandBar = document.createElement("button");
       expandBar.type = "button";
       expandBar.className = "aurora-code-expand-bar";
-      expandBar.textContent = "展开全部代码";
+      expandBar.textContent = config.expandLabel || "Expand";
       expandBar.addEventListener("click", () => {
         const expanded = wrap.classList.toggle("is-expanded");
-        expandBar.textContent = expanded ? "收起代码" : "展开全部代码";
+        expandBar.textContent = expanded ? config.collapseLabel || "Collapse" : config.expandLabel || "Expand";
       });
       wrap.appendChild(expandBar);
     }

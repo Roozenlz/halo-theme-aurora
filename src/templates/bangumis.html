@@ -26,7 +26,7 @@
       </th:block>
 
       <th:block th:if="${hasBangumiPlugin}">
-        <section class="aurora-surface mb-6 space-y-4">
+        <section class="aurora-taxonomy-bar is-expanded mb-6 flex-col space-y-3 !p-5">
           <div class="aurora-chip-list">
             <a
               class="aurora-chip"
@@ -100,6 +100,7 @@
               </h2>
               <div class="mt-2 flex flex-wrap gap-2 text-xs text-[var(--aurora-text-dim)]">
                 <span
+                  class="aurora-bangumi-score"
                   th:if="${b.spec.score != null and b.spec.score != ''}"
                   th:text="#{aurora.bangumi.score(${b.spec.score})}"
                 ></span>

@@ -37,19 +37,17 @@
           <figure
             th:each="p : ${photos.items}"
             th:if="${p?.spec != null and not #strings.isEmpty(p.spec.url)}"
-            class="m-0"
+            class="aurora-photo-card"
           >
-            <a th:href="${p.permalink ?: p.spec.url}"
+            <a th:href="${p.permalink ?: p.spec.url}" class="block overflow-hidden"
               ><img
                 th:src="${p.spec.url}"
                 th:alt="${p.spec.displayName ?: #messages.msg('aurora.page.photoAlt')}"
+                class="!rounded-none !shadow-none"
                 loading="lazy"
                 decoding="async"
             /></a>
-            <figcaption
-              class="mt-2 text-xs text-[var(--aurora-text-dim)]"
-              th:text="${p.spec.displayName ?: ''}"
-            ></figcaption>
+            <figcaption class="aurora-photo-card__caption" th:text="${p.spec.displayName ?: ''}"></figcaption>
           </figure>
         </div>
         <div

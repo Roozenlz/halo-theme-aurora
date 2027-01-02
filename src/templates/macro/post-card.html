@@ -11,19 +11,11 @@
 >
   <article class="aurora-card aurora-card--featured">
     <div class="aurora-card__media">
-      <span
-        class="aurora-badge aurora-card__badge"
-        th:if="${showBadge == true or (showBadge == null and post?.spec?.pinned == true)}"
-      >
-        <span
-          th:text="${post?.spec?.pinned == true ? #messages.msg('aurora.section.pinned') : #messages.msg('aurora.section.featuredBadge')}"
-        ></span>
-      </span>
       <a th:href="@{${post.status?.permalink}}" th:tabindex="-1" aria-hidden="true">
         <img
           th:src="${coverSrc}"
           th:srcset="${coverSrcset}"
-          sizes="(max-width: 768px) 100vw, 44vw"
+          sizes="(max-width: 768px) 100vw, 50vw"
           th:alt="${post.spec?.title}"
           loading="eager"
           fetchpriority="high"
@@ -31,16 +23,27 @@
         />
       </a>
     </div>
-    <div class="aurora-card__body justify-center">
-      <div class="aurora-card__cats" th:if="${post.categories != null and not #lists.isEmpty(post.categories)}">
+    <div class="aurora-card__body">
+      <div class="aurora-card__badges">
+        <span class="aurora-badge" th:if="${showBadge == true or (showBadge == null and post?.spec?.pinned == true)}">
+          <span class="icon-[tabler--flame] h-3.5 w-3.5" aria-hidden="true"></span>
+          <span
+            th:text="${post?.spec?.pinned == true ? #messages.msg('aurora.section.pinned') : #messages.msg('aurora.section.featuredBadge')}"
+          ></span>
+        </span>
         <a
-          th:each="cat, st : ${post.categories}"
-          th:if="${st.index < 3}"
-          th:href="@{${cat.status?.permalink}}"
-          th:text="${cat.spec?.displayName}"
+          class="aurora-card__cat"
+          th:if="${post.categories != null and not #lists.isEmpty(post.categories)}"
+          th:href="@{${post.categories[0].status?.permalink}}"
+          th:text="${post.categories[0].spec?.displayName}"
         ></a>
       </div>
-      <h2 class="aurora-card__title !text-2xl">
+      <div class="aurora-card__tags" th:if="${post.tags != null and not #lists.isEmpty(post.tags)}">
+        <a th:each="tag, st : ${post.tags}" th:if="${st.index lt 4}" th:href="@{${tag.status?.permalink}}">
+          <em>#</em><span th:text="${tag.spec?.displayName}"></span>
+        </a>
+      </div>
+      <h2 class="aurora-card__title">
         <a th:href="@{${post.status?.permalink}}" th:text="${post.spec?.title}"></a>
       </h2>
       <p
@@ -55,13 +58,17 @@
           alt=""
           loading="lazy"
         />
-        <span th:if="${post.owner?.displayName != null}" th:text="${post.owner.displayName}"></span>
+        <span
+          class="aurora-card__author"
+          th:if="${post.owner?.displayName != null}"
+          th:text="${post.owner.displayName}"
+        ></span>
         <span
           th:if="${post.spec?.publishTime != null}"
-          th:text="${#temporals.format(post.spec.publishTime, 'yyyy-MM-dd')}"
+          th:text="#{aurora.post.publishedAt} + ' ' + ${#temporals.format(post.spec.publishTime, 'yyyy-MM-dd')}"
         ></span>
-        <span th:if="${post.stats != null}" class="ml-auto">
-          <span class="icon-[tabler--eye] inline-block h-3.5 w-3.5 align-middle" aria-hidden="true"></span>
+        <span th:if="${post.stats != null}" class="ml-auto inline-flex items-center gap-1">
+          <span class="icon-[tabler--eye] h-3.5 w-3.5" aria-hidden="true"></span>
           <span th:text="${post.stats.visit ?: 0}"></span>
         </span>
       </div>
@@ -82,14 +89,6 @@
 >
   <article class="aurora-card">
     <div class="aurora-card__media">
-      <span
-        class="aurora-badge aurora-card__badge"
-        th:if="${showBadge == true or (showBadge == null and post?.spec?.pinned == true)}"
-      >
-        <span
-          th:text="${post?.spec?.pinned == true ? #messages.msg('aurora.section.pinned') : #messages.msg('aurora.section.featuredBadge')}"
-        ></span>
-      </span>
       <a th:href="@{${post.status?.permalink}}" th:tabindex="-1" aria-hidden="true">
         <img
           th:src="${coverSrc}"
@@ -102,13 +101,24 @@
       </a>
     </div>
     <div class="aurora-card__body">
-      <div class="aurora-card__cats" th:if="${post.categories != null and not #lists.isEmpty(post.categories)}">
+      <div class="aurora-card__badges">
+        <span class="aurora-badge" th:if="${showBadge == true or post?.spec?.pinned == true}">
+          <span class="icon-[tabler--flame] h-3 w-3" aria-hidden="true"></span>
+          <span
+            th:text="${post?.spec?.pinned == true ? #messages.msg('aurora.section.pinned') : #messages.msg('aurora.section.featuredBadge')}"
+          ></span>
+        </span>
         <a
-          th:each="cat, st : ${post.categories}"
-          th:if="${st.index < 3}"
-          th:href="@{${cat.status?.permalink}}"
-          th:text="${cat.spec?.displayName}"
+          class="aurora-card__cat"
+          th:if="${post.categories != null and not #lists.isEmpty(post.categories)}"
+          th:href="@{${post.categories[0].status?.permalink}}"
+          th:text="${post.categories[0].spec?.displayName}"
         ></a>
+      </div>
+      <div class="aurora-card__tags" th:if="${post.tags != null and not #lists.isEmpty(post.tags)}">
+        <a th:each="tag, st : ${post.tags}" th:if="${st.index lt 3}" th:href="@{${tag.status?.permalink}}">
+          <em>#</em><span th:text="${tag.spec?.displayName}"></span>
+        </a>
       </div>
       <h2 class="aurora-card__title">
         <a th:href="@{${post.status?.permalink}}" th:text="${post.spec?.title}"></a>
@@ -125,13 +135,17 @@
           alt=""
           loading="lazy"
         />
-        <span th:if="${post.owner?.displayName != null}" th:text="${post.owner.displayName}"></span>
+        <span
+          class="aurora-card__author"
+          th:if="${post.owner?.displayName != null}"
+          th:text="${post.owner.displayName}"
+        ></span>
         <span
           th:if="${post.spec?.publishTime != null}"
           th:text="${#temporals.format(post.spec.publishTime, 'yyyy-MM-dd')}"
         ></span>
-        <span th:if="${post.stats != null}" class="ml-auto">
-          <span class="icon-[tabler--eye] inline-block h-3.5 w-3.5 align-middle" aria-hidden="true"></span>
+        <span th:if="${post.stats != null}" class="ml-auto inline-flex items-center gap-1">
+          <span class="icon-[tabler--eye] h-3.5 w-3.5" aria-hidden="true"></span>
           <span th:text="${post.stats.visit ?: 0}"></span>
         </span>
       </div>
