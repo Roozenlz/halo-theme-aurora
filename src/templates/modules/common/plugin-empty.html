@@ -1,0 +1,10 @@
+<div
+  xmlns:th="https://www.thymeleaf.org"
+  th:fragment="pluginEmpty(message)"
+  class="aurora-surface aurora-empty"
+  role="status"
+>
+  <span class="icon-[tabler--plug-off] mx-auto mb-3 block h-10 w-10" aria-hidden="true"></span>
+  <p class="m-0 mb-1 text-base font-semibold text-[var(--aurora-heading)]" th:text="#{aurora.page.pluginMissing}"></p>
+  <p class="m-0 text-sm" th:if="${message != null}" th:text="${message}"></p>
+</div>

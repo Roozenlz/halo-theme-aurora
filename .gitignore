@@ -8,13 +8,17 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
-.DS_Store
+dist
+dist-ssr
 *.local
+/templates
+!src/templates
 
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
 .idea
+.DS_Store
 *.suo
 *.ntvs*
 *.njsproj
@@ -23,3 +27,10 @@ node_modules
 
 .gradle
 build
+.tw-patch
+.mcp-trash
+.vitest/
+__pycache__/
+
+# Skill starter templates should remain trackable
+!.agents/skills/halo-theme-dev/assets/theme-minimal/templates/

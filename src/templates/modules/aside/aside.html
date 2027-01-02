@@ -1,0 +1,21 @@
+<div
+  xmlns:th="https://www.thymeleaf.org"
+  class="aurora-aside"
+  th:fragment="aside(widgets)"
+  th:with="raw=${widgets != null and widgets != '' ? widgets : 'profile,tags'}"
+>
+  <th:block th:each="name : ${#strings.listSplit(raw, ',')}">
+    <th:block th:if="${#strings.trim(name) == 'profile'}">
+      <th:block th:replace="~{modules/aside/profile :: profile}"></th:block>
+    </th:block>
+    <th:block th:if="${#strings.trim(name) == 'tags'}">
+      <th:block th:replace="~{modules/aside/tags :: tags}"></th:block>
+    </th:block>
+    <th:block th:if="${#strings.trim(name) == 'comments'}">
+      <th:block th:replace="~{modules/aside/comments :: comments}"></th:block>
+    </th:block>
+    <th:block th:if="${#strings.trim(name) == 'toc'}">
+      <th:block th:replace="~{modules/aside/toc :: toc}"></th:block>
+    </th:block>
+  </th:block>
+</div>

@@ -1,0 +1,26 @@
+<div
+  xmlns:th="https://www.thymeleaf.org"
+  th:fragment="post-grid(pageInfo, colCount, showSidebar, widgets)"
+  th:class="${showSidebar != false ? 'aurora-main-grid' : 'aurora-main-grid aurora-main-grid--wide'}"
+  th:with="cols=${#strings.isEmpty(colCount) ? 2 : T(java.lang.Math).max(1, T(java.lang.Math).min(4, T(java.lang.Integer).parseInt(colCount.toString())))}"
+>
+  <div class="min-w-0">
+    <ul
+      class="aurora-post-grid"
+      th:classappend="${' aurora-post-grid--cols-' + cols}"
+      th:if="${pageInfo != null and not #lists.isEmpty(pageInfo.items)}"
+    >
+      <th:block th:each="p : ${pageInfo.items}">
+        <th:block th:replace="~{macro/post-card :: post-card(${p}, ${p.spec?.pinned})}"></th:block>
+      </th:block>
+    </ul>
+    <div th:if="${pageInfo == null or #lists.isEmpty(pageInfo.items)}" class="aurora-surface aurora-empty">
+      <span class="icon-[tabler--file-off] mx-auto mb-3 block h-10 w-10" aria-hidden="true"></span>
+      <p th:text="#{aurora.page.emptyPosts}">暂无文章</p>
+    </div>
+    <th:block th:replace="~{modules/common/pagination :: pagination(${pageInfo})}"></th:block>
+  </div>
+  <aside class="aurora-aside hidden lg:flex" th:if="${showSidebar != false}">
+    <th:block th:replace="~{modules/aside/aside :: aside(widgets=${widgets})}"></th:block>
+  </aside>
+</div>

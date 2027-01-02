@@ -7,11 +7,15 @@ spec:
   author:
     name: Roozen
     website: https://roozen.top
-  description: 移植自hexo-theme-aurora适配Halo2.x的Aurora主题
-  logo: https://roozen.top/upload/ObsidianestLogo-hex_hecqbw.png
+  description: 移植自 Hexo-Theme-Aurora 的霓虹渐变博客主题，适配 Halo 2.28+ 页面布局契约与 Tailwind CSS v4 构建体系。
+  logo: /themes/theme-aurora/assets/img/logo.png
+  homepage: https://github.com/Roozenlz/halo-theme-aurora
   website: https://roozen.top/?preview-theme=theme-aurora
   repo: https://github.com/Roozenlz/halo-theme-aurora
   settingName: "theme-aurora-setting"
   configMapName: "theme-aurora-configMap"
-  version: "1.0.3"
+  version: "2.0.0"
   requires: ">=2.28.0"
+  license:
+    - name: MIT
+      url: /themes/theme-aurora/assets/LICENSE.txt

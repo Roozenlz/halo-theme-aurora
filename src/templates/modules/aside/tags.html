@@ -1,0 +1,15 @@
+<div xmlns:th="https://www.thymeleaf.org" class="aurora-widget" th:fragment="tags">
+  <h2 class="aurora-widget__title">
+    <span class="icon-[tabler--tags] h-4 w-4" aria-hidden="true"></span>
+    <span th:text="#{aurora.widget.tags}">标签目录</span>
+  </h2>
+  <div class="aurora-chip-list" th:with="tagList=${tagFinder.listAll()}">
+    <a class="aurora-chip" th:each="t : ${tagList}" th:href="@{${t.status.permalink}}">
+      <span>#</span><span th:text="${t.spec.displayName}"></span>
+      <small class="opacity-70" th:text="${t.status.visiblePostCount ?: t.status.postCount ?: 0}"></small>
+    </a>
+  </div>
+  <div class="mt-3 text-xs">
+    <a th:href="@{/tags}" class="text-[var(--aurora-accent)]" th:text="#{aurora.page.tags} + ' →'">全部标签 →</a>
+  </div>
+</div>

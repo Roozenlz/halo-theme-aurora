@@ -1,0 +1,16 @@
+<!--
+  Halo 2.26+ / 2.28 页面布局契约（对外片段入口）。
+  Halo 静态检查本文件的 th:fragment="html (head, content)"，写入 Theme.status.pageLayout。
+  shell 实体位于 modules/layout/shell.html，避免同模板自引用替换。
+-->
+<th:block
+  xmlns:th="https://www.thymeleaf.org"
+  th:fragment="html (head, content)"
+  th:replace="~{modules/layout/shell :: shell(head=${head}, content=${content}, bodyClass='aurora-page aurora-page--standard')}"
+></th:block>
+
+<th:block
+  xmlns:th="https://www.thymeleaf.org"
+  th:fragment="shell (head, content, bodyClass)"
+  th:replace="~{modules/layout/shell :: shell(head=${head}, content=${content}, bodyClass=${bodyClass})}"
+></th:block>

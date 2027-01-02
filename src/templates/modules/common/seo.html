@@ -1,0 +1,75 @@
+<!--
+  可选 SEO 元数据与结构化数据（受独立开关控制）。
+  严格不重复输出 Halo 核心已自动注入的 description / keywords / robots / favicon / generator。
+-->
+<th:block xmlns:th="https://www.thymeleaf.org" th:fragment="head" th:remove="tag">
+  <th:block
+    th:if="${theme.config.seo?.enable_metadata != false and error == null}"
+    th:with="
+      seoSiteUrlRaw=${#strings.defaultString(site.url, '')},
+      seoSiteUrlClean=${#strings.endsWith(seoSiteUrlRaw, '/') ? #strings.substring(seoSiteUrlRaw, 0, seoSiteUrlRaw.length() - 1) : seoSiteUrlRaw},
+      seoTemplateId=${_templateId != null ? _templateId.toString() : ''},
+      seoRoutePaths=${T(java.util.Map).of('index', '/', 'categories', '/categories', 'tags', '/tags', 'archives', '/archives', 'links', '/links', 'moments', '/moments', 'bangumis', '/bangumis', 'photos', '/photos')},
+      seoModelPermalink=${post?.status?.permalink ?: singlePage?.status?.permalink ?: category?.status?.permalink ?: tag?.status?.permalink ?: author?.status?.permalink ?: (photo?.permalink ?: (moment != null and moment.metadata != null ? '/moments/' + moment.metadata.name : null))},
+      seoPageNum=${posts?.page ?: (archives?.page ?: (moments?.page ?: (photos?.page ?: 1)))},
+      seoBasePath=${seoModelPermalink ?: seoRoutePaths[seoTemplateId] ?: '/'},
+      seoCanonicalPath=${seoPageNum > 1 ? (seoBasePath == '/' ? '/page/' + seoPageNum : seoBasePath + '/page/' + seoPageNum) : seoBasePath},
+      seoCanonical=${#strings.startsWith(seoCanonicalPath, 'http://') or #strings.startsWith(seoCanonicalPath, 'https://') ? seoCanonicalPath : seoSiteUrlClean + seoCanonicalPath},
+      seoRouteTitle=${seoTemplateId == 'archives' ? '文章归档' : (seoTemplateId == 'categories' ? '文章分类' : (seoTemplateId == 'tags' ? '文章标签' : (seoTemplateId == 'links' ? '友情链接' : (seoTemplateId == 'moments' ? (theme.config.title?.moments_title ?: '瞬间') : (seoTemplateId == 'bangumis' ? '追番列表' : (seoTemplateId == 'photos' ? '图库' : null))))))},
+      seoTitle=${post?.spec?.title ?: singlePage?.spec?.title ?: category?.spec?.displayName ?: tag?.spec?.displayName ?: author?.spec?.displayName ?: seoRouteTitle ?: site.title},
+      seoDesc=${post?.status?.excerpt ?: singlePage?.status?.excerpt ?: category?.spec?.description ?: tag?.spec?.description ?: author?.spec?.bio ?: null},
+      seoRawImage=${post?.spec?.cover ?: singlePage?.spec?.cover ?: site.logo ?: ''},
+      seoImage=${#strings.isEmpty(seoRawImage) ? '' : (#strings.startsWith(seoRawImage, 'http') ? seoRawImage : seoSiteUrlClean + (#strings.startsWith(seoRawImage, '/') ? '' : '/') + seoRawImage)},
+      seoType=${post != null ? 'article' : 'website'}
+    "
+  >
+    <link rel="canonical" th:if="${seoCanonical != null and seoCanonical != ''}" th:href="@{${seoCanonical}}" />
+    <meta property="og:type" th:content="${seoType}" />
+    <meta property="og:title" th:if="${not #strings.isEmpty(seoTitle)}" th:content="${seoTitle}" />
+    <meta property="og:site_name" th:content="${site.title}" />
+    <meta property="og:url" th:if="${not #strings.isEmpty(seoCanonical)}" th:content="${seoCanonical}" />
+    <meta property="og:description" th:if="${not #strings.isEmpty(seoDesc)}" th:content="${seoDesc}" />
+    <meta property="og:image" th:if="${not #strings.isEmpty(seoImage)}" th:content="${seoImage}" />
+    <meta name="twitter:card" th:content="${not #strings.isEmpty(seoImage) ? 'summary_large_image' : 'summary'}" />
+    <meta name="twitter:title" th:if="${not #strings.isEmpty(seoTitle)}" th:content="${seoTitle}" />
+    <meta name="twitter:description" th:if="${not #strings.isEmpty(seoDesc)}" th:content="${seoDesc}" />
+    <meta name="twitter:image" th:if="${not #strings.isEmpty(seoImage)}" th:content="${seoImage}" />
+  </th:block>
+
+  <th:block
+    th:if="${post != null and theme.config.seo?.enable_structured_data != false and error == null}"
+    th:with="
+      ldSiteUrlRaw=${#strings.defaultString(site.url, '')},
+      ldSiteUrlClean=${#strings.endsWith(ldSiteUrlRaw, '/') ? #strings.substring(ldSiteUrlRaw, 0, ldSiteUrlRaw.length() - 1) : ldSiteUrlRaw},
+      ldPermalink=${#strings.defaultString(post.status?.permalink, '')},
+      ldUrl=${#strings.startsWith(ldPermalink, 'http://') or #strings.startsWith(ldPermalink, 'https://') ? ldPermalink : ldSiteUrlClean + (#strings.startsWith(ldPermalink, '/') ? '' : '/') + ldPermalink},
+      ldRawImage=${#strings.defaultString(post.spec?.cover, '') != '' ? post.spec.cover : #strings.defaultString(site.logo, '')},
+      ldImageUrl=${#strings.isEmpty(ldRawImage) ? '' : (#strings.startsWith(ldRawImage, 'http://') or #strings.startsWith(ldRawImage, 'https://') ? ldRawImage : (#strings.startsWith(ldRawImage, '//') ? 'https:' + ldRawImage : ldSiteUrlClean + (#strings.startsWith(ldRawImage, '/') ? '' : '/') + ldRawImage))}
+    "
+  >
+    <script type="application/ld+json" th:inline="javascript">
+      {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "headline": /*[[${post.spec.title}]]*/ "",
+        "description": /*[[${post.status?.excerpt ?: ''}]]*/ "",
+        /*[# th:if="${post.spec.publishTime != null}"]*/
+        "datePublished": /*[[${#temporals.formatISO(post.spec.publishTime)}]]*/ "",
+        /*[/]*/
+        /*[# th:if="${post.status?.lastModifyTime != null}"]*/
+        "dateModified": /*[[${#temporals.formatISO(post.status.lastModifyTime)}]]*/ "",
+        /*[/]*/
+        "url": /*[[${ldUrl}]]*/ "",
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": /*[[${ldUrl}]]*/ ""
+        },
+        "author": {
+          "@type": "Person",
+          "name": /*[[${post.owner?.displayName ?: site.title}]]*/ ""
+        },
+        "image": /*[[${ldImageUrl}]]*/ ""
+      }
+    </script>
+  </th:block>
+</th:block>

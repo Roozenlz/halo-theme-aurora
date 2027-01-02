@@ -1,0 +1,203 @@
+import Prism from "prismjs";
+
+export interface CodeToolbarConfig {
+  enabled: boolean;
+  showTitle: boolean;
+  showDivider: boolean;
+  showLineNumbers: boolean;
+  showCopy: boolean;
+  showExpander: boolean;
+  enableHeightLimit: boolean;
+  heightLimit: number;
+}
+
+declare global {
+  interface Window {
+    auroraCodeConfig?: CodeToolbarConfig;
+    PluginPrismJS?: unknown;
+  }
+}
+
+const SUPPORTED_LANGS: Record<string, () => Promise<unknown>> = {
+  javascript: () => import("prismjs/components/prism-javascript"),
+  typescript: () => import("prismjs/components/prism-typescript"),
+  jsx: () => import("prismjs/components/prism-jsx"),
+  tsx: () => import("prismjs/components/prism-tsx"),
+  json: () => import("prismjs/components/prism-json"),
+  bash: () => import("prismjs/components/prism-bash"),
+  shell: () => import("prismjs/components/prism-bash"),
+  css: () => import("prismjs/components/prism-css"),
+  scss: () => import("prismjs/components/prism-scss"),
+  python: () => import("prismjs/components/prism-python"),
+  java: () => import("prismjs/components/prism-java"),
+  go: () => import("prismjs/components/prism-go"),
+  rust: () => import("prismjs/components/prism-rust"),
+  yaml: () => import("prismjs/components/prism-yaml"),
+  sql: () => import("prismjs/components/prism-sql"),
+  markdown: () => import("prismjs/components/prism-markdown"),
+};
+
+function detectLanguage(block: HTMLElement, code: HTMLElement): string {
+  const raw =
+    block.dataset.language ||
+    [...code.classList].find((c) => c.startsWith("language-"))?.slice("language-".length) ||
+    [...block.classList].find((c) => c.startsWith("language-"))?.slice("language-".length) ||
+    "text";
+  return raw.toLowerCase().replace(/^lang-/, "");
+}
+
+function addLineNumbers(code: HTMLElement): void {
+  if (code.querySelector(".aurora-line-num")) return;
+  const lines = code.textContent?.split("\n") ?? [];
+  if (lines.length < 2) return;
+  code.textContent = "";
+  lines.forEach((line, index) => {
+    const span = document.createElement("span");
+    span.className = "aurora-line-num";
+    span.textContent = String(index + 1);
+    span.setAttribute("aria-hidden", "true");
+    code.appendChild(span);
+    code.appendChild(document.createTextNode(line + (index < lines.length - 1 ? "\n" : "")));
+  });
+}
+
+async function copyText(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fall back to execCommand below
+  }
+  const area = document.createElement("textarea");
+  area.value = text;
+  area.style.position = "fixed";
+  area.style.opacity = "0";
+  document.body.appendChild(area);
+  area.select();
+  let ok = false;
+  try {
+    ok = document.execCommand("copy");
+  } catch {
+    ok = false;
+  }
+  area.remove();
+  return ok;
+}
+
+export function initCodeToolbar(): void {
+  const config: CodeToolbarConfig = window.auroraCodeConfig || {
+    enabled: false,
+    showTitle: true,
+    showDivider: true,
+    showLineNumbers: false,
+    showCopy: true,
+    showExpander: true,
+    enableHeightLimit: false,
+    heightLimit: 300,
+  };
+  if (!config.enabled) return;
+
+  // Prism language grammars are UMD modules that attach to globalThis.Prism when loaded.
+  globalThis.Prism = Prism;
+
+  // Respect PluginPrismJS if enabled: never re-highlight its output or fight plugin styles.
+  const isPluginPrismActive =
+    document.documentElement.hasAttribute("data-plugin-prismjs") || Boolean(window.PluginPrismJS);
+
+  const blocks = Array.from(document.querySelectorAll<HTMLElement>(".halo-content pre, .post-content pre, pre"))
+    .filter((pre, idx, arr) => arr.indexOf(pre) === idx)
+    .filter((pre) => !pre.closest(".aurora-code-wrap") && !pre.closest("[data-prismjs]"));
+
+  const loadPromises: Promise<unknown>[] = [];
+
+  for (const pre of blocks) {
+    const code = pre.querySelector<HTMLElement>("code") || pre;
+    const lang = detectLanguage(pre, code);
+    const normalizedLang = lang === "js" ? "javascript" : lang === "ts" ? "typescript" : lang === "sh" ? "bash" : lang;
+
+    if (!isPluginPrismActive && SUPPORTED_LANGS[normalizedLang] && !code.querySelector(".token")) {
+      loadPromises.push(
+        SUPPORTED_LANGS[normalizedLang]()
+          .then(() => {
+            Prism.highlightElement(code);
+          })
+          .catch(() => undefined),
+      );
+    }
+
+    const wrap = document.createElement("div");
+    wrap.className = "aurora-code-wrap aurora-prism";
+    if (config.enableHeightLimit && config.heightLimit > 0) {
+      wrap.classList.add("is-height-limited");
+      wrap.style.setProperty("--aurora-code-max-height", `${config.heightLimit}px`);
+    }
+    pre.parentNode?.insertBefore(wrap, pre);
+
+    const toolbar = document.createElement("div");
+    toolbar.className = `aurora-code-toolbar${config.showDivider ? " is-divider" : ""}`;
+
+    const langLabel = document.createElement("span");
+    langLabel.className = "aurora-code-lang";
+    langLabel.textContent = config.showTitle ? normalizedLang.toUpperCase() : "";
+    toolbar.appendChild(langLabel);
+
+    const actions = document.createElement("div");
+    actions.className = "aurora-code-actions";
+
+    if (config.showCopy) {
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "aurora-code-btn";
+      copyBtn.textContent = "复制";
+      copyBtn.addEventListener("click", async () => {
+        const ok = await copyText(code.textContent || "");
+        copyBtn.textContent = ok ? "已复制" : "复制失败";
+        window.setTimeout(() => {
+          copyBtn.textContent = "复制";
+        }, 2000);
+      });
+      actions.appendChild(copyBtn);
+    }
+
+    if (config.showExpander) {
+      const foldBtn = document.createElement("button");
+      foldBtn.type = "button";
+      foldBtn.className = "aurora-code-btn";
+      foldBtn.textContent = "折叠";
+      foldBtn.addEventListener("click", () => {
+        const collapsed = wrap.classList.toggle("is-collapsed");
+        foldBtn.textContent = collapsed ? "展开" : "折叠";
+      });
+      actions.appendChild(foldBtn);
+    }
+
+    toolbar.appendChild(actions);
+    wrap.appendChild(toolbar);
+    wrap.appendChild(pre);
+
+    if (config.enableHeightLimit && config.heightLimit > 0) {
+      const expandBar = document.createElement("button");
+      expandBar.type = "button";
+      expandBar.className = "aurora-code-expand-bar";
+      expandBar.textContent = "展开全部代码";
+      expandBar.addEventListener("click", () => {
+        const expanded = wrap.classList.toggle("is-expanded");
+        expandBar.textContent = expanded ? "收起代码" : "展开全部代码";
+      });
+      wrap.appendChild(expandBar);
+    }
+
+    if (config.showLineNumbers && !isPluginPrismActive) {
+      addLineNumbers(code);
+      pre.classList.add("aurora-line-numbers");
+    }
+  }
+
+  if (loadPromises.length > 0) {
+    void Promise.all(loadPromises).then(() => {
+      // Prism tokenization runs asynchronously for lazy language grammars.
+    });
+  }
+}

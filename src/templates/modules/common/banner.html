@@ -1,0 +1,22 @@
+<th:block
+  xmlns:th="https://www.thymeleaf.org"
+  th:fragment="banner(img, crumbText, headingText)"
+  th:with="bgUrl=${#strings.isEmpty(img) ? theme.config.top?.default_img : img}"
+>
+  <div
+    class="aurora-banner"
+    th:style="${not #strings.isEmpty(bgUrl) ? 'background-image: url(&quot;' + bgUrl + '&quot;);' : ''}"
+  >
+    <div class="aurora-banner__inner">
+      <div class="aurora-banner__crumb">
+        <a th:href="@{/}" th:text="#{aurora.breadcrumb.home}">首页</a>
+        <span aria-hidden="true">/</span>
+        <span th:text="${crumbText}"></span>
+      </div>
+      <h1
+        class="aurora-banner__title"
+        th:text="${headingText != null and headingText != '' ? headingText : crumbText}"
+      ></h1>
+    </div>
+  </div>
+</th:block>

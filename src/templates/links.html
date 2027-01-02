@@ -1,0 +1,139 @@
+<!doctype html>
+<th:block
+  xmlns:th="https://www.thymeleaf.org"
+  th:replace="~{layout :: shell(head = ~{::head}, content = ~{::body}, bodyClass = 'aurora-page aurora-page--links')}"
+>
+  <head th:remove="tag">
+    <title th:text="|#{aurora.page.links} - ${site.title}|"></title>
+    <script src="/src/scripts/pages/links.ts" type="module"></script>
+  </head>
+  <body th:remove="tag">
+    <th:block
+      th:replace="~{modules/common/banner :: banner(${theme.config.top?.links_img}, #{aurora.page.links}, #{aurora.page.links})}"
+    ></th:block>
+
+    <div
+      class="aurora-container space-y-8"
+      th:with="hasLinksPlugin=${pluginFinder != null and pluginFinder.available('PluginLinks', '>=2.0.0')}"
+    >
+      <!-- Graceful degradation when PluginLinks is absent: no ReferenceError on groups -->
+      <th:block th:if="${!hasLinksPlugin}">
+        <div th:replace="~{modules/common/plugin-empty :: pluginEmpty('PluginLinks')}"></div>
+      </th:block>
+
+      <th:block th:if="${hasLinksPlugin and groups != null and not #lists.isEmpty(groups)}">
+        <div class="aurora-links-banner flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p class="m-0 text-sm opacity-85" th:text="#{aurora.page.links}"></p>
+            <h2 class="m-0 text-2xl font-bold" th:text="#{aurora.page.linksSubtitle}">与无数博主共同进步</h2>
+          </div>
+          <div class="flex gap-3">
+            <button
+              type="button"
+              class="aurora-chip border-white/30 !bg-white/20 !text-white"
+              data-aurora-random-link
+              th:text="#{aurora.action.randomVisit}"
+            >
+              随机访问
+            </button>
+            <a
+              href="#aurora-link-apply"
+              class="aurora-chip !bg-white !text-indigo-700"
+              th:text="#{aurora.action.applyLink}"
+              >申请友链</a
+            >
+          </div>
+        </div>
+
+        <!-- Interactive friend-link physics canvas (native TS module, no iframe / no box2d.js) -->
+        <section th:if="${theme.config.link?.linksCanvas != false}">
+          <div class="aurora-links-canvas" data-aurora-links-canvas>
+            <canvas aria-label="互动友链物理画布"></canvas>
+          </div>
+          <div class="mb-4 flex justify-center">
+            <button
+              type="button"
+              class="aurora-chip"
+              data-aurora-links-refresh
+              th:text="#{aurora.action.refreshCanvas}"
+            >
+              换个头像试试
+            </button>
+          </div>
+        </section>
+
+        <section th:each="group : ${groups}" class="space-y-4">
+          <h2 class="aurora-section-heading" th:if="${not #strings.isEmpty(group.spec?.displayName)}">
+            <span th:text="${group.spec.displayName}"></span>
+            <small
+              class="text-sm font-normal text-[var(--aurora-text-dim)]"
+              th:text="'(' + ${group.links != null ? #lists.size(group.links) : 0} + ')'"
+            ></small>
+          </h2>
+          <p
+            class="m-0 text-sm text-[var(--aurora-text-dim)]"
+            th:if="${not #strings.isEmpty(#annotations.get(group, 'description'))}"
+            th:text="${#annotations.get(group, 'description')}"
+          ></p>
+
+          <ul class="aurora-link-grid" th:if="${group.links != null and not #lists.isEmpty(group.links)}">
+            <li
+              class="aurora-link-card"
+              th:each="link : ${group.links}"
+              data-aurora-link-item="1"
+              th:attr="data-link-name=${link.spec.displayName ?: ''},data-link-url=${link.spec.url ?: ''},data-link-logo=${link.spec.logo ?: ''}"
+              th:with="shot=${#annotations.get(link, 'siteshot')}, tagLabel=${#annotations.get(link, 'label')}, tagColor=${#annotations.get(link, 'labelColor')}"
+            >
+              <div
+                class="aurora-link-card__thumb"
+                th:style="${not #strings.isEmpty(shot) ? 'background-image: url(&quot;' + shot + '&quot;)' : ''}"
+              >
+                <span
+                  class="aurora-link-card__tag"
+                  th:if="${not #strings.isEmpty(tagLabel)}"
+                  th:style="${not #strings.isEmpty(tagColor) ? 'background-color: ' + tagColor : ''}"
+                  th:text="${tagLabel}"
+                ></span>
+              </div>
+              <div class="aurora-link-card__body">
+                <a
+                  class="aurora-link-card__head"
+                  th:href="${link.spec.url}"
+                  th:title="${link.spec.displayName}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-aurora-link-url
+                >
+                  <img
+                    class="aurora-link-card__logo"
+                    th:src="${link.spec.logo}"
+                    th:alt="${link.spec.displayName}"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <h3 th:text="${link.spec.displayName}"></h3>
+                </a>
+                <p th:if="${not #strings.isEmpty(link.spec.description)}" th:text="${link.spec.description}"></p>
+              </div>
+            </li>
+          </ul>
+        </section>
+      </th:block>
+
+      <section id="aurora-link-apply" class="aurora-surface halo-content">
+        <h2 th:text="#{aurora.action.applyLink}">申请友链</h2>
+        <blockquote><p>请按以下格式填写你的博客信息</p></blockquote>
+        <pre
+          th:if="${not #strings.isEmpty(theme.config.link?.applicationFormat)}"
+        ><code th:text="${theme.config.link.applicationFormat}"></code></pre>
+        <p th:if="${not #strings.isEmpty(theme.config.link?.contact)}">
+          联系我们：<a th:href="${'mailto:' + theme.config.link.contact}" th:text="${theme.config.link.contact}"></a>
+        </p>
+      </section>
+
+      <th:block
+        th:replace="~{modules/comment/comment :: comment('content.halo.run', 'SinglePage', 'links', true)}"
+      ></th:block>
+    </div>
+  </body>
+</th:block>

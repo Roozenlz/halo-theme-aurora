@@ -1,0 +1,48 @@
+<!doctype html>
+<th:block
+  xmlns:th="https://www.thymeleaf.org"
+  th:replace="~{layout :: shell(head = ~{::head}, content = ~{::body}, bodyClass = 'aurora-page aurora-page--archives')}"
+>
+  <head th:remove="tag">
+    <title th:text="|#{aurora.page.archives} - ${site.title}|"></title>
+    <script src="/src/scripts/pages/archives.ts" type="module"></script>
+  </head>
+  <body th:remove="tag">
+    <th:block
+      th:replace="~{modules/common/banner :: banner(${theme.config.top?.archives_img}, 'Archives', #{aurora.page.archives})}"
+    ></th:block>
+
+    <div class="aurora-container">
+      <section class="aurora-surface">
+        <th:block th:each="archive : ${archives.items}">
+          <th:block th:each="month : ${archive.months}">
+            <h2 class="aurora-timeline__period" th:text="${month.month} + '月 · ' + ${archive.year}"></h2>
+            <ul class="aurora-timeline">
+              <li class="aurora-timeline__item" th:each="p : ${month.posts}">
+                <div
+                  class="aurora-timeline__date"
+                  th:text="${#temporals.format(p.spec.publishTime, 'yyyy-MM-dd')}"
+                ></div>
+                <h3 class="aurora-timeline__title">
+                  <a th:href="@{${p.status.permalink}}" th:text="${p.spec.title}"></a>
+                </h3>
+                <p
+                  class="m-0 line-clamp-2 text-sm text-[var(--aurora-text-dim)]"
+                  th:if="${not #strings.isEmpty(p.status.excerpt)}"
+                  th:text="${p.status.excerpt}"
+                ></p>
+              </li>
+            </ul>
+          </th:block>
+        </th:block>
+        <div
+          class="aurora-empty"
+          th:if="${archives == null or #lists.isEmpty(archives.items)}"
+          th:text="#{aurora.page.emptyPosts}"
+        ></div>
+        <!-- Uses Halo page prevUrl/nextUrl, never manual /page/ concatenation -->
+        <th:block th:replace="~{modules/common/pagination :: pagination(${archives})}"></th:block>
+      </section>
+    </div>
+  </body>
+</th:block>

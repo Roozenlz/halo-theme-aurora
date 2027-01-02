@@ -1,0 +1,20 @@
+<!doctype html>
+<th:block
+  xmlns:th="https://www.thymeleaf.org"
+  th:replace="~{layout :: shell(head = ~{::head}, content = ~{::body}, bodyClass = 'aurora-page aurora-page--category')}"
+>
+  <head th:remove="tag">
+    <title th:text="|${category.spec.displayName} - #{aurora.page.categories} - ${site.title}|"></title>
+    <script src="/src/scripts/pages/category.ts" type="module"></script>
+  </head>
+  <body th:remove="tag">
+    <th:block
+      th:replace="~{modules/common/banner :: banner(${theme.config.top?.category_img}, #{aurora.page.categories}, ${category.spec.displayName})}"
+    ></th:block>
+    <div class="aurora-container space-y-8">
+      <div
+        th:replace="~{macro/post-grid :: post-grid(${posts}, ${theme.config.article?.category_number ?: 2}, true, ${theme.config.sidebar?.widgets?.categoryWidgets})}"
+      ></div>
+    </div>
+  </body>
+</th:block>

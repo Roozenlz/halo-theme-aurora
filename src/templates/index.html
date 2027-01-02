@@ -1,0 +1,62 @@
+<!doctype html>
+<th:block
+  xmlns:th="https://www.thymeleaf.org"
+  th:replace="~{layout :: shell(head = ~{::head}, content = ~{::body}, bodyClass = 'aurora-page aurora-page--index')}"
+>
+  <head th:remove="tag">
+    <title th:text="${site.title}"></title>
+    <script src="/src/scripts/pages/index.ts" type="module"></script>
+  </head>
+  <body th:remove="tag">
+    <section
+      class="aurora-home-hero aurora-container"
+      th:style="${not #strings.isEmpty(theme.config.top?.index_img) ? 'background-image: url(&quot;' + theme.config.top.index_img + '&quot;)' : ''}"
+    >
+      <h1 th:text="${site.title}">Aurora</h1>
+      <p th:if="${not #strings.isEmpty(site.subtitle)}" th:text="${site.subtitle}"></p>
+    </section>
+
+    <div class="aurora-container space-y-10">
+      <!-- Pinned post -->
+      <section
+        th:if="${theme.config.index?.enable_pin != false and not #strings.isEmpty(theme.config.index?.pin_post)}"
+        th:with="pinPost=${postFinder.getByName(theme.config.index.pin_post)}"
+      >
+        <th:block th:if="${pinPost != null}">
+          <h2 class="aurora-section-heading"><span th:text="#{aurora.section.pinned}">置顶</span></h2>
+          <ul class="m-0 list-none p-0">
+            <th:block th:replace="~{macro/post-card :: post-card-featured(${pinPost}, true)}"></th:block>
+          </ul>
+        </th:block>
+      </section>
+
+      <!-- Featured / editor's picks -->
+      <section
+        th:if="${theme.config.index?.enable_feature != false and (not #strings.isEmpty(theme.config.index?.feature_post1) or not #strings.isEmpty(theme.config.index?.feature_post2))}"
+        th:with="
+                 f1=${not #strings.isEmpty(theme.config.index?.feature_post1) ? postFinder.getByName(theme.config.index.feature_post1) : null},
+                 f2=${not #strings.isEmpty(theme.config.index?.feature_post2) ? postFinder.getByName(theme.config.index.feature_post2) : null}
+               "
+      >
+        <div class="aurora-surface">
+          <h2 class="aurora-section-heading" th:text="#{aurora.section.featured}">推荐文章</h2>
+          <ul class="aurora-post-grid aurora-post-grid--cols-2 m-0 list-none p-0">
+            <th:block th:if="${f1 != null}">
+              <th:block th:replace="~{macro/post-card :: post-card(${f1}, true)}"></th:block>
+            </th:block>
+            <th:block th:if="${f2 != null}">
+              <th:block th:replace="~{macro/post-card :: post-card(${f2}, true)}"></th:block>
+            </th:block>
+          </ul>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="aurora-section-heading" th:text="#{aurora.section.latest}">文章列表</h2>
+        <div
+          th:replace="~{macro/post-grid :: post-grid(${posts}, ${theme.config.article?.index_number ?: 2}, true, ${theme.config.sidebar?.widgets?.indexWidgets})}"
+        ></div>
+      </section>
+    </div>
+  </body>
+</th:block>

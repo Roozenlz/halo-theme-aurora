@@ -1,0 +1,136 @@
+<li
+  xmlns:th="https://www.thymeleaf.org"
+  class="min-w-0 list-none"
+  th:fragment="post-card-featured(post, showBadge)"
+  th:with="
+      rawCover=${not #strings.isEmpty(post?.spec?.cover) ? post.spec.cover : (not #strings.isEmpty(theme.config.article?.default_img) ? theme.config.article.default_img : theme.config.top?.default_img)},
+      isLocalCover=${not #strings.isEmpty(rawCover) and #strings.startsWith(rawCover, '/') and !#strings.startsWith(rawCover, '//')},
+      coverSrc=${isLocalCover ? thumbnail.gen(rawCover, 'l') : rawCover},
+      coverSrcset=${isLocalCover ? thumbnail.gen(rawCover, 'm') + ' 800w, ' + thumbnail.gen(rawCover, 'l') + ' 1200w' : null}
+    "
+>
+  <article class="aurora-card aurora-card--featured">
+    <div class="aurora-card__media">
+      <span
+        class="aurora-badge aurora-card__badge"
+        th:if="${showBadge == true or (showBadge == null and post?.spec?.pinned == true)}"
+      >
+        <span th:text="${post?.spec?.pinned == true ? '置顶' : '推荐'}"></span>
+      </span>
+      <a th:href="@{${post.status?.permalink}}" th:tabindex="-1" aria-hidden="true">
+        <img
+          th:src="${coverSrc}"
+          th:srcset="${coverSrcset}"
+          sizes="(max-width: 768px) 100vw, 44vw"
+          th:alt="${post.spec?.title}"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+        />
+      </a>
+    </div>
+    <div class="aurora-card__body justify-center">
+      <div class="aurora-card__cats" th:if="${post.categories != null and not #lists.isEmpty(post.categories)}">
+        <a
+          th:each="cat, st : ${post.categories}"
+          th:if="${st.index < 3}"
+          th:href="@{${cat.status?.permalink}}"
+          th:text="${cat.spec?.displayName}"
+        ></a>
+      </div>
+      <h2 class="aurora-card__title !text-2xl">
+        <a th:href="@{${post.status?.permalink}}" th:text="${post.spec?.title}"></a>
+      </h2>
+      <p
+        class="aurora-card__excerpt"
+        th:if="${not #strings.isEmpty(post.status?.excerpt)}"
+        th:text="${post.status.excerpt}"
+      ></p>
+      <div class="aurora-card__meta">
+        <img
+          th:if="${post.owner?.avatar != null and post.owner.avatar != ''}"
+          th:src="${post.owner.avatar}"
+          alt=""
+          loading="lazy"
+        />
+        <span th:if="${post.owner?.displayName != null}" th:text="${post.owner.displayName}"></span>
+        <span
+          th:if="${post.spec?.publishTime != null}"
+          th:text="${#temporals.format(post.spec.publishTime, 'yyyy-MM-dd')}"
+        ></span>
+        <span th:if="${post.stats != null}" class="ml-auto">
+          <span class="icon-[tabler--eye] inline-block h-3.5 w-3.5 align-middle" aria-hidden="true"></span>
+          <span th:text="${post.stats.visit ?: 0}"></span>
+        </span>
+      </div>
+    </div>
+  </article>
+</li>
+
+<li
+  xmlns:th="https://www.thymeleaf.org"
+  class="min-w-0 list-none"
+  th:fragment="post-card(post, showBadge)"
+  th:with="
+      rawCover=${not #strings.isEmpty(post?.spec?.cover) ? post.spec.cover : (not #strings.isEmpty(theme.config.article?.default_img) ? theme.config.article.default_img : theme.config.top?.default_img)},
+      isLocalCover=${not #strings.isEmpty(rawCover) and #strings.startsWith(rawCover, '/') and !#strings.startsWith(rawCover, '//')},
+      coverSrc=${isLocalCover ? thumbnail.gen(rawCover, 'm') : rawCover},
+      coverSrcset=${isLocalCover ? thumbnail.gen(rawCover, 's') + ' 400w, ' + thumbnail.gen(rawCover, 'm') + ' 800w, ' + thumbnail.gen(rawCover, 'l') + ' 1200w' : null}
+    "
+>
+  <article class="aurora-card">
+    <div class="aurora-card__media">
+      <span
+        class="aurora-badge aurora-card__badge"
+        th:if="${showBadge == true or (showBadge == null and post?.spec?.pinned == true)}"
+      >
+        <span th:text="${post?.spec?.pinned == true ? '置顶' : '推荐'}"></span>
+      </span>
+      <a th:href="@{${post.status?.permalink}}" th:tabindex="-1" aria-hidden="true">
+        <img
+          th:src="${coverSrc}"
+          th:srcset="${coverSrcset}"
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 45vw, 360px"
+          th:alt="${post.spec?.title}"
+          loading="lazy"
+          decoding="async"
+        />
+      </a>
+    </div>
+    <div class="aurora-card__body">
+      <div class="aurora-card__cats" th:if="${post.categories != null and not #lists.isEmpty(post.categories)}">
+        <a
+          th:each="cat, st : ${post.categories}"
+          th:if="${st.index < 3}"
+          th:href="@{${cat.status?.permalink}}"
+          th:text="${cat.spec?.displayName}"
+        ></a>
+      </div>
+      <h2 class="aurora-card__title">
+        <a th:href="@{${post.status?.permalink}}" th:text="${post.spec?.title}"></a>
+      </h2>
+      <p
+        class="aurora-card__excerpt"
+        th:if="${not #strings.isEmpty(post.status?.excerpt)}"
+        th:text="${post.status.excerpt}"
+      ></p>
+      <div class="aurora-card__meta">
+        <img
+          th:if="${post.owner?.avatar != null and post.owner.avatar != ''}"
+          th:src="${post.owner.avatar}"
+          alt=""
+          loading="lazy"
+        />
+        <span th:if="${post.owner?.displayName != null}" th:text="${post.owner.displayName}"></span>
+        <span
+          th:if="${post.spec?.publishTime != null}"
+          th:text="${#temporals.format(post.spec.publishTime, 'yyyy-MM-dd')}"
+        ></span>
+        <span th:if="${post.stats != null}" class="ml-auto">
+          <span class="icon-[tabler--eye] inline-block h-3.5 w-3.5 align-middle" aria-hidden="true"></span>
+          <span th:text="${post.stats.visit ?: 0}"></span>
+        </span>
+      </div>
+    </div>
+  </article>
+</li>

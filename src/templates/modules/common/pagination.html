@@ -1,0 +1,20 @@
+<html xmlns:th="https://www.thymeleaf.org">
+  <nav
+    class="aurora-pagination"
+    th:fragment="pagination(pageInfo)"
+    aria-label="Pagination"
+    th:if="${pageInfo != null and (pageInfo.hasPrevious() or pageInfo.hasNext())}"
+  >
+    <a th:if="${pageInfo.hasPrevious()}" th:href="@{${pageInfo.prevUrl}}">
+      <span class="icon-[tabler--chevron-left] h-4 w-4" aria-hidden="true"></span>
+      <span th:text="#{aurora.action.prevPage}">上一页</span>
+    </a>
+    <span class="font-semibold text-[var(--aurora-accent)]">
+      <span th:text="${pageInfo.page}">1</span> / <span th:text="${pageInfo.totalPages}">1</span>
+    </span>
+    <a th:if="${pageInfo.hasNext()}" th:href="@{${pageInfo.nextUrl}}">
+      <span th:text="#{aurora.action.nextPage}">下一页</span>
+      <span class="icon-[tabler--chevron-right] h-4 w-4" aria-hidden="true"></span>
+    </a>
+  </nav>
+</html>
