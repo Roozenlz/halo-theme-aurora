@@ -12,8 +12,8 @@
         statusKey=${statusCode == 400 or statusCode == 401 or statusCode == 403 or statusCode == 404 or statusCode == 500 or statusCode == 502 or statusCode == 503 or statusCode == 504 ? statusCode.toString() : 'generic'},
         custom404=${statusCode == 404 ? theme.config.other?.error_404?.subtitle : null},
         custom500=${statusCode == 500 ? theme.config.other?.error_500?.subtitle : null},
-        heading=${statusKey == '400' ? '请求参数有误' : (statusKey == '401' ? '请先登录后访问' : (statusKey == '403' ? '没有权限访问此页面' : (statusKey == '404' ? '页面不存在或已被移除' : (statusKey == '500' ? '服务器内部错误' : (statusKey == '502' ? '网关暂时不可用' : (statusKey == '503' ? '服务暂时不可用' : (statusKey == '504' ? '网关响应超时' : '请求暂时无法处理')))))))},
-        subtitle=${custom404 != null and custom404 != '' ? custom404 : (custom500 != null and custom500 != '' ? custom500 : (statusKey == '400' ? '请求参数不正确，请检查访问地址后重试。' : (statusKey == '401' ? '请先登录站点账号后再访问该页面。' : (statusKey == '403' ? '当前账号无权查看该内容，可返回首页继续浏览。' : (statusKey == '404' ? '你访问的页面可能已被删除、移动，或地址拼写有误。' : '服务器暂时无法完成请求，请稍后重试或返回首页继续浏览。')))))}
+        heading=${#messages.msg('aurora.error.' + statusKey + '.title')},
+        subtitle=${not #strings.isEmpty(custom404) ? custom404 : (not #strings.isEmpty(custom500) ? custom500 : #messages.msg('aurora.error.' + statusKey + '.desc'))}
       "
 >
   <head>
@@ -38,7 +38,7 @@
         >
           404
         </p>
-        <h1 class="mt-4 mb-2 text-2xl font-bold text-[var(--aurora-heading)]" th:text="${heading}">页面不存在</h1>
+        <h1 class="mt-4 mb-2 text-2xl font-bold text-[var(--aurora-heading)]" th:text="${heading}">Error</h1>
         <p class="m-0 text-sm text-[var(--aurora-text-dim)]" th:text="${subtitle}"></p>
         <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
           <button
@@ -47,13 +47,13 @@
             data-aurora-history-back
             th:text="#{aurora.action.goBack}"
           >
-            返回上一页
+            Go back
           </button>
           <a
             th:href="@{/}"
             class="aurora-chip !bg-[var(--aurora-accent)] !text-white"
             th:text="#{aurora.action.backHome}"
-            >返回首页</a
+            >Back to home</a
           >
         </div>
       </section>

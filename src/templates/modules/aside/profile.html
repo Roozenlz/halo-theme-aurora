@@ -25,7 +25,7 @@
       th:title="${s.name}"
       target="_blank"
       rel="noopener noreferrer me"
-      th:aria-label="${s.name ?: '社交链接'}"
+      th:aria-label="${not #strings.isEmpty(s.name) ? s.name : #messages.msg('aurora.profile.socialLink')}"
     >
       <span class="icon-[tabler--link] h-4 w-4 shrink-0" aria-hidden="true"></span>
       <span class="text-xs font-medium" th:if="${not #strings.isEmpty(s.name)}" th:text="${s.name}"></span>

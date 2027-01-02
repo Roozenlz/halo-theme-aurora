@@ -15,7 +15,7 @@
       seoBasePath=${seoModelPermalink ?: seoRoutePaths[seoTemplateId] ?: '/'},
       seoCanonicalPath=${seoPageNum > 1 ? (seoBasePath == '/' ? '/page/' + seoPageNum : seoBasePath + '/page/' + seoPageNum) : seoBasePath},
       seoCanonical=${#strings.startsWith(seoCanonicalPath, 'http://') or #strings.startsWith(seoCanonicalPath, 'https://') ? seoCanonicalPath : seoSiteUrlClean + seoCanonicalPath},
-      seoRouteTitle=${seoTemplateId == 'archives' ? '文章归档' : (seoTemplateId == 'categories' ? '文章分类' : (seoTemplateId == 'tags' ? '文章标签' : (seoTemplateId == 'links' ? '友情链接' : (seoTemplateId == 'moments' ? (theme.config.title?.moments_title ?: '瞬间') : (seoTemplateId == 'bangumis' ? '追番列表' : (seoTemplateId == 'photos' ? '图库' : null))))))},
+      seoRouteTitle=${seoTemplateId == 'archives' ? #messages.msg('aurora.page.archives') : (seoTemplateId == 'categories' ? #messages.msg('aurora.page.categories') : (seoTemplateId == 'tags' ? #messages.msg('aurora.page.tags') : (seoTemplateId == 'links' ? #messages.msg('aurora.page.links') : (seoTemplateId == 'moments' ? #strings.defaultString(theme.config.title?.moments_title, #messages.msg('aurora.page.moments')) : (seoTemplateId == 'bangumis' ? #messages.msg('aurora.page.bangumis') : (seoTemplateId == 'photos' ? #messages.msg('aurora.page.photos') : null))))))},
       seoTitle=${post?.spec?.title ?: singlePage?.spec?.title ?: category?.spec?.displayName ?: tag?.spec?.displayName ?: author?.spec?.displayName ?: seoRouteTitle ?: site.title},
       seoDesc=${post?.status?.excerpt ?: singlePage?.status?.excerpt ?: category?.spec?.description ?: tag?.spec?.description ?: author?.spec?.bio ?: null},
       seoRawImage=${post?.spec?.cover ?: singlePage?.spec?.cover ?: site.logo ?: ''},

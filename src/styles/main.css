@@ -814,6 +814,22 @@ html[data-theme="dark"] {
   font-weight: 600;
   box-shadow: 0 12px 28px -10px rgba(84, 51, 255, 0.55);
 }
+@media (max-width: 640px) {
+  .aurora-fab {
+    right: 0.75rem;
+    bottom: max(0.85rem, env(safe-area-inset-bottom));
+    gap: 0.45rem;
+  }
+  .aurora-fab__ball {
+    width: 2.75rem;
+    height: 2.75rem;
+    font-size: 0.64rem;
+    box-shadow: 0 8px 20px -8px rgba(84, 51, 255, 0.52);
+  }
+  .aurora-content-wrap {
+    padding-bottom: 4.25rem;
+  }
+}
 .aurora-fab__menu {
   display: none;
   flex-direction: column;

@@ -48,7 +48,7 @@
           class="aurora-icon-btn"
           data-aurora-search
           th:attr="data-search-fallback=@{/search}"
-          aria-label="搜索"
+          th:aria-label="#{aurora.nav.search}"
           th:title="#{aurora.nav.search}"
         >
           <span class="icon-[tabler--search] h-4 w-4" aria-hidden="true"></span>
@@ -57,7 +57,7 @@
           type="button"
           class="aurora-icon-btn"
           data-aurora-theme-toggle
-          aria-label="切换明暗主题"
+          th:aria-label="#{aurora.nav.theme}"
           th:title="#{aurora.nav.theme}"
         >
           <span class="icon-[tabler--sun] h-4 w-4" aria-hidden="true"></span>
@@ -68,7 +68,7 @@
           data-aurora-mobile-toggle
           aria-controls="aurora-mobile-menu"
           aria-expanded="false"
-          aria-label="菜单"
+          th:aria-label="#{aurora.nav.menu}"
           th:title="#{aurora.nav.menu}"
         >
           <span class="icon-[tabler--menu-2] h-4 w-4" aria-hidden="true"></span>

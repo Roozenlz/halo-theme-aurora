@@ -4,7 +4,7 @@
   th:replace="~{layout :: shell(head = ~{::head}, content = ~{::body}, bodyClass = 'aurora-page aurora-page--moment')}"
 >
   <head th:remove="tag">
-    <title th:text="|瞬间详情 - ${site.title}|"></title>
+    <title th:text="|#{aurora.page.momentDetail} - ${site.title}|"></title>
     <script src="/src/scripts/pages/moment.ts" type="module"></script>
   </head>
   <body th:remove="tag">
@@ -15,29 +15,38 @@
       class="aurora-container"
       th:with="hasMomentsPlugin=${pluginFinder != null and pluginFinder.available('PluginMoments', '>=1.14.0')}"
     >
-      <th:block th:if="${!hasMomentsPlugin or moment == null}">
+      <th:block th:if="${!hasMomentsPlugin}">
         <div th:replace="~{modules/common/plugin-empty :: pluginEmpty('PluginMoments')}"></div>
       </th:block>
+      <div
+        class="aurora-surface aurora-empty"
+        th:if="${hasMomentsPlugin and moment == null}"
+        th:text="#{aurora.page.empty}"
+      ></div>
       <article
         th:if="${hasMomentsPlugin and moment != null}"
         class="aurora-surface mx-auto max-w-3xl"
-        th:with="c=${moment.spec.content}"
+        th:with="c=${moment.spec?.content}"
       >
         <p
           class="text-xs text-[var(--aurora-text-dim)]"
-          th:if="${moment.spec.releaseTime != null}"
+          th:if="${moment.spec?.releaseTime != null}"
           th:text="${#temporals.format(moment.spec.releaseTime, 'yyyy-MM-dd HH:mm')}"
         ></p>
         <div class="halo-content" th:if="${c != null and not #strings.isEmpty(c.html)}" th:utext="${c.html}"></div>
         <div class="aurora-moment-media" th:if="${c != null and c.medium != null and not #lists.isEmpty(c.medium)}">
           <th:block th:each="media : ${c.medium}">
             <img
-              th:if="${media.type != null and media.type.name == 'PHOTO'}"
+              th:if="${media?.type != null and media.type.name == 'PHOTO' and not #strings.isEmpty(media.url)}"
               th:src="${media.url}"
               alt=""
               loading="lazy"
             />
-            <video th:if="${media.type != null and media.type.name == 'VIDEO'}" th:src="${media.url}" controls></video>
+            <video
+              th:if="${media?.type != null and media.type.name == 'VIDEO' and not #strings.isEmpty(media.url)}"
+              th:src="${media.url}"
+              controls
+            ></video>
           </th:block>
         </div>
         <div class="mt-6">

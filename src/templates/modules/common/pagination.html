@@ -2,7 +2,7 @@
   <nav
     class="aurora-pagination"
     th:fragment="pagination(pageInfo)"
-    aria-label="Pagination"
+    th:aria-label="#{aurora.pagination.label}"
     th:if="${pageInfo != null and (pageInfo.hasPrevious() or pageInfo.hasNext())}"
   >
     <a th:if="${pageInfo.hasPrevious()}" th:href="@{${pageInfo.prevUrl}}">

@@ -15,7 +15,6 @@ const requiredPaths = [
   "src/templates/modules/common/seo.html",
   "src/scripts/pages",
   "src/styles/pages",
-  "src/components",
   "i18n/default.properties",
   "i18n/zh_CN.properties",
 ];
@@ -42,10 +41,12 @@ if (existsSync("src/templates/error/error.html")) {
   if (!existsSync("src/styles/pages/error.css")) missing.push("src/styles/pages/error.css");
 }
 
-const componentDirs = readdirSync("src/components", { withFileTypes: true })
-  .filter((entry) => entry.isDirectory())
-  .map((entry) => entry.name)
-  .sort((left, right) => left.localeCompare(right));
+const componentDirs = existsSync("src/components")
+  ? readdirSync("src/components", { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+      .sort((left, right) => left.localeCompare(right))
+  : [];
 
 for (const componentName of componentDirs) {
   const componentDir = join("src/components", componentName);

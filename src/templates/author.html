@@ -4,30 +4,35 @@
   th:replace="~{layout :: shell(head = ~{::head}, content = ~{::body}, bodyClass = 'aurora-page aurora-page--author')}"
 >
   <head th:remove="tag">
-    <title th:text="|${author.spec.displayName} - #{aurora.page.author} - ${site.title}|"></title>
+    <title th:text="|${author?.spec?.displayName ?: ''} - #{aurora.page.author} - ${site.title}|"></title>
     <script src="/src/scripts/pages/author.ts" type="module"></script>
   </head>
   <body th:remove="tag">
     <th:block
-      th:replace="~{modules/common/banner :: banner(${theme.config.top?.author_img}, #{aurora.page.author}, ${author.spec.displayName})}"
+      th:replace="~{modules/common/banner :: banner(${theme.config.top?.author_img}, #{aurora.page.author}, ${author?.spec?.displayName ?: ''})}"
     ></th:block>
 
     <div class="aurora-container space-y-8">
       <section class="aurora-surface text-center">
         <img
           class="mx-auto mb-4 h-24 w-24 rounded-full border-2 border-[var(--aurora-accent-cyan)] object-cover"
-          th:src="${not #strings.isEmpty(author.spec.avatar) ? author.spec.avatar : (site.logo ?: '/themes/theme-aurora/assets/img/logo.png')}"
-          th:alt="${author.spec.displayName}"
+          th:src="${not #strings.isEmpty(author?.spec?.avatar) ? author.spec.avatar : (site.logo ?: '/themes/theme-aurora/assets/img/logo.png')}"
+          th:alt="${author?.spec?.displayName ?: ''}"
           decoding="async"
         />
-        <h2 class="m-0 text-2xl font-bold text-[var(--aurora-heading)]" th:text="${author.spec.displayName}"></h2>
+        <h2
+          class="m-0 text-2xl font-bold text-[var(--aurora-heading)]"
+          th:text="${author?.spec?.displayName ?: ''}"
+        ></h2>
         <p
           class="mt-2 mb-0 text-sm text-[var(--aurora-text-dim)]"
-          th:if="${not #strings.isEmpty(author.spec.bio)}"
+          th:if="${not #strings.isEmpty(author?.spec?.bio)}"
           th:text="${author.spec.bio}"
         ></p>
         <p class="mt-2 text-xs text-[var(--aurora-text-dim)]">
-          共发布 <strong class="text-[var(--aurora-accent)]" th:text="${posts.total ?: 0}">0</strong> 篇文章
+          <span th:text="#{aurora.author.postCountPrefix}"></span>
+          <strong class="mx-0.5 text-[var(--aurora-accent)]" th:text="${posts?.total ?: 0}">0</strong>
+          <span th:text="#{aurora.author.postCountSuffix}"></span>
         </p>
       </section>
 

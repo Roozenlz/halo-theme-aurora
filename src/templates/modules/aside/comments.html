@@ -23,7 +23,7 @@
   <script
     type="application/json"
     data-aurora-twikoos
-    th:if="${theme.config.comments?.use == 'Twikoo' and theme.config.comments.twikooEnable == true and not #strings.isEmpty(theme.config.comments.twikoos?.envId)}"
+    th:if="${theme.config.comments?.use == 'Twikoo' and theme.config.comments?.twikooEnable == true and not #strings.isEmpty(theme.config.comments?.twikoos?.envId)}"
     th:inline="javascript"
   >
     {

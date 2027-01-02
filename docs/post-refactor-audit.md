@@ -19,7 +19,7 @@
 | 静态资源压缩与 SRI | ✅ 已通过 | `vite-plugin-compression2`（gzip level 9 + Brotli quality 11）与 `vite-plugin-sri3`（`sha384`）；在线响应字节哈希与页面 `integrity` 100% 匹配 |
 | 打包与 License 脚本 | ✅ 已通过 | `scripts/package-theme.mjs` 临时隐藏 `pnpm-lock.yaml`/`pnpm-workspace.yaml`；`scripts/copy-license.mjs` 复制 `LICENSE` 到 `templates/assets/LICENSE.txt` 并清理 `.DS_Store` |
 | 契约校验脚本与单元测试 | ✅ 已通过 | `vp lint`（0 errors / 0 warnings）、`vp test run`（3 文件 26 用例全部通过）、`vp run verify:structure`（16 个根模板通过）、`vp run verify:build`（34 HTML + 22 JS ESM/SRI 通过） |
-| 工程辅助与 CI/CD | ✅ 已补齐 | `.gitignore`（含 `/templates` 与白名单）、`.editorconfig`、`.gitattributes`、`.vscode/extensions.json`、`.vite-hooks/pre-commit`、`.github/workflows/ci.yaml`、`.github/workflows/cd.yaml`（复用 `theme-cd.yaml@v5`，删除旧 `build.yml`）、更新 `README.md` |
+| 工程辅助与 CI/CD | ✅ 已补齐（Round 1 修复） | `.gitignore`（含 `/templates` 与白名单）、`.editorconfig`、`.gitattributes`、`.vscode/extensions.json`、`.vite-hooks/pre-commit`、`.github/workflows/ci.yaml`（`pnpm/action-setup@v4` 无冲突版本且补充 `i18n/*.properties` ZIP 校验）、`.github/workflows/cd.yaml`（`pnpm-version: ""` 对齐 `packageManager: "pnpm@12.31.0"`，消除版本冲突隐患）；修复 `plugins/vite-html-inputs.ts`、`scripts/verify-structure.mjs`、`scripts/verify-build-output.mjs` 在全新 Git 检出无空目录 `src/components` 时的 `ENOENT` 问题 |
 | AI 规范文档 | ✅ 已补齐 | `AGENTS.md`、`CLAUDE.md`（`@AGENTS.md`）、`.github/copilot-instructions.md`（`../AGENTS.md`） |
 | 真实首页截图 | ✅ 已补齐 | 根目录 `screenshot.png`（基于 `http://build-refactor.localhost:8090/` 1440×900 实拍） |
 
@@ -62,12 +62,14 @@
 ### P0（发布 / App Market 提交前必须补验或确认）
 
 1. **`Theme.status.pageLayout == "SUPPORTED"` 在线 API 实证**：
-   - `src/templates/layout.html` 与产物 `templates/layout.html` 已严格提供标准双参片段 `th:fragment="html (head, content)"`（内部外壳分离至 `modules/layout/shell.html`），但当前本机保存的 Worktree PAT（仅 `plugin:theme-worktree:manage` 权限）访问 `/apis/theme.halo.run/v1alpha1/themes/wt-theme-aurora-build-refactor` 返回 `403`，`halo` CLI 默认 profile 认证失败。
-   - **待办**：由拥有管理员权限的会话或 Halo 后台（外观 → 主题 → `[WT] build-refactor` 详情 / API）复核 `status.pageLayout == "SUPPORTED"`，并访问一个真实插件前台页面验证页头/页脚复用。
+   - ✅ **Round 1 已实证（`overnight-opt` worktree）**：通过同源已登录管理员会话查询 `/apis/theme.halo.run/v1alpha1/themes/wt-theme-aurora-overnight-opt`（HTTP 200），真实返回：
+     `status.pageLayout = { state: "SUPPORTED", reason: "LayoutTemplateSupported", template: "templates/layout.html", message: "templates/layout.html declares html(head, content)." }`（注：影子主题 `spec.requires` 由 `plugin-theme-worktree` 自动改写为 `>=2.8.0`，源码 `theme.yaml` 仍为 `>=2.28.0`）。
+   - **待办**：发布前仍需在真实插件前台页面复核页头/页脚复用效果，并在主主题实例上二次确认。
 2. **干净 Halo 实例与旧版升级 ZIP 安装实测**：
    - 当前仅在开发实例的 worktree 覆盖层验收。发布前需在干净 Halo `2.28.0` 实例以及含旧版 `theme-aurora` 的升级实例上，用最终 `dist/theme-aurora-2.0.0.zip` 完整测试：安装 → 启用 → 重载配置 → 升级（旧 ConfigMap 兼容）→ 切换主题 → 卸载。
 3. **可选插件缺失 / 禁用 / 版本不匹配状态回归**：
-   - 当前本地开发实例已启用 `PluginLinks`、`PluginMoments`、`plugin-bilibili-bangumi`、`PluginPhotos`，均实测不再误显 `pluginEmpty`；尚未在禁用或卸载这些插件的实例上逐一实测优雅降级态与 `SearchWidget` / `CommentWidget` 缺失态。
+   - ✅ **Round 1 已完成静态边界与空数据加固**：`links.html`、`moments.html`、`moment.html`、`bangumis.html`、`photos.html`、`photo.html`（补齐原缺失的 `PluginPhotos` 守卫与空态）、`comment.html`、`aside/comments.html`、`archives.html`、`author.html` 均已补齐 `pluginFinder.available(...)` / `haloCommentEnabled == true` / 安全导航与空列表兜底；新增 `scripts/__tests__/aurora-contracts.test.mjs` 自动化校验守卫与零 `th:if`+`th:replace` 同标签冲突。
+   - **待办**：尚未在禁用或卸载这些插件的 Halo 实例上逐一实测运行态优雅降级页面与 `SearchWidget` / `CommentWidget` 缺失态。
 4. **`twikoos.accessToken` / `twikoos.mailMd5` 历史配置与 Twikoo 包体审计**：
    - 主题前端已彻底停止序列化 `accessToken` 与 `mailMd5`；但 `settings.yaml` 为兼容旧配置仍保留了只读/停用说明字段。发布前需确认是否彻底移除 `accessToken` 字段及同步评估 `public/assets/vendor/twikoo/twikoo.all.min.js`（约 122 KB br）的来源版本与 App Market 第三方脚本声明要求。
 
@@ -76,8 +78,10 @@
 1. **无 `ui-plugin/` 后台扩展工作台**：当前完全通过 Halo 原生 `settings.yaml` FormKit 表单配置，暂未建设 Console / User Center UI Provider。
 2. **无 Halo 商城版（Shop）模板（`templates/shop/`）**：暂未适配商品列表、详情、购物车与订单前台模板。
 3. **额外自定义页面模板与插件页面暂缓**：相比 `theme-nova`，尚未提供豆瓣（`douban.html`）、Steam（`steam.html`）、装备（`equipments.html`）、朋友圈（`friends.html`）、GitHub 仪表盘等扩展模板。
-4. **国际化翻译完整度**：`i18n/default.properties` 与 `i18n/zh_CN.properties` 已覆盖主要导航、区块、操作与错误键；但 `error/error.html`、`bangumis.html`、`links.html` 中仍存在少量硬编码中文文案（如筛选标签「番剧/追剧/全部/想看/在看/已看」与错误标题），后续可进一步抽取为 `#{...}` 键。
-5. **移动端与窄屏细节打磨**：`home-mobile.png` 中右下角悬浮球（FAB）在页面初始位置略微遮挡置顶卡片最右侧浏览量数字，以及桌面端 `links-qa.png` 中部分跨站友链头像因第三方防盗链/CORS 限制显示纯色圆球（功能降级正常，可后续补充首字缩写绘制增强观感）。
+4. **国际化翻译完整度**：
+   - ✅ **Round 1 已补齐并加防回归测试**：已将 `error/error.html`（复用 `aurora.error.*` 动态键）、`bangumis.html`（番剧/追剧/全部/想看/在看/已看/评分/集数）、`links.html`、`archives.html`、`author.html`、`moment.html`、`moments.html`、`photo.html`、`photos.html`、`post.html`、`macro/post-card.html`、`aside/profile.html`、`navbar.html`、`navigator.html`、`pagination.html`、`seo.html` 中全部剩余硬编码中文/标签抽取为 `#{aurora.*}` / `#messages.msg(...)`；`i18n/default.properties` 与 `i18n/zh_CN.properties` 键集合 100% 对齐，并由 `scripts/__tests__/aurora-contracts.test.mjs` 自动化守卫（零漏键、零裸 `#{aurora.*}`）。
+5. **移动端与窄屏细节打磨**：
+   - ✅ **Round 1 已修复并通过实测**：移动端（`≤640px`）右下角 FAB 调整至右下角安全区（`right: 0.75rem; bottom: max(0.85rem, env(safe-area-inset-bottom)); 44×44px`），`390×844` 首屏 DOM bounding box 实测 `fabOverlapsPinnedCard: false` / `fabOverlapsPinnedMeta: false` / `fabOverlapsPinnedView: false`、`scrollWidth === clientWidth === 390`；`src/scripts/links-physics.ts` 已新增 `extractLinkInitial`、`getContrastTextColor`、`drawCircleFallbackLabel` 纯函数与高 DPI 首字/首字母缩写降级绘制（含中/日/韩/拉丁/符号/空串单元测试），`/links` 在线实测绘制 17 个高对比度首字圆球。
 
 ### P2（体验与维护性增强）
 

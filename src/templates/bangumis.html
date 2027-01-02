@@ -32,13 +32,15 @@
               class="aurora-chip"
               th:classappend="${currentTypeNum == '1' ? ' is-active' : ''}"
               th:href="@{/bangumis(typeNum=1,status=${currentStatus})}"
-              >番剧</a
+              th:text="#{aurora.bangumi.typeAnime}"
+              >Anime</a
             >
             <a
               class="aurora-chip"
               th:classappend="${currentTypeNum == '2' ? ' is-active' : ''}"
               th:href="@{/bangumis(typeNum=2,status=${currentStatus})}"
-              >追剧</a
+              th:text="#{aurora.bangumi.typeDrama}"
+              >Drama</a
             >
           </div>
           <div class="aurora-chip-list">
@@ -46,25 +48,29 @@
               class="aurora-chip"
               th:classappend="${currentStatus == '0' ? ' is-active' : ''}"
               th:href="@{/bangumis(typeNum=${currentTypeNum},status=0)}"
-              >全部</a
+              th:text="#{aurora.filter.all}"
+              >All</a
             >
             <a
               class="aurora-chip"
               th:classappend="${currentStatus == '1' ? ' is-active' : ''}"
               th:href="@{/bangumis(typeNum=${currentTypeNum},status=1)}"
-              >想看</a
+              th:text="#{aurora.bangumi.statusWant}"
+              >Plan to watch</a
             >
             <a
               class="aurora-chip"
               th:classappend="${currentStatus == '2' ? ' is-active' : ''}"
               th:href="@{/bangumis(typeNum=${currentTypeNum},status=2)}"
-              >在看</a
+              th:text="#{aurora.bangumi.statusWatching}"
+              >Watching</a
             >
             <a
               class="aurora-chip"
               th:classappend="${currentStatus == '3' ? ' is-active' : ''}"
               th:href="@{/bangumis(typeNum=${currentTypeNum},status=3)}"
-              >已看</a
+              th:text="#{aurora.bangumi.statusWatched}"
+              >Watched</a
             >
           </div>
         </section>
@@ -73,29 +79,41 @@
           class="aurora-bangumi-grid"
           th:if="${bangumis != null and bangumis.items != null and not #lists.isEmpty(bangumis.items)}"
         >
-          <article class="aurora-bangumi-card" th:each="b : ${bangumis.items}">
+          <article class="aurora-bangumi-card" th:each="b : ${bangumis.items}" th:if="${b?.spec != null}">
             <a th:href="${b.spec.url}" target="_blank" rel="noopener noreferrer">
               <img
+                th:if="${not #strings.isEmpty(b.spec.cover)}"
                 th:src="${#strings.contains(b.spec.cover, '@') ? #strings.substringBefore(b.spec.cover, '@') : b.spec.cover}"
-                th:alt="${b.spec.title}"
+                th:alt="${b.spec.title ?: ''}"
                 loading="lazy"
                 referrerpolicy="no-referrer"
               />
             </a>
             <div class="p-4">
               <h2 class="m-0 line-clamp-2 text-base font-semibold">
-                <a th:href="${b.spec.url}" target="_blank" rel="noopener noreferrer" th:text="${b.spec.title}"></a>
+                <a
+                  th:href="${b.spec.url}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  th:text="${b.spec.title ?: ''}"
+                ></a>
               </h2>
               <div class="mt-2 flex flex-wrap gap-2 text-xs text-[var(--aurora-text-dim)]">
-                <span th:if="${b.spec.score != null and b.spec.score != ''}" th:text="${b.spec.score} + ' 分'"></span>
-                <span th:if="${b.spec.totalCount != null}" th:text="'共 ' + ${b.spec.totalCount} + ' 集'"></span>
+                <span
+                  th:if="${b.spec.score != null and b.spec.score != ''}"
+                  th:text="#{aurora.bangumi.score(${b.spec.score})}"
+                ></span>
+                <span
+                  th:if="${b.spec.totalCount != null}"
+                  th:text="#{aurora.bangumi.episodes(${b.spec.totalCount})}"
+                ></span>
               </div>
             </div>
           </article>
         </div>
         <div
           class="aurora-surface aurora-empty"
-          th:if="${bangumis == null or #lists.isEmpty(bangumis.items)}"
+          th:if="${bangumis == null or bangumis.items == null or #lists.isEmpty(bangumis.items)}"
           th:text="#{aurora.page.empty}"
         ></div>
         <th:block th:replace="~{modules/common/pagination :: pagination(${bangumis})}"></th:block>

@@ -5,7 +5,7 @@
 >
   <!-- Optional Twikoo (local vendored script, native script loading without jQuery) -->
   <th:block
-    th:if="${theme.config.comments?.use == 'Twikoo' and theme.config.comments.twikooEnable == true and not #strings.isEmpty(theme.config.comments.twikoos?.envId)}"
+    th:if="${theme.config.comments?.use == 'Twikoo' and theme.config.comments?.twikooEnable == true and not #strings.isEmpty(theme.config.comments?.twikoos?.envId)}"
   >
     <section class="aurora-surface mt-8" id="comments">
       <h2 class="aurora-section-heading" th:text="#{aurora.comment.title}">评论区</h2>
@@ -17,7 +17,7 @@
   <section
     class="aurora-surface mt-8"
     id="aurora-comment-section"
-    th:if="${haloCommentEnabled and theme.config.comments?.use != 'Twikoo'}"
+    th:if="${haloCommentEnabled == true and theme.config.comments?.use != 'Twikoo'}"
   >
     <h2 class="aurora-section-heading" th:text="#{aurora.comment.title}">评论区</h2>
     <halo:comment

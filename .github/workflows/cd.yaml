@@ -16,5 +16,5 @@ jobs:
     with:
       skip-appstore-release: true
       app-id: app-pqKNX
-      pnpm-version: 12
+      pnpm-version: ""
       node-version: 22
