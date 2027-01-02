@@ -3,34 +3,167 @@
   --halo-content-font-sans: var(--aurora-font-sans);
   --halo-content-font-mono: var(--aurora-font-mono);
   --halo-content-font-size: 1rem;
-  --halo-content-line-height: 1.85;
+  --halo-content-line-height: 1.95;
   --halo-content-text: var(--aurora-text);
-  --halo-content-heading: var(--aurora-heading);
+  --halo-content-heading: var(--aurora-heading-sub);
   --halo-content-muted: var(--aurora-text-dim);
-  --halo-content-link: var(--aurora-accent);
-  --halo-content-link-hover: var(--aurora-accent-pink);
+  --halo-content-link: var(--aurora-link);
+  --halo-content-link-hover: var(--aurora-accent);
   --halo-content-border: var(--aurora-border);
   --halo-content-surface: var(--aurora-surface-soft);
   --halo-content-surface-subtle: color-mix(in srgb, var(--aurora-text) 4%, transparent);
   --halo-content-surface-strong: var(--aurora-card);
-  --halo-content-code-bg: color-mix(in srgb, var(--aurora-accent-cyan) 12%, transparent);
-  --halo-content-code-border: color-mix(in srgb, var(--aurora-accent-cyan) 24%, transparent);
-  --halo-content-code-text: var(--aurora-accent-cyan);
+  --halo-content-code-bg: var(--aurora-surface-soft);
+  --halo-content-code-border: transparent;
+  --halo-content-code-text: var(--aurora-accent);
   --halo-content-code-block-bg: var(--aurora-code-bg);
   --halo-content-code-block-text: var(--aurora-code-text);
-  --halo-content-quote-border: var(--aurora-accent-pink);
-  --halo-content-quote-bg: linear-gradient(90deg, rgba(255, 0, 153, 0.08), rgba(84, 51, 255, 0.03));
+  --halo-content-quote-border: var(--aurora-accent);
+  --halo-content-quote-bg: linear-gradient(135deg, var(--aurora-page-bg), var(--aurora-page-bg) 41.07%, var(--aurora-card) 76.05%, var(--aurora-card));
   --halo-content-table-border: var(--aurora-border);
   --halo-content-table-header-bg: var(--aurora-surface-soft);
   --halo-content-table-stripe-bg: color-mix(in srgb, var(--aurora-text) 3%, transparent);
-  --halo-content-radius: 0.85rem;
+  --halo-content-radius: 0.75rem;
+}
+
+/* Upstream article.scss headings with gradient underline bar */
+.halo-content :is(h2, h3, h4) {
+  position: relative;
+  padding-top: 1.5rem;
+  padding-bottom: 0.65rem;
+  margin-top: 1.25rem;
+  margin-bottom: 1.1rem;
+  color: var(--aurora-heading-sub);
+  font-weight: 700;
+  display: block;
+}
+.halo-content :is(h2, h3, h4)::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 6rem;
+  height: 0.25rem;
+  border-radius: 999px;
+  background: var(--aurora-gradient);
+}
+.halo-content h2 {
+  font-size: 1.65rem;
+}
+.halo-content h3 {
+  font-size: 1.35rem;
+}
+.halo-content h4 {
+  font-size: 1.15rem;
+}
+
+/* Upstream strong gradient text */
+.halo-content strong:not(a strong) {
+  background-image: var(--aurora-strong-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  padding: 0 0.05rem;
+  font-weight: 700;
+}
+.halo-content a strong {
+  color: inherit;
+  -webkit-text-fill-color: currentColor;
+}
+
+/* Upstream body link bottom-highlight bar */
+.halo-content :is(p, li, blockquote, td) > a:not(.wp-block-button__link) {
+  color: var(--aurora-link);
+  background-image: linear-gradient(to bottom, var(--aurora-bg-sub-accent-55) 0%, var(--aurora-bg-sub-accent-55) 100%);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 4px;
+  transition: background-size 0.3s ease, color 0.25s ease;
+  padding-bottom: 1px;
+  text-decoration: none;
+}
+.halo-content :is(p, li, blockquote, td) > a:not(.wp-block-button__link):hover {
+  color: var(--aurora-accent);
+  background-size: 100% 45%;
+}
+
+/* Upstream blockquote with top/bottom gradient hairlines */
+.halo-content blockquote {
+  position: relative;
+  border-left: 3px solid var(--aurora-accent) !important;
+  border-top: 0 !important;
+  border-right: 0 !important;
+  border-bottom: 0 !important;
+  border-radius: 0 5px 5px 0;
+  padding: 0.85rem 1.2rem 0.85rem 1.8rem;
+  margin: 1.75rem 0;
+  background: var(--halo-content-quote-bg);
+}
+.halo-content blockquote::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 76%;
+  background: linear-gradient(90deg, var(--aurora-accent), var(--aurora-card) 76%);
+  pointer-events: none;
+}
+.halo-content blockquote::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  width: 45%;
+  background: linear-gradient(90deg, var(--aurora-accent), var(--aurora-page-bg) 45%);
+  pointer-events: none;
+}
+
+/* Custom details (upstream .custom-details) */
+.halo-content details {
+  border-radius: 0.75rem;
+  padding: 0.85rem 1rem;
+  background: var(--halo-content-quote-bg);
+  margin: 1.4rem 0;
+}
+.halo-content summary {
+  border-radius: 0.5rem;
+  cursor: pointer;
+  padding: 0.4rem 0.85rem;
+  background: linear-gradient(135deg, var(--aurora-bg-accent-55), transparent 46%);
+  font-weight: 600;
+}
+
+.halo-content ul > li::marker {
+  color: var(--aurora-accent);
+}
+
+.halo-content hr {
+  border: 0;
+  height: 3px;
+  width: 26%;
+  margin: 3rem auto;
+  border-radius: 9999px;
+  background: var(--aurora-gradient);
+  opacity: 0.4;
+}
+
+.halo-content img {
+  border-radius: 0.75rem;
+  transition: opacity 0.25s ease;
+}
+.halo-content img:hover {
+  opacity: 0.88;
 }
 
 .halo-content pre {
   position: relative;
-  border-radius: 0.85rem;
-  border: 1px solid var(--aurora-border);
-  box-shadow: 0 12px 32px -18px rgba(15, 23, 42, 0.55);
+  border-radius: var(--aurora-radius-card);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  box-shadow: 0 16px 32px -20px rgba(15, 23, 42, 0.6);
+  background: var(--aurora-code-bg) !important;
 }
 
 .halo-content pre > code {
@@ -39,35 +172,47 @@
   line-height: 1.7;
 }
 
-/* Optional theme code-block toolbar */
+/* Optional theme code-block toolbar (dark unified header + 16px rounded card) */
 .aurora-code-wrap {
   position: relative;
-  margin: 1.4rem 0;
+  margin: 1.5rem 0;
+  border-radius: var(--aurora-radius-card);
+  overflow: hidden;
+  box-shadow: 0 16px 32px -20px rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(148, 163, 184, 0.14);
 }
-.aurora-code-wrap > pre {
+.aurora-code-wrap > pre,
+.aurora-code-wrap:has(.aurora-code-toolbar) > pre {
   margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
 }
 .aurora-code-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.5rem 0.9rem;
+  padding: 0.5rem 1rem;
   font-size: 0.78rem;
   font-family: var(--aurora-font-mono);
-  background: color-mix(in srgb, var(--aurora-code-bg) 92%, white 8%);
-  color: var(--aurora-code-text);
-  border: 1px solid var(--aurora-border);
-  border-bottom: 0;
-  border-radius: 0.85rem 0.85rem 0 0;
+  background: #181b24;
+  color: #dbe4ff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
-.aurora-code-wrap:has(.aurora-code-toolbar) > pre {
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
-  margin-top: 0 !important;
+.aurora-code-lang {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.55rem;
+  border-radius: 0.4rem;
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  color: #24c6dc;
+  background: rgba(36, 198, 220, 0.12);
 }
-.aurora-code-toolbar.is-divider {
-  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+.aurora-code-toolbar:not(.is-divider) {
+  border-bottom-color: transparent;
 }
 .aurora-code-actions {
   display: inline-flex;
@@ -78,18 +223,18 @@
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  border-radius: 0.45rem;
-  padding: 0.2rem 0.5rem;
-  font-size: 0.75rem;
-  color: inherit;
-  opacity: 0.85;
+  border-radius: 0.4rem;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.74rem;
+  color: #cbd5e1;
   cursor: pointer;
-  background: rgba(148, 163, 184, 0.14);
-  border: 0;
+  background: rgba(148, 163, 184, 0.12);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  transition: background 0.2s ease, color 0.2s ease;
 }
 .aurora-code-btn:hover {
-  opacity: 1;
-  background: rgba(36, 198, 220, 0.24);
+  color: #ffffff;
+  background: rgba(36, 198, 220, 0.28);
 }
 .aurora-code-wrap.is-collapsed > pre {
   max-height: 0 !important;
@@ -106,14 +251,13 @@
 .aurora-code-expand-bar {
   display: block;
   width: 100%;
-  padding: 0.35rem;
+  padding: 0.45rem;
   text-align: center;
   font-size: 0.75rem;
-  color: var(--aurora-accent-cyan);
-  background: var(--aurora-code-bg);
-  border: 1px solid var(--aurora-border);
-  border-top: 0;
-  border-radius: 0 0 0.85rem 0.85rem;
+  color: #24c6dc;
+  background: #181b24;
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
   cursor: pointer;
 }
 

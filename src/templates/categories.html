@@ -9,16 +9,32 @@
   </head>
   <body th:remove="tag">
     <th:block
-      th:replace="~{modules/common/banner :: banner(${theme.config.top?.category_img}, 'Categories', #{aurora.page.categories})}"
+      th:replace="~{modules/common/banner :: banner(${theme.config.top?.category_img}, #{aurora.page.categories}, #{aurora.page.categories})}"
     ></th:block>
     <div class="aurora-container">
-      <section class="aurora-surface">
-        <div class="aurora-chip-list">
-          <a class="aurora-chip" th:each="cat : ${categories}" th:href="@{${cat.status.permalink}}">
-            <span th:text="'# ' + ${cat.spec.displayName}"></span>
-            <small th:text="${cat.status.visiblePostCount ?: cat.status.postCount ?: 0}"></small>
-          </a>
-        </div>
+      <section class="aurora-surface aurora-surface--content">
+        <h2 class="aurora-section-heading" th:text="#{aurora.page.categories}">文章分类</h2>
+        <ul class="aurora-category-grid" th:if="${categories != null and not #lists.isEmpty(categories)}">
+          <li class="aurora-category-card" th:each="cat : ${categories}" th:if="${cat != null and cat.spec != null}">
+            <a th:href="@{${cat.status.permalink}}" class="aurora-category-card__link">
+              <span class="aurora-category-card__icon" aria-hidden="true">
+                <span class="icon-[tabler--folder] h-6 w-6"></span>
+              </span>
+              <span class="aurora-category-card__meta">
+                <strong class="aurora-category-card__name" th:text="${cat.spec.displayName}"></strong>
+                <small class="aurora-category-card__count">
+                  <span th:text="${cat.status.visiblePostCount ?: cat.status.postCount ?: 0}">0</span>
+                  <span th:text="#{aurora.author.postCountSuffix}">篇</span>
+                </small>
+              </span>
+            </a>
+          </li>
+        </ul>
+        <div
+          class="aurora-empty"
+          th:if="${categories == null or #lists.isEmpty(categories)}"
+          th:text="#{aurora.page.empty}"
+        ></div>
       </section>
     </div>
   </body>

@@ -8,32 +8,39 @@
     <script src="/src/scripts/pages/author.ts" type="module"></script>
   </head>
   <body th:remove="tag">
-    <th:block
-      th:replace="~{modules/common/banner :: banner(${theme.config.top?.author_img}, #{aurora.page.author}, ${author?.spec?.displayName ?: ''})}"
-    ></th:block>
+    <header class="aurora-post-hero">
+      <div class="aurora-container">
+        <nav class="aurora-post-hero__crumb">
+          <a th:href="@{/}" th:text="#{aurora.breadcrumb.home}">首页</a>
+          <span aria-hidden="true">›</span>
+          <span th:text="#{aurora.page.author}"></span>
+        </nav>
+        <h1 class="aurora-post-hero__title" th:text="${author?.spec?.displayName ?: ''}"></h1>
+      </div>
+    </header>
 
     <div class="aurora-container space-y-8">
-      <section class="aurora-surface text-center">
+      <section class="aurora-author-card">
         <img
-          class="mx-auto mb-4 h-24 w-24 rounded-full border-2 border-[var(--aurora-accent-cyan)] object-cover"
+          class="aurora-author-card__avatar"
           th:src="${not #strings.isEmpty(author?.spec?.avatar) ? author.spec.avatar : (site.logo ?: '/themes/theme-aurora/assets/img/logo.png')}"
           th:alt="${author?.spec?.displayName ?: ''}"
           decoding="async"
         />
-        <h2
-          class="m-0 text-2xl font-bold text-[var(--aurora-heading)]"
-          th:text="${author?.spec?.displayName ?: ''}"
-        ></h2>
-        <p
-          class="mt-2 mb-0 text-sm text-[var(--aurora-text-dim)]"
-          th:if="${not #strings.isEmpty(author?.spec?.bio)}"
-          th:text="${author.spec.bio}"
-        ></p>
-        <p class="mt-2 text-xs text-[var(--aurora-text-dim)]">
-          <span th:text="#{aurora.author.postCountPrefix}"></span>
-          <strong class="mx-0.5 text-[var(--aurora-accent)]" th:text="${posts?.total ?: 0}">0</strong>
-          <span th:text="#{aurora.author.postCountSuffix}"></span>
-        </p>
+        <div class="min-w-0">
+          <h2 class="aurora-author-card__name" th:text="${author?.spec?.displayName ?: ''}"></h2>
+          <span class="aurora-profile__line" aria-hidden="true"></span>
+          <p
+            class="mt-1 mb-2 text-sm text-[var(--aurora-text-dim)]"
+            th:if="${not #strings.isEmpty(author?.spec?.bio)}"
+            th:text="${author.spec.bio}"
+          ></p>
+          <p class="m-0 text-sm text-[var(--aurora-text-dim)]">
+            <span th:text="#{aurora.author.postCountPrefix}"></span>
+            <strong class="mx-1 text-[var(--aurora-accent)]" th:text="${posts?.total ?: 0}">0</strong>
+            <span th:text="#{aurora.author.postCountSuffix}"></span>
+          </p>
+        </div>
       </section>
 
       <div

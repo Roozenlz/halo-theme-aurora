@@ -8,19 +8,38 @@
     <script src="/src/scripts/pages/tag.ts" type="module"></script>
   </head>
   <body th:remove="tag">
-    <th:block
-      th:replace="~{modules/common/banner :: banner(${theme.config.top?.tag_img}, #{aurora.page.tags}, ${tag.spec.displayName})}"
-    ></th:block>
+    <header class="aurora-post-hero">
+      <div class="aurora-container">
+        <nav class="aurora-post-hero__crumb">
+          <a th:href="@{/}" th:text="#{aurora.breadcrumb.home}">首页</a>
+          <span aria-hidden="true">›</span>
+          <a th:href="@{/tags}" th:text="#{aurora.page.tags}">标签</a>
+          <span aria-hidden="true">›</span>
+          <span th:text="${tag.spec.displayName}"></span>
+        </nav>
+        <h1 class="aurora-post-hero__title inline-flex items-center gap-3">
+          <span class="icon-[tabler--tag] h-8 w-8 opacity-80 lg:h-10 lg:w-10" aria-hidden="true"></span>
+          <span th:text="${tag.spec.displayName}"></span>
+        </h1>
+      </div>
+    </header>
     <div class="aurora-container space-y-8">
-      <div th:with="allTags=${tagFinder.listAll()}" class="aurora-surface">
+      <div
+        class="aurora-surface !p-5"
+        th:with="allTags=${tagFinder.listAll()}"
+        th:if="${allTags != null and not #lists.isEmpty(allTags)}"
+      >
+        <h2 class="aurora-subheading" th:text="#{aurora.page.tags}">标签</h2>
         <div class="aurora-chip-list">
           <a
-            class="aurora-chip"
+            class="aurora-sidebar-tag"
             th:each="t : ${allTags}"
             th:classappend="${t.spec.displayName == tag.spec.displayName ? ' is-active' : ''}"
             th:href="@{${t.status.permalink}}"
-            th:text="${t.spec.displayName}"
-          ></a>
+          >
+            <span th:text="${t.spec.displayName}"></span>
+            <small th:text="${t.status.visiblePostCount ?: t.status.postCount ?: 0}"></small>
+          </a>
         </div>
       </div>
       <div
