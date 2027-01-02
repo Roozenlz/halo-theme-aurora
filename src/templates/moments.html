@@ -22,7 +22,7 @@
         <div th:replace="~{modules/common/plugin-empty :: pluginEmpty('PluginMoments')}"></div>
       </th:block>
 
-      <section th:if="${hasMomentsPlugin}" class="aurora-surface">
+      <section th:if="${hasMomentsPlugin}" class="aurora-surface aurora-surface--content">
         <h2
           class="aurora-section-heading"
           th:text="${#strings.defaultString(theme.config.title?.moments_title, #messages.msg('aurora.page.moments'))}"
@@ -37,31 +37,36 @@
             th:if="${m?.spec != null}"
             th:with="c=${m.spec.content}"
           >
-            <div
-              class="aurora-timeline__date"
-              th:if="${m.spec.releaseTime != null}"
-              th:text="${#temporals.format(m.spec.releaseTime, 'yyyy-MM-dd HH:mm')}"
-            ></div>
-            <div
-              class="halo-content halo-content-sm mt-2"
-              th:if="${c != null and not #strings.isEmpty(c.html)}"
-              th:utext="${c.html}"
-            ></div>
-            <div class="aurora-moment-media" th:if="${c != null and c.medium != null and not #lists.isEmpty(c.medium)}">
-              <th:block th:each="media : ${c.medium}">
-                <img
-                  th:if="${media?.type != null and media.type.name == 'PHOTO' and not #strings.isEmpty(media.url)}"
-                  th:src="${media.url}"
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                />
-                <video
-                  th:if="${media?.type != null and media.type.name == 'VIDEO' and not #strings.isEmpty(media.url)}"
-                  th:src="${media.url}"
-                  controls
-                ></video>
-              </th:block>
+            <div class="aurora-moment-card">
+              <div
+                class="aurora-timeline__date font-semibold text-[var(--aurora-accent)]"
+                th:if="${m.spec.releaseTime != null}"
+                th:text="${#temporals.format(m.spec.releaseTime, 'yyyy-MM-dd HH:mm')}"
+              ></div>
+              <div
+                class="halo-content halo-content-sm mt-1"
+                th:if="${c != null and not #strings.isEmpty(c.html)}"
+                th:utext="${c.html}"
+              ></div>
+              <div
+                class="aurora-moment-media"
+                th:if="${c != null and c.medium != null and not #lists.isEmpty(c.medium)}"
+              >
+                <th:block th:each="media : ${c.medium}">
+                  <img
+                    th:if="${media?.type != null and media.type.name == 'PHOTO' and not #strings.isEmpty(media.url)}"
+                    th:src="${media.url}"
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <video
+                    th:if="${media?.type != null and media.type.name == 'VIDEO' and not #strings.isEmpty(media.url)}"
+                    th:src="${media.url}"
+                    controls
+                  ></video>
+                </th:block>
+              </div>
             </div>
           </li>
         </ul>

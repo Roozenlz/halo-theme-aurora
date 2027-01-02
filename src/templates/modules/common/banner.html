@@ -3,10 +3,13 @@
   th:fragment="banner(img, crumbText, headingText)"
   th:with="bgUrl=${#strings.isEmpty(img) ? theme.config.top?.default_img : img}"
 >
-  <div
-    class="aurora-banner"
-    th:style="${not #strings.isEmpty(bgUrl) ? 'background-image: linear-gradient(180deg, rgba(26, 20, 54, 0.28) 0%, rgba(26, 20, 54, 0.52) 100%), url(&quot;' + bgUrl + '&quot;); background-size: cover; background-position: center;' : ''}"
-  >
+  <div class="aurora-banner">
+    <div
+      class="aurora-banner__bg"
+      th:if="${not #strings.isEmpty(bgUrl)}"
+      th:style="${'background-image: url(&quot;' + bgUrl + '&quot;);'}"
+      aria-hidden="true"
+    ></div>
     <div class="aurora-banner__inner">
       <div class="aurora-banner__crumb">
         <a th:href="@{/}" th:text="#{aurora.breadcrumb.home}">首页</a>

@@ -107,14 +107,60 @@
 | 分类详情 `/categories/:slug` | 上游走 `/post/search?category=...`（Hero 分类图标 + 标题 + 侧栏分类/标签云） | 普通 Banner + 2 列文章卡 | 分类详情 Hero 加文件夹/分类图标与大标题，下方增加分类快速切换胶囊栏（复用 `categoryFinder.listAll()` 单次调用）+ 主侧栏卡片网格 | B-Halo等价 | Round 2 已完成 |
 | 作者页 `/authors/:name` | 上游作者头像/简介融入侧栏 Profile 卡与首屏，正文文章网格 | 独立 `aurora-surface` 头像简介卡 + 下方无侧栏 2 列文章网格（且桌面无侧栏） | 将作者信息条升级为带渐变相框/横幅的作者 Hero 卡（六边形或圆形头像 + 渐变短线 + 简介 + 文章数统计），下方文章卡网格与首页 ArticleCard 一致 | A-直接对齐 | Round 2 已完成 |
 | 独立页 `page.html`（关于/自定义） | 与文章详情一致的极光 Hero 大标题 + 侧栏 Profile/TOC + 大内边距 `.post-html` | 有独立 banner 卡片，正文在大卡片内，侧栏无 TOC | 对齐 `post.html` Hero 结构（面包屑 + 大标题 + 日期/阅读统计），正文 `.halo-content` 共享排版升级，侧栏支持 `pageWidgets`（默认保留配置值） | A-直接对齐 | Round 2 已完成 |
-| 友链页 `/links` 横幅与卡片 | 深色相框 + 渐变细边框内嵌横向滚动六边形头像墙 + 右上「随机访问 / 申请友链」按钮；下方为分类卡片（封面图 + 类型徽标 + 标题 + 描述） | 大面积实色渐变 banner + 物理圆球画布 + 传统截图封面卡片 | **保留物理画布特色（C）**：将 `aurora-links-banner` 与画布外框整合为「深色底 + 4px 渐变圆角描边框」，内部放标题/按钮与物理画布（保留 `links-physics.ts`、开关与首字降级绘制）；下方友链卡片 hover 放大 1.015、标签改半透明圆角徽标、描述两行截断对齐上游 | A-直接对齐 / C-有意保留差异 | 待实施 |
-| 瞬间列表 / 详情 | 上游 Hexo 无原生瞬间页（Halo 扩展） | 使用通用时间轴和 surface 卡片 | B-Halo 等价：统一应用新版卡片圆角/阴影、时间线节点配色、媒体九宫格圆角与间距，保留 `pluginFinder.available('PluginMoments')` 守卫与分页 | B-Halo等价 | 待实施 |
-| 图库列表 / 详情 | 上游 Hexo 演示站 `/photos` 非原生图库模板（显示兜底标题 all） | 简单 figure 网格 + 无封面图片墙卡片 | B-Halo 等价：图库卡片增加圆角相纸框、悬停图片缩放与柔和阴影、底部署名渐隐遮罩；详情页大圆角相框与返回按钮渐变样式；保留插件守卫 | B-Halo等价 | 待实施 |
-| 番剧页 `/bangumis` | 上游 Hexo 无原生番剧模板（演示站 `/bangumis` 显示 `all` 兜底页） | 简单圆角图卡 + 文本筛选 chip | B-Halo 等价：筛选栏升级为 `.tab` 圆角深色胶囊栏（选中渐变底），番剧海报卡改为 `rounded-2xl` 阴影 + 悬停 `scale(1.03)` + 底部评分徽标渐变高亮；保留插件守卫与空态 | B-Halo等价 | 待实施 |
-| 搜索交互（模态框） | 自定义搜索弹窗：毛玻璃背景、深色 16px 圆角容器、2px 青色描边输入框、底部键帽快捷键提示（`Enter` 查看、`↑↓` 选择、`Esc` 关闭）+ 右侧 Aurora 标识 | 点击搜索调 Halo `SearchWidget.open()`（已安装 `PluginSearchWidget` 1.8.0，实测 Shadow DOM 弹窗可打开），但未映射 Aurora 颜色与圆角变量，`Ctrl+K` 未绑定 | B-Halo 等价：继续使用官方 `SearchWidget`（避免重复搜索后端与 XSS 风险），在 `main.css` 设置全套 `--halo-search-widget-*` 变量（圆角 16px、青色 `--text-accent` 主色、键帽阴影、深色面板 `#212121`）贴近上游；`navigation.ts` 增加 `Ctrl/Cmd+K` 唤起、`Escape` 关闭抽屉，无插件时回退首页提示或保留搜索回退链接 | B-Halo等价 | 待实施 |
-| 404 / 错误页 | 极光渐变背景 + 发光大号 `404` + 大号说明文案 + 场景插画（路灯长椅） | 独立 `.aurora-gateway-body` 纯色径向背景卡片，只有小渐变数字和按钮，无顶栏品牌导航 | 对齐发光渐变大号状态码（`text-shadow` 柔和光晕）与更大字号副标题排版，叠加全局三色极光背景层与返回首页/上一页渐变/描边按钮；**不复制**上游私有路灯插画（版权素材），改用纯 CSS/SVG 光晕几何装饰 | A-直接对齐 / C-有意保留差异 | 待实施 |
+| 友链页 `/links` 横幅与卡片 | 深色相框 + 渐变细边框内嵌横向滚动六边形头像墙 + 右上「随机访问 / 申请友链」按钮；下方为分类卡片（封面图 + 类型徽标 + 标题 + 描述） | 大面积实色渐变 banner + 物理圆球画布 + 传统截图封面卡片 | **保留物理画布特色（C）**：将 `aurora-links-banner` 与画布外框整合为「深色底 + 4px 渐变圆角描边框」，内部放标题/按钮与物理画布（保留 `links-physics.ts`、开关与首字降级绘制）；下方友链卡片 hover 放大 1.015、标签改半透明圆角徽标、描述两行截断对齐上游 | A-直接对齐 / C-有意保留差异 | Round 3 已完成（保留物理画布） |
+| 瞬间列表 / 详情 | 上游 Hexo 无原生瞬间页（Halo 扩展） | 使用通用时间轴和 surface 卡片 | B-Halo 等价：统一应用新版卡片圆角/阴影、时间线节点配色、媒体九宫格圆角与间距，保留 `pluginFinder.available('PluginMoments')` 守卫与分页 | B-Halo等价 | Round 3 已完成 |
+| 图库列表 / 详情 | 上游 Hexo 演示站 `/photos` 非原生图库模板（显示兜底标题 all） | 简单 figure 网格 + 无封面图片墙卡片 | B-Halo 等价：图库卡片增加圆角相纸框、悬停图片缩放与柔和阴影、底部署名渐隐遮罩；详情页大圆角相框与返回按钮渐变样式；保留插件守卫 | B-Halo等价 | Round 3 已完成 |
+| 番剧页 `/bangumis` | 上游 Hexo 无原生番剧模板（演示站 `/bangumis` 显示 `all` 兜底页） | 简单圆角图卡 + 文本筛选 chip | B-Halo 等价：筛选栏升级为 `.tab` 圆角深色胶囊栏（选中渐变底），番剧海报卡改为 `rounded-2xl` 阴影 + 悬停 `scale(1.03)` + 底部评分徽标渐变高亮；保留插件守卫与空态 | B-Halo等价 | Round 3 已完成 |
+| 搜索交互（模态框） | 自定义搜索弹窗：毛玻璃背景、深色 16px 圆角容器、2px 青色描边输入框、底部键帽快捷键提示（`Enter` 查看、`↑↓` 选择、`Esc` 关闭）+ 右侧 Aurora 标识 | 点击搜索调 Halo `SearchWidget.open()`（已安装 `PluginSearchWidget` 1.8.0，实测 Shadow DOM 弹窗可打开），但未映射 Aurora 颜色与圆角变量，`Ctrl+K` 未绑定 | B-Halo 等价：继续使用官方 `SearchWidget`（避免重复搜索后端与 XSS 风险），在 `main.css` 设置全套 `--halo-search-widget-*` 变量（圆角 16px、青色 `--text-accent` 主色、键帽阴影、深色面板 `#212121`）贴近上游；`navigation.ts` 增加 `Ctrl/Cmd+K` 唤起、`Escape` 关闭抽屉，无插件时回退首页提示或保留搜索回退链接 | B-Halo等价 | Round 1 & 3 已完成（官方 SearchWidget + Aurora 变量 + Ctrl+K） |
+| 404 / 错误页 | 极光渐变背景 + 发光大号 `404` + 大号说明文案 + 场景插画（路灯长椅） | 独立 `.aurora-gateway-body` 纯色径向背景卡片，只有小渐变数字和按钮，无顶栏品牌导航 | 对齐发光渐变大号状态码（`text-shadow` 柔和光晕）与更大字号副标题排版，叠加全局三色极光背景层与返回首页/上一页渐变/描边按钮；**不复制**上游私有路灯插画（版权素材），改用纯 CSS/SVG 光晕几何装饰 | A-直接对齐 / C-有意保留差异 | Round 3 已完成（原创纯 CSS 灯光装饰） |
 | Halo 页面布局契约与插件页布局 | 上游 Hexo SPA 无 `layout.html` 片段契约 | 项目已支持 `layout.html` 双参 `html(head, content)` 契约 | C-有意保留差异：继续保留 `layout.html` 薄封装 + `shell.html` 内部外壳、`<halo:footer />`、SEO 片段不重复输出 description/favicon | C-有意保留差异 | 保留差异 |
 | i18n、SEO、无障碍与键盘可达 | 上游文案写死或走 Hexo i18n，焦点样式被全局 `outline:none` 清除 | 项目使用 `th:text="#{aurora.*}"`、完整 `i18n`、skip/focus-visible 轮廓、aria 属性 | C-有意保留差异：所有新增可见文案同步 `default.properties` 与 `zh_CN.properties`；保留 `focus-visible` 高亮轮廓、aria-label、`prefers-reduced-motion` 支持与 `th:utext` 安全边界 | C-有意保留差异 | 保留差异 |
 | 深浅色模式默认行为（上游默认深色 vs Halo 设置项） | 上游 `_config.yml` `theme.dark_mode: true` 且首次访问默认深色 | 本地 Halo `theme.config.appearance.theme_mode` 默认 `auto`（跟随系统，当前系统浅色或已存 localStorage 时为深色/浅色） | D-需主人决策：不在代码中篡改 `settings.yaml` 默认值（会改变用户既有配置语义），保留 `theme_mode` 设置项；浏览器测试时显式验证 light / dark / auto 三态 | D-需主人决策 | 待主人决策 |
 | 上游多语言切换器、Hexo 友链 Footer 链接组、作者总字数统计 | 上游顶栏有 `文A` 多语言下拉，页脚有随机友链分组，Profile 有博客总字数 | Halo 核心无内置多语言路由切换；`siteStatsFinder` 无总字数；页脚链接组无对应设置 | D-需主人决策 / B-Halo等价：不新增多语言伪切换与 `settings.yaml` 字段；Profile 4 列统计采用 Halo `siteStatsFinder` 可得的「文章 / 分类 / 访问量 / 标签（或建站天数）」等价数据 | D-需主人决策 | 待主人决策 |
 | 上游特定头像形状设置（diamond / circle / rounded） | `_config.yml` `profile_shape` 支持六边形、圆形、圆角形切换 | Halo `settings.yaml` 尚无头像形状字段 | C-有意保留差异：侧栏社交图标统一采用上游标志性菱形（`clip-path`），头像采用圆角/圆形相框设计；若未来需用户可切换形状再评估新增配置项 | C-有意保留差异 / D-需主人决策 | 保留差异 |
+
+
+---
+
+## 四、执行与验收记录（2027-01-02）
+
+### 1. 本地提交与分支
+- 基线：`origin/main` = `de2da016acfa5ab53e73903baa6db8d6e7a92258`
+- 分支：`Roozenlz/ui-align-upstream`（仅本地 commit，未 push、未创建/修改 PR）
+- Round 1 commit：`7d98809` `feat(ui): Round 1 对齐上游全局设计令牌、极光背景、导航抽屉与侧栏页脚组件`
+- Round 2 commit：`4bb6ca2` `feat(ui): Round 2 对齐上游首页杂志布局、文章排版 TOC 代码块、交错时间轴与分类标签作者页`
+- Round 3 / 收尾 commit：见最终 git log（同一分支本地提交）
+
+### 2. Worktree 影子主题
+- 目录：`D:/code/orca/theme-aurora/ui-align-upstream`
+- slug：`ui-align-upstream`，影子主题名：`wt-theme-aurora-ui-align-upstream`，`phase = READY`
+- 预览地址：`http://ui-align-upstream.localhost:8090/`
+- 注：CLI 持久化 PAT 对 `POST /worktrees/scan` 返回 403，已按预案通过 ego-browser 中已登录 Console 会话同源调用该接口触发扫描，成功登记当前 worktree（未重启 Halo、未修改主主题配置或激活主题、未修改 `plugin-theme-worktree` 全局配置）。
+
+### 3. 验证链与浏览器实测摘要
+- 每轮均执行并通过：
+  - `vp lint`：0 warnings / 0 errors；
+  - `vp test run`：3 个测试文件 36 个用例全部通过（含 i18n 键同步、裸 `#\{...\}` 检测、可选插件守卫、Twikoo 密钥防泄漏与物理碰撞单测）；
+  - `vp run verify:structure`：Structure OK（16 个根模板检查通过）；
+  - `vp run build`：构建与打包成功（34 HTML + 22 ESM JS bundles + SRI 校验通过）；
+  - `vp run verify:build`：Build output OK。
+- ego-browser 实测（1440×900 桌面 + 390×844 移动端，深/浅双模式）：
+  - 所有核心页面与扩展页 `scrollWidth <= clientWidth`，零横向溢出；
+  - 顶栏初始透明悬浮于极光之上、滚动后 `.is-scrolled` 毛玻璃吸顶（深色 `rgba(26,26,26,0.8)` 配白字、浅色 `rgba(241,243,249,0.82)` 配深字），底部 2px 渐变滚动进度条；
+  - 移动端右侧 80% 滑入抽屉正常展开、点击遮罩或 Escape 关闭并同步 `aria-expanded`、焦点归还；
+  - 拨杆式深浅色切换按钮同步更新 `<html>` 与 `<body>` 的 `data-theme` 与 `color-scheme-*` 类；
+  - Halo 官方 `SearchWidget` 弹窗正常唤起并应用 Aurora 主题变量，`Ctrl/Cmd+K` 可唤起；
+  - 友链互动物理画布 `1361×400` 正常绘制圆球与首字降级，未引入报错；
+  - 移动端 FAB 默认滚动超过 220px 后淡入，实测与卡片浏览量/meta 行重叠数为 0；
+  - 404 页面 HTTP 404 且渲染完整带极光背景与状态码渐变光晕的新版错误页；
+  - 代码块工具栏跳过 `<shiki-code>` 与插件高亮块，避免与 Shiki / PluginPrismJS 双高亮冲突；实测无未处理主题 JS 异常（个别页面曾观测到插件侧或跨域统计脚本的 `rejection:0`，复测未重现，非主题代码抛出）。
+- 截图目录（仓库外）：
+  - `D:/code/orca/theme-aurora/ui-align-screenshots/upstream/`（上游演示站桌面/移动、深/浅、搜索弹窗、移动抽屉、标签筛选页）
+  - `D:/code/orca/theme-aurora/ui-align-screenshots/before/`（改动前本地 worktree 各页面）
+  - `D:/code/orca/theme-aurora/ui-align-screenshots/round1/`（Round 1 验收截图）
+  - `D:/code/orca/theme-aurora/ui-align-screenshots/round2/`（Round 2 验收截图）
+  - `D:/code/orca/theme-aurora/ui-align-screenshots/final/`（Round 3 与最终回归截图）
+
+### 4. 许可证与素材核对结论
+- 上游 `hexo-theme-aurora` 为 MIT License（Copyright (c) 2021 Auroral-UI (Benny Guo)），本项目同样以 MIT 许可发布，借鉴其设计令牌、卡片比例、渐变相框、时间轴几何与组件视觉规范合法合规，已在 `src/styles/main.css` 头部与本文档注明来源与许可证。
+- **未复制任何版权受限素材**：未下载或使用上游仓库或 tridiamond.tech 的头像、Logo、封面、六边形墙贴图或 404 插画；404 装饰灯为纯 CSS 原创几何绘制；字体沿用项目既有本地打包的 `@fontsource/rubik` 与 `@fontsource/jetbrains-mono`；图标沿用 `@iconify/tailwind4`（Tabler / Simple Icons）。

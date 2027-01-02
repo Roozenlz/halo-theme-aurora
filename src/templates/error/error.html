@@ -21,40 +21,65 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex,follow" />
     <title th:text="|${statusCode} ${heading} - ${site.title}|">404</title>
+    <script th:inline="javascript">
+      (function () {
+        var pref = "auto";
+        try {
+          pref = localStorage.getItem("aurora-theme-mode") || "auto";
+        } catch (e) {}
+        var dark =
+          pref === "dark" ||
+          (pref !== "light" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        var eff = dark ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", eff);
+        document.documentElement.classList.remove("color-scheme-auto", "color-scheme-dark", "color-scheme-light");
+        document.documentElement.classList.add("color-scheme-" + pref);
+      })();
+    </script>
     <script src="/src/scripts/main.ts" type="module"></script>
     <script src="/src/scripts/pages/error.ts" type="module"></script>
   </head>
   <body>
-    <main class="aurora-gateway-body">
-      <section
-        class="aurora-gateway-card text-center"
-        data-aurora-error-code="404"
-        th:attr="data-aurora-error-code=${statusCode}"
-      >
-        <p
-          class="m-0 bg-clip-text text-7xl font-extrabold text-transparent"
-          style="background-image: var(--aurora-gradient)"
-          th:text="${statusCode}"
-        >
-          404
-        </p>
-        <h1 class="mt-4 mb-2 text-2xl font-bold text-[var(--aurora-heading)]" th:text="${heading}">Error</h1>
-        <p class="m-0 text-sm text-[var(--aurora-text-dim)]" th:text="${subtitle}"></p>
-        <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <button
-            type="button"
-            class="aurora-chip cursor-pointer"
-            data-aurora-history-back
-            th:text="#{aurora.action.goBack}"
-          >
-            Go back
-          </button>
-          <a
-            th:href="@{/}"
-            class="aurora-chip !bg-[var(--aurora-accent)] !text-white"
-            th:text="#{aurora.action.backHome}"
-            >Back to home</a
-          >
+    <main class="aurora-error-page">
+      <div class="aurora-sky aurora-error-page__sky" aria-hidden="true">
+        <div class="aurora-sky__glow"></div>
+        <div class="aurora-sky__cover"></div>
+      </div>
+      <a th:href="@{/}" class="aurora-error-page__brand">
+        <img
+          th:src="${site.logo != null and site.logo != '' ? site.logo : '/themes/theme-aurora/assets/img/logo.png'}"
+          th:alt="${site.title}"
+        />
+        <span th:text="${site.title}"></span>
+      </a>
+
+      <section class="aurora-error-stage" th:attr="data-aurora-error-code=${statusCode}">
+        <div class="aurora-error-stage__text">
+          <p class="aurora-error-stage__code" th:text="${statusCode}">404</p>
+          <h1 class="aurora-error-stage__title" th:text="${heading}">Page Not Found</h1>
+          <p class="aurora-error-stage__desc" th:text="${subtitle}">
+            Looks like the page you were looking for is no longer here.
+          </p>
+          <div class="aurora-error-stage__actions">
+            <button
+              type="button"
+              class="aurora-chip aurora-chip--outline"
+              data-aurora-history-back
+              th:text="#{aurora.action.goBack}"
+            >
+              Go back
+            </button>
+            <a th:href="@{/}" class="aurora-badge aurora-error-stage__home" th:text="#{aurora.action.backHome}"
+              >Back to home</a
+            >
+          </div>
+        </div>
+        <!-- Pure CSS/SVG night-lamp geometric decoration (original theme artwork, no third-party assets) -->
+        <div class="aurora-error-lamp" aria-hidden="true">
+          <div class="aurora-error-lamp__pole"></div>
+          <div class="aurora-error-lamp__light"></div>
+          <div class="aurora-error-lamp__base"></div>
+          <div class="aurora-error-lamp__ground"></div>
         </div>
       </section>
     </main>
