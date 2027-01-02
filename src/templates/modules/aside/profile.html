@@ -1,46 +1,56 @@
 <div
   xmlns:th="https://www.thymeleaf.org"
-  class="aurora-widget aurora-profile"
+  class="aurora-profile-frame"
   th:fragment="profile"
-  th:with="stats=${siteStatsFinder.getStats()}, prof=${theme.config.sidebar?.profile}"
+  th:with="stats=${siteStatsFinder.getStats()},prof=${theme.config.sidebar?.profile},tagCount=${#lists.size(tagFinder.listAll())}"
 >
-  <img
-    class="aurora-profile__avatar"
-    th:src="${site.logo != null and site.logo != '' ? site.logo : '/themes/theme-aurora/assets/img/ObsidianestLogo.png'}"
-    th:alt="${site.title}"
-    loading="lazy"
-  />
-  <h2
-    class="aurora-profile__name"
-    th:text="${#strings.isEmpty(prof?.profileName) ? site.title : prof.profileName}"
-  ></h2>
-  <p class="aurora-profile__desc" th:if="${not #strings.isEmpty(prof?.profileDesc)}" th:text="${prof.profileDesc}">
-    这就是我
-  </p>
+  <div class="aurora-profile-frame__plate">
+    <div class="aurora-profile">
+      <img
+        class="aurora-profile__avatar"
+        th:src="${site.logo != null and site.logo != '' ? site.logo : '/themes/theme-aurora/assets/img/ObsidianestLogo.png'}"
+        th:alt="${site.title}"
+        loading="lazy"
+      />
+      <h2
+        class="aurora-profile__name"
+        th:text="${#strings.isEmpty(prof?.profileName) ? site.title : prof.profileName}"
+      ></h2>
+      <span class="aurora-profile__line" aria-hidden="true"></span>
+      <p class="aurora-profile__desc" th:if="${not #strings.isEmpty(prof?.profileDesc)}" th:text="${prof.profileDesc}">
+        这就是我
+      </p>
 
-  <div class="aurora-profile__social" th:if="${prof?.socialMedia != null and not #lists.isEmpty(prof.socialMedia)}">
-    <a
-      th:each="s : ${prof.socialMedia}"
-      th:href="${s.url}"
-      th:title="${s.name}"
-      target="_blank"
-      rel="noopener noreferrer me"
-      th:aria-label="${not #strings.isEmpty(s.name) ? s.name : #messages.msg('aurora.profile.socialLink')}"
-    >
-      <span class="icon-[tabler--link] h-4 w-4 shrink-0" aria-hidden="true"></span>
-      <span class="text-xs font-medium" th:if="${not #strings.isEmpty(s.name)}" th:text="${s.name}"></span>
-    </a>
-  </div>
+      <div class="aurora-profile__social" th:if="${prof?.socialMedia != null and not #lists.isEmpty(prof.socialMedia)}">
+        <a
+          class="aurora-diamond-icon"
+          th:each="s : ${prof.socialMedia}"
+          th:if="${s != null and not #strings.isEmpty(s.url)}"
+          th:href="${s.url}"
+          th:title="${s.name}"
+          target="_blank"
+          rel="noopener noreferrer me"
+          th:aria-label="${not #strings.isEmpty(s.name) ? s.name : #messages.msg('aurora.profile.socialLink')}"
+        >
+          <span class="icon-[tabler--link] h-4 w-4" aria-hidden="true"></span>
+        </a>
+      </div>
 
-  <div class="aurora-stats-grid">
-    <div><strong th:text="${stats.post}">0</strong><span th:text="#{aurora.widget.statsPosts}">文章</span></div>
-    <div>
-      <strong th:text="${stats.category}">0</strong><span th:text="#{aurora.widget.statsCategories}">分类</span>
-    </div>
-    <div><strong th:text="${stats.visit}">0</strong><span th:text="#{aurora.widget.statsVisits}">访问量</span></div>
-    <div th:if="${not #strings.isEmpty(theme.config.basics?.siteStartTime)}" id="runtimeshow">
-      <strong th:text="${theme.config.basics.siteStartTime}"></strong
-      ><span th:text="#{aurora.widget.statsDays}">天</span>
+      <div class="aurora-stats-grid">
+        <div>
+          <strong th:text="${stats != null ? stats.post : 0}">0</strong
+          ><span th:text="#{aurora.widget.statsPosts}">文章</span>
+        </div>
+        <div>
+          <strong th:text="${stats != null ? stats.category : 0}">0</strong
+          ><span th:text="#{aurora.widget.statsCategories}">分类</span>
+        </div>
+        <div><strong th:text="${tagCount}">0</strong><span th:text="#{aurora.widget.tagCountLabel}">标签</span></div>
+        <div>
+          <strong th:text="${stats != null ? stats.visit : 0}">0</strong
+          ><span th:text="#{aurora.widget.statsVisits}">访问量</span>
+        </div>
+      </div>
     </div>
   </div>
 </div>

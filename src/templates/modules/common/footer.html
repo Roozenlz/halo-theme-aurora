@@ -2,19 +2,19 @@
   xmlns:th="https://www.thymeleaf.org"
   class="aurora-footer"
   th:fragment="footer"
-  th:with="stats=${siteStatsFinder.getStats()}"
+  th:with="stats=${siteStatsFinder.getStats()},startDate=${theme.config.basics?.siteStartTime},hasStart=${not #strings.isEmpty(startDate) and #strings.length(startDate) >= 10},startParsed=${hasStart ? T(java.time.LocalDate).parse(#strings.substring(startDate, 0, 10)) : null},today=${T(java.time.LocalDate).now()},runDays=${startParsed != null ? T(java.time.temporal.ChronoUnit).DAYS.between(startParsed, today) : 0}"
 >
   <div class="aurora-footer__stripe"></div>
   <div class="aurora-container aurora-footer__inner">
     <div class="space-y-2 text-center lg:text-left">
       <p class="m-0">
-        ©
+        <span>Copyright ©</span>
         <th:block
-          th:if="${not #strings.isEmpty(theme.config.basics?.siteStartTime)}"
+          th:if="${hasStart}"
           th:text="${#strings.arraySplit(theme.config.basics.siteStartTime, '-')[0]} + ' - '"
         ></th:block>
         <span th:text="${#temporals.format(#temporals.createNow(), 'yyyy')}">2026</span>
-        <strong class="font-bold text-[var(--aurora-heading)]" th:text="${site.title}"></strong>.
+        <strong class="font-extrabold text-[var(--aurora-heading)]" th:text="${site.title}"></strong>.
         <span th:text="#{aurora.footer.rights}">版权所有</span>
       </p>
       <p class="m-0">
@@ -23,13 +23,17 @@
         <span th:text="#{aurora.footer.themedBy}">主题</span>
         <a href="https://github.com/Roozenlz/halo-theme-aurora" target="_blank" rel="noopener">Aurora</a>
       </p>
-      <p class="m-0 flex flex-wrap justify-center gap-3 text-xs lg:justify-start">
+      <p
+        class="m-0 flex flex-wrap justify-center gap-3 text-xs lg:justify-start"
+        th:if="${not #strings.isEmpty(theme.config.basics?.icp) or not #strings.isEmpty(theme.config.basics?.gongan)}"
+      >
         <a
           th:if="${not #strings.isEmpty(theme.config.basics?.icp)}"
           href="https://beian.miit.gov.cn/"
           target="_blank"
           rel="noopener"
           th:text="${theme.config.basics.icp}"
+          style="border-bottom: none"
         ></a>
         <a
           th:if="${not #strings.isEmpty(theme.config.basics?.gongan)}"
@@ -37,20 +41,29 @@
           target="_blank"
           rel="noopener"
           th:text="${theme.config.basics.gongan}"
+          style="border-bottom: none"
         ></a>
       </p>
     </div>
 
-    <div class="space-y-1.5 text-center text-xs lg:text-left">
-      <div><span th:text="#{aurora.footer.visits}">浏览次数</span>：<strong th:text="${stats.visit}">0</strong></div>
-      <div th:if="${not #strings.isEmpty(theme.config.basics?.siteStartTime)}">
-        <span th:text="#{aurora.footer.since}">建站日期</span>：<span
-          th:text="${theme.config.basics.siteStartTime}"
-        ></span>
+    <div class="space-y-2 text-center text-xs lg:text-left">
+      <div class="aurora-footer__stat-row">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="icon-[tabler--flame] h-4 w-4 text-[var(--aurora-accent)]" aria-hidden="true"></span>
+          <span th:text="#{aurora.footer.visits}">浏览次数</span>
+        </span>
+        <strong th:text="${stats != null ? stats.visit : 0}">0</strong>
+      </div>
+      <div class="aurora-footer__stat-row" th:if="${hasStart}">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="icon-[tabler--calendar-time] h-4 w-4 text-[var(--aurora-accent)]" aria-hidden="true"></span>
+          <span th:text="#{aurora.widget.statsDays}">运行天数</span>
+        </span>
+        <strong th:text="${runDays + ' ' + #messages.msg('aurora.widget.statsDaysUnit')}">0</strong>
       </div>
     </div>
 
-    <div class="flex justify-center">
+    <div class="hidden justify-center lg:flex">
       <img
         th:src="${site.logo != null and site.logo != '' ? site.logo : '/themes/theme-aurora/assets/img/ObsidianestLogo.png'}"
         th:alt="${site.title}"

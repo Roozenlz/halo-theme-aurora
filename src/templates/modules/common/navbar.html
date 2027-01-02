@@ -2,7 +2,7 @@
   xmlns:th="https://www.thymeleaf.org"
   class="aurora-topbar"
   th:fragment="navbar"
-  th:with="menu=${#strings.isEmpty(theme.config.nav?.menu) ? menuFinder.getPrimary() : menuFinder.getByName(theme.config.nav.menu)}"
+  th:with="menu=${#strings.isEmpty(theme.config.nav?.menu) ? menuFinder.getPrimary() : menuFinder.getByName(theme.config.nav.menu)},mobileMenu=${#strings.isEmpty(theme.config.nav?.appMenu) ? menu : menuFinder.getByName(theme.config.nav.appMenu)},mStats=${siteStatsFinder.getStats()},mProf=${theme.config.sidebar?.profile},mTagCount=${#lists.size(tagFinder.listAll())}"
 >
   <div class="aurora-container">
     <div class="aurora-topbar__bar">
@@ -47,21 +47,40 @@
           type="button"
           class="aurora-icon-btn"
           data-aurora-search
-          th:attr="data-search-fallback=@{/search}"
+          th:attr="data-search-fallback=@{/}"
           th:aria-label="#{aurora.nav.search}"
           th:title="#{aurora.nav.search}"
         >
-          <span class="icon-[tabler--search] h-4 w-4" aria-hidden="true"></span>
+          <span class="icon-[tabler--search] h-5 w-5" aria-hidden="true"></span>
         </button>
+
         <button
           type="button"
-          class="aurora-icon-btn"
+          class="aurora-theme-switch"
           data-aurora-theme-toggle
           th:aria-label="#{aurora.nav.theme}"
           th:title="#{aurora.nav.theme}"
         >
-          <span class="icon-[tabler--sun] h-4 w-4" aria-hidden="true"></span>
+          <span class="aurora-theme-switch__knob" aria-hidden="true">
+            <svg class="aurora-theme-switch__moon" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+            </svg>
+            <svg
+              class="aurora-theme-switch__sun"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+              />
+            </svg>
+          </span>
         </button>
+
         <button
           type="button"
           class="aurora-icon-btn lg:hidden"
@@ -71,22 +90,77 @@
           th:aria-label="#{aurora.nav.menu}"
           th:title="#{aurora.nav.menu}"
         >
-          <span class="icon-[tabler--menu-2] h-4 w-4" aria-hidden="true"></span>
+          <span class="icon-[tabler--menu-2] h-5 w-5" aria-hidden="true"></span>
         </button>
       </div>
     </div>
+  </div>
+  <div class="aurora-scroll-progress" data-aurora-scroll-progress aria-hidden="true"></div>
 
-    <div id="aurora-mobile-menu" class="aurora-mobile-menu lg:hidden">
-      <th:block
-        th:with="mobileMenu=${#strings.isEmpty(theme.config.nav?.appMenu) ? menu : menuFinder.getByName(theme.config.nav.appMenu)}"
+  <div class="aurora-drawer-backdrop lg:hidden" data-aurora-mobile-backdrop aria-hidden="true"></div>
+
+  <aside
+    id="aurora-mobile-menu"
+    class="aurora-mobile-menu lg:hidden"
+    aria-label="#{aurora.nav.menu}"
+    th:aria-hidden="true"
+  >
+    <div class="aurora-mobile-menu__profile">
+      <img
+        class="aurora-mobile-menu__avatar"
+        th:src="${site.logo != null and site.logo != '' ? site.logo : '/themes/theme-aurora/assets/img/logo.png'}"
+        th:alt="${site.title}"
+        decoding="async"
+      />
+      <h2
+        class="aurora-mobile-menu__name"
+        th:text="${#strings.isEmpty(mProf?.profileName) ? site.title : mProf.profileName}"
+      ></h2>
+      <span class="aurora-mobile-menu__line" aria-hidden="true"></span>
+      <p
+        class="aurora-mobile-menu__desc"
+        th:if="${not #strings.isEmpty(mProf?.profileDesc)}"
+        th:text="${mProf.profileDesc}"
+      ></p>
+      <div
+        class="aurora-mobile-menu__socials"
+        th:if="${mProf?.socialMedia != null and not #lists.isEmpty(mProf.socialMedia)}"
       >
         <a
-          th:each="item : ${mobileMenu != null ? mobileMenu.menuItems : null}"
+          class="aurora-diamond-icon"
+          th:each="s : ${mProf.socialMedia}"
+          th:if="${s != null and not #strings.isEmpty(s.url)}"
+          th:href="${s.url}"
+          th:title="${s.name}"
+          target="_blank"
+          rel="noopener noreferrer"
+          th:aria-label="${not #strings.isEmpty(s.name) ? s.name : #messages.msg('aurora.profile.socialLink')}"
+        >
+          <span class="icon-[tabler--link] h-4 w-4" aria-hidden="true"></span>
+        </a>
+      </div>
+      <div class="aurora-mobile-menu__stats">
+        <div>
+          <strong th:text="${mStats != null ? mStats.post : 0}">0</strong
+          ><span th:text="#{aurora.widget.statsPosts}">文章</span>
+        </div>
+        <div>
+          <strong th:text="${mStats != null ? mStats.category : 0}">0</strong
+          ><span th:text="#{aurora.widget.statsCategories}">分类</span>
+        </div>
+        <div><strong th:text="${mTagCount}">0</strong><span th:text="#{aurora.widget.tags}">标签</span></div>
+      </div>
+    </div>
+
+    <nav class="aurora-mobile-menu__nav" th:if="${mobileMenu != null and mobileMenu.menuItems != null}">
+      <th:block th:each="item : ${mobileMenu.menuItems}">
+        <a
+          th:if="${item != null}"
           th:href="@{${item.status.href}}"
           th:target="${item.spec?.target?.value}"
           th:text="${item.status.displayName}"
         ></a>
       </th:block>
-    </div>
-  </div>
+    </nav>
+  </aside>
 </nav>
