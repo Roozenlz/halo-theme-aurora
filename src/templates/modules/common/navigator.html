@@ -5,7 +5,7 @@
         <span class="icon-[tabler--arrow-up] h-4 w-4" aria-hidden="true"></span>
         <span th:text="#{aurora.action.backTop}">返回顶部</span>
       </button>
-      <button type="button" class="aurora-fab__item" data-aurora-search>
+      <button type="button" class="aurora-fab__item" data-aurora-search th:attr="data-search-fallback=@{/search}">
         <span class="icon-[tabler--search] h-4 w-4" aria-hidden="true"></span>
         <span th:text="#{aurora.nav.search}">搜索</span>
       </button>
@@ -18,7 +18,13 @@
         <span th:text="#{aurora.nav.theme}">主题</span>
       </button>
     </div>
-    <button type="button" class="aurora-fab__ball" data-aurora-fab-toggle aria-expanded="false" aria-label="快捷导航">
+    <button
+      type="button"
+      class="aurora-fab__ball"
+      data-aurora-fab-toggle
+      aria-expanded="false"
+      th:aria-label="#{aurora.nav.quickNav}"
+    >
       <span class="icon-[tabler--dots] h-4 w-4" aria-hidden="true"></span>
       <span data-aurora-scroll-percent>0%</span>
     </button>

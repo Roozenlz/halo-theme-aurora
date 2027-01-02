@@ -51,6 +51,8 @@ jobs:
               "templates/assets/img/logo.png",
               "templates/assets/img/default-cover.jpg",
               "templates/assets/img/ObsidianestLogo.png",
+              "i18n/default.properties",
+              "i18n/zh_CN.properties",
             ]) {
               if (!list.includes(req)) throw new Error("Missing from ZIP: " + req);
             }

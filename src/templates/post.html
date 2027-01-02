@@ -10,7 +10,7 @@
   <body th:remove="tag">
     <th:block
       th:replace="~{modules/common/banner :: banner(${post.spec?.cover}, ${bannerCrumb}, ${post.spec.title})}"
-      th:with="bannerCrumb=${post.categories != null and not #lists.isEmpty(post.categories) ? post.categories[0].spec.displayName : 'Post'}"
+      th:with="bannerCrumb=${post.categories != null and not #lists.isEmpty(post.categories) ? post.categories[0].spec.displayName : #messages.msg('aurora.page.post')}"
     ></th:block>
 
     <div class="aurora-container">
@@ -50,7 +50,11 @@
           <!-- Halo-processed rich text; sanitized upstream by Halo -->
           <div class="halo-content post-content" th:utext="${post.content.content}"></div>
 
-          <nav class="aurora-prev-next" th:with="nav=${postFinder.cursor(post.metadata.name)}" aria-label="相邻文章">
+          <nav
+            class="aurora-prev-next"
+            th:with="nav=${postFinder.cursor(post.metadata.name)}"
+            th:aria-label="#{aurora.post.adjacentNav}"
+          >
             <div class="aurora-surface !p-4" th:if="${nav != null and nav.hasPrevious()}">
               <p class="m-0 text-xs text-[var(--aurora-text-dim)]" th:text="#{aurora.post.prev}"></p>
               <a

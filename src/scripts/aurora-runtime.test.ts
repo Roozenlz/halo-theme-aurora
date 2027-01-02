@@ -1,5 +1,11 @@
-import { describe, expect, it } from "vite-plus/test";
-import { CirclePhysicsWorld } from "./links-physics";
+import { describe, expect, it, vi } from "vite-plus/test";
+import {
+  CirclePhysicsWorld,
+  drawCircleFallbackLabel,
+  extractLinkInitial,
+  getContrastTextColor,
+  type FallbackLabelCanvasContext,
+} from "./links-physics";
 import { normalizeThemeMode, resolveEffectiveMode } from "./theme-mode";
 
 describe("theme-mode pure helpers", () => {
@@ -95,5 +101,73 @@ describe("CirclePhysicsWorld physics invariants", () => {
     world.resize(200, 150);
     expect(body.x).toBe(175);
     expect(body.y).toBe(125);
+  });
+});
+
+describe("friend-link avatar fallback monogram helpers", () => {
+  it("extracts CJK first characters, Latin initials, and ? fallback correctly", () => {
+    expect(extractLinkInitial("小明的博客")).toBe("小");
+    expect(extractLinkInitial("  【官方】Aurora")).toBe("官");
+    expect(extractLinkInitial("さくらノート")).toBe("さ");
+    expect(extractLinkInitial("한글 블로그")).toBe("한");
+    expect(extractLinkInitial("Halo Blog")).toBe("HB");
+    expect(extractLinkInitial("halo-theme-aurora")).toBe("HT");
+    expect(extractLinkInitial("  _dev.site!")).toBe("DS");
+    expect(extractLinkInitial("Aurora")).toBe("A");
+    expect(extractLinkInitial("Café Note")).toBe("CN");
+    expect(extractLinkInitial("🚀 Aurora")).toBe("A");
+    expect(extractLinkInitial("404 Lab")).toBe("4L");
+    expect(extractLinkInitial("")).toBe("?");
+    expect(extractLinkInitial("   ")).toBe("?");
+    expect(extractLinkInitial("!@#$%")).toBe("?");
+    expect(extractLinkInitial(null)).toBe("?");
+    expect(extractLinkInitial(undefined)).toBe("?");
+  });
+
+  it("selects readable foreground contrast colors for palette backgrounds", () => {
+    expect(getContrastTextColor("#24c6dc")).toBe("#111827");
+    expect(getContrastTextColor("#c4b6ff")).toBe("#111827");
+    expect(getContrastTextColor("#5433ff")).toBe("#ffffff");
+    expect(getContrastTextColor("#4f46e5")).toBe("#ffffff");
+    expect(getContrastTextColor("#ff0099")).toBe("#ffffff");
+    expect(getContrastTextColor("#fff")).toBe("#111827");
+    expect(getContrastTextColor("not-a-hex")).toBe("#ffffff");
+  });
+
+  it("draws centered high-contrast fallback text on canvas", () => {
+    const save = vi.fn();
+    const restore = vi.fn();
+    const fillText = vi.fn();
+    const mockCtx: FallbackLabelCanvasContext = {
+      save,
+      restore,
+      fillText,
+      fillStyle: "",
+      font: "",
+      textAlign: "left",
+      textBaseline: "alphabetic",
+    };
+
+    const label = drawCircleFallbackLabel(mockCtx, {
+      id: 1,
+      x: 120,
+      y: 80,
+      vx: 0,
+      vy: 0,
+      radius: 40,
+      mass: 1,
+      rotation: 0,
+      angularVelocity: 0,
+      color: "#24c6dc",
+      item: { name: "  Halo Blog ", url: "https://halo.run", logo: "" },
+    });
+
+    expect(label).toBe("HB");
+    expect(save).toHaveBeenCalledOnce();
+    expect(restore).toHaveBeenCalledOnce();
+    expect(mockCtx.fillStyle).toBe("#111827");
+    expect(mockCtx.textAlign).toBe("center");
+    expect(mockCtx.textBaseline).toBe("middle");
+    expect(fillText).toHaveBeenCalledWith("HB", 120, 80.5);
   });
 });

@@ -4,18 +4,30 @@
   th:replace="~{layout :: shell(head = ~{::head}, content = ~{::body}, bodyClass = 'aurora-page aurora-page--photo')}"
 >
   <head th:remove="tag">
-    <title th:text="|${photo?.spec?.displayName ?: '照片详情'} - ${site.title}|"></title>
+    <title th:text="|${photo?.spec?.displayName ?: #messages.msg('aurora.page.photoDetail')} - ${site.title}|"></title>
     <script src="/src/scripts/pages/photo.ts" type="module"></script>
   </head>
   <body th:remove="tag">
     <th:block
-      th:replace="~{modules/common/banner :: banner(${null}, #{aurora.page.photos}, ${photo?.spec?.displayName ?: '照片详情'})}"
+      th:replace="~{modules/common/banner :: banner(${null}, #{aurora.page.photos}, ${photo?.spec?.displayName ?: #messages.msg('aurora.page.photoDetail')})}"
     ></th:block>
-    <div class="aurora-container">
-      <article class="aurora-surface text-center" th:if="${photo != null and photo.spec != null}">
+    <div
+      class="aurora-container"
+      th:with="hasPhotosPlugin=${pluginFinder != null and pluginFinder.available('PluginPhotos', '>=2.0.0')}"
+    >
+      <th:block th:if="${!hasPhotosPlugin}">
+        <div th:replace="~{modules/common/plugin-empty :: pluginEmpty('PluginPhotos')}"></div>
+      </th:block>
+      <div
+        class="aurora-surface aurora-empty"
+        th:if="${hasPhotosPlugin and (photo == null or photo.spec == null)}"
+        th:text="#{aurora.page.empty}"
+      ></div>
+      <article class="aurora-surface text-center" th:if="${hasPhotosPlugin and photo != null and photo.spec != null}">
         <img
+          th:if="${not #strings.isEmpty(photo.spec.url)}"
           th:src="${photo.spec.url}"
-          th:alt="${photo.spec.displayName ?: '照片'}"
+          th:alt="${photo.spec.displayName ?: #messages.msg('aurora.page.photoAlt')}"
           class="mx-auto max-h-[70vh] rounded-2xl object-contain"
         />
         <p
@@ -24,7 +36,7 @@
           class="mt-4 text-sm text-[var(--aurora-text-dim)]"
         ></p>
         <div class="mt-4">
-          <a class="aurora-chip" th:href="@{/photos}">← <span th:text="#{aurora.page.photos}">图库</span></a>
+          <a class="aurora-chip" th:href="@{/photos}">← <span th:text="#{aurora.page.photos}">Photos</span></a>
         </div>
       </article>
     </div>

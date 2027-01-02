@@ -168,6 +168,81 @@ export class CirclePhysicsWorld {
 }
 
 const PALETTE = ["#24c6dc", "#5433ff", "#ff0099", "#7d55ff", "#c4b6ff", "#4f46e5"];
+const CJK_CHAR_RE = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u3040-\u30ff\uac00-\ud7af]/;
+const VALID_START_RE = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u3040-\u30ff\uac00-\ud7af\p{Script=Latin}\p{Nd}]/u;
+
+/**
+ * Extracts a crisp monogram label for a friend-link ball when its avatar cannot be rendered.
+ * - CJK/Han/Kana/Hangul: returns the first meaningful CJK character.
+ * - Latin/alphanumeric: returns 1-2 uppercase initials (ignoring leading spaces/symbols).
+ * - Empty or symbol-only input: falls back to "?".
+ */
+export function extractLinkInitial(name: string | null | undefined): string {
+  if (!name) return "?";
+  const trimmed = name.trim();
+  if (!trimmed) return "?";
+
+  let startIdx = -1;
+  for (let i = 0; i < trimmed.length; i += 1) {
+    if (VALID_START_RE.test(trimmed[i])) {
+      startIdx = i;
+      break;
+    }
+  }
+  if (startIdx < 0) return "?";
+
+  const slice = trimmed.slice(startIdx);
+  if (CJK_CHAR_RE.test(slice[0])) {
+    return slice[0];
+  }
+
+  const words = slice.split(/[^\p{Script=Latin}\p{Nd}]+/u).filter((token) => token.length > 0);
+  if (words.length >= 2) {
+    return (words[0][0] + words[1][0]).toUpperCase();
+  }
+  if (words.length === 1) {
+    return words[0][0].toUpperCase();
+  }
+  return "?";
+}
+
+/** Chooses dark or white text color for sufficient contrast against a hex circle background. */
+export function getContrastTextColor(hexColor: string): string {
+  const hex = hexColor.replace(/^#/, "").trim();
+  const normalized =
+    hex.length === 3
+      ? hex
+          .split("")
+          .map((c) => c + c)
+          .join("")
+      : hex;
+  if (!/^[0-9a-fA-F]{6}$/.test(normalized)) return "#ffffff";
+  const r = parseInt(normalized.slice(0, 2), 16) / 255;
+  const g = parseInt(normalized.slice(2, 4), 16) / 255;
+  const b = parseInt(normalized.slice(4, 6), 16) / 255;
+  const toLinear = (c: number) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+  const luminance = 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+  return luminance > 0.35 ? "#111827" : "#ffffff";
+}
+
+export type FallbackLabelCanvasContext = Pick<
+  CanvasRenderingContext2D,
+  "save" | "restore" | "fillText" | "fillStyle" | "font" | "textAlign" | "textBaseline"
+>;
+
+/** Draws the centered fallback monogram inside a circle body when its avatar fails or is absent. */
+export function drawCircleFallbackLabel(ctx: FallbackLabelCanvasContext, body: CircleBody): string {
+  const label = extractLinkInitial(body.item?.name);
+  const fontSize = Math.max(12, Math.round(body.radius * (label.length >= 2 ? 0.66 : 0.84)));
+  ctx.save();
+  ctx.fillStyle = getContrastTextColor(body.color);
+  ctx.font = `700 ${fontSize}px "Rubik", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(label, body.x, body.y + 0.5);
+  ctx.restore();
+  return label;
+}
 
 function loadImage(src: string): HTMLImageElement | null {
   if (!src) return null;
@@ -204,7 +279,7 @@ export function initLinksPhysics(): void {
         url: el.dataset.linkUrl || "",
         logo: el.dataset.linkLogo || "",
       }))
-      .filter((item) => Boolean(item.logo));
+      .filter((item) => Boolean(item.logo || item.name));
   } else {
     const scriptEl = document.querySelector<HTMLScriptElement>(
       "script[type='application/json'][data-aurora-links-data]",
@@ -263,7 +338,7 @@ export function initLinksPhysics(): void {
 
   const handleResize = () => {
     const bounds = container.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 1), 3);
     canvas.width = Math.round(bounds.width * dpr);
     canvas.height = Math.round(bounds.height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -393,6 +468,7 @@ export function initLinksPhysics(): void {
       ctx.strokeStyle = "rgba(255,255,255,0.8)";
       ctx.stroke();
 
+      let drewImage = false;
       if (b.logo && b.logo.complete && b.logo.naturalWidth > 0) {
         ctx.save();
         ctx.beginPath();
@@ -400,10 +476,14 @@ export function initLinksPhysics(): void {
         ctx.clip();
         try {
           ctx.drawImage(b.logo, b.x - b.radius + 2, b.y - b.radius + 2, (b.radius - 2) * 2, (b.radius - 2) * 2);
+          drewImage = true;
         } catch {
-          // Tainted image draw guard; solid color circle remains visible.
+          // Tainted image draw guard; fall back to crisp monogram below.
         }
         ctx.restore();
+      }
+      if (!drewImage) {
+        drawCircleFallbackLabel(ctx, b);
       }
       ctx.restore();
     }

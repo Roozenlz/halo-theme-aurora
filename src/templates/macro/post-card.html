@@ -15,7 +15,9 @@
         class="aurora-badge aurora-card__badge"
         th:if="${showBadge == true or (showBadge == null and post?.spec?.pinned == true)}"
       >
-        <span th:text="${post?.spec?.pinned == true ? '置顶' : '推荐'}"></span>
+        <span
+          th:text="${post?.spec?.pinned == true ? #messages.msg('aurora.section.pinned') : #messages.msg('aurora.section.featuredBadge')}"
+        ></span>
       </span>
       <a th:href="@{${post.status?.permalink}}" th:tabindex="-1" aria-hidden="true">
         <img
@@ -84,7 +86,9 @@
         class="aurora-badge aurora-card__badge"
         th:if="${showBadge == true or (showBadge == null and post?.spec?.pinned == true)}"
       >
-        <span th:text="${post?.spec?.pinned == true ? '置顶' : '推荐'}"></span>
+        <span
+          th:text="${post?.spec?.pinned == true ? #messages.msg('aurora.section.pinned') : #messages.msg('aurora.section.featuredBadge')}"
+        ></span>
       </span>
       <a th:href="@{${post.status?.permalink}}" th:tabindex="-1" aria-hidden="true">
         <img

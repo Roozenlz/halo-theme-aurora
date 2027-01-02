@@ -21,28 +21,40 @@
 
       <section th:if="${hasPhotosPlugin}" class="space-y-8">
         <div class="aurora-chip-list" th:if="${groups != null and not #lists.isEmpty(groups)}">
-          <a class="aurora-chip" th:href="@{/photos}" th:text="全部"></a>
+          <a class="aurora-chip" th:href="@{/photos}" th:text="#{aurora.filter.all}">All</a>
           <a
             class="aurora-chip"
             th:each="g : ${groups}"
+            th:if="${g?.metadata != null and g?.spec != null}"
             th:href="@{/photos(group=${g.metadata.name})}"
-            th:text="${g.spec.displayName}"
+            th:text="${g.spec.displayName ?: ''}"
           ></a>
         </div>
         <div
           class="aurora-photo-grid"
           th:if="${photos != null and photos.items != null and not #lists.isEmpty(photos.items)}"
         >
-          <figure th:each="p : ${photos.items}" class="m-0">
+          <figure
+            th:each="p : ${photos.items}"
+            th:if="${p?.spec != null and not #strings.isEmpty(p.spec.url)}"
+            class="m-0"
+          >
             <a th:href="${p.permalink ?: p.spec.url}"
-              ><img th:src="${p.spec.url}" th:alt="${p.spec.displayName ?: '照片'}" loading="lazy" decoding="async"
+              ><img
+                th:src="${p.spec.url}"
+                th:alt="${p.spec.displayName ?: #messages.msg('aurora.page.photoAlt')}"
+                loading="lazy"
+                decoding="async"
             /></a>
-            <figcaption class="mt-2 text-xs text-[var(--aurora-text-dim)]" th:text="${p.spec.displayName}"></figcaption>
+            <figcaption
+              class="mt-2 text-xs text-[var(--aurora-text-dim)]"
+              th:text="${p.spec.displayName ?: ''}"
+            ></figcaption>
           </figure>
         </div>
         <div
           class="aurora-surface aurora-empty"
-          th:if="${photos == null or #lists.isEmpty(photos.items)}"
+          th:if="${photos == null or photos.items == null or #lists.isEmpty(photos.items)}"
           th:text="#{aurora.page.empty}"
         ></div>
         <th:block th:replace="~{modules/common/pagination :: pagination(${photos})}"></th:block>

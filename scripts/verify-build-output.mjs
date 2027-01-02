@@ -35,14 +35,16 @@ function collectExpectedHtmlOutputs() {
   const templateEntries = walkHtmlFiles("src/templates").map((fullPath) =>
     toPosixPath(join("templates", relative("src/templates", fullPath))),
   );
-  const componentEntries = readdirSync("src/components", { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => ({
-      sourcePath: join("src/components", entry.name, "index.html"),
-      outputPath: toPosixPath(join("templates", "components", entry.name, "index.html")),
-    }))
-    .filter(({ sourcePath }) => existsSync(sourcePath))
-    .map(({ outputPath }) => outputPath);
+  const componentEntries = existsSync("src/components")
+    ? readdirSync("src/components", { withFileTypes: true })
+        .filter((entry) => entry.isDirectory())
+        .map((entry) => ({
+          sourcePath: join("src/components", entry.name, "index.html"),
+          outputPath: toPosixPath(join("templates", "components", entry.name, "index.html")),
+        }))
+        .filter(({ sourcePath }) => existsSync(sourcePath))
+        .map(({ outputPath }) => outputPath)
+    : [];
   return [...new Set([...templateEntries, ...componentEntries])].sort((a, b) => a.localeCompare(b));
 }
 

@@ -1,4 +1,4 @@
-import { readdirSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 
 function walkHtmlFiles(directory: string): string[] {
@@ -32,6 +32,9 @@ function collectTemplateInputs(rootDir: string): Record<string, string> {
 
 function collectComponentInputs(rootDir: string): Record<string, string> {
   const componentsDir = path.resolve(rootDir, "src/components");
+  if (!existsSync(componentsDir)) {
+    return {};
+  }
 
   return Object.fromEntries(
     walkHtmlFiles(componentsDir).map((fullPath) => [
