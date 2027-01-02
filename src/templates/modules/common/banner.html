@@ -1,15 +1,23 @@
 <th:block
   xmlns:th="https://www.thymeleaf.org"
   th:fragment="banner(img, crumbText, headingText)"
-  th:with="bgUrl=${#strings.isEmpty(img) ? theme.config.top?.default_img : img}"
+  th:with="
+    rawBg=${#strings.isEmpty(img) ? theme.config.top?.default_img : img},
+    isLocalBg=${not #strings.isEmpty(rawBg) and #strings.startsWith(rawBg, '/') and !#strings.startsWith(rawBg, '//')},
+    resolvedBg=${isLocalBg ? thumbnail.gen(rawBg, 'l') : rawBg},
+    isSafeBg=${not #strings.isEmpty(resolvedBg) and (#strings.startsWith(resolvedBg, '/') or #strings.startsWith(resolvedBg, 'https://') or #strings.startsWith(resolvedBg, 'http://')) and !#strings.contains(resolvedBg, '&quot;') and !#strings.contains(resolvedBg, '''') and !#strings.contains(resolvedBg, '(') and !#strings.contains(resolvedBg, ')') and !#strings.contains(resolvedBg, ';')}
+  "
 >
   <div class="aurora-banner">
-    <div
-      class="aurora-banner__bg"
-      th:if="${not #strings.isEmpty(bgUrl)}"
-      th:style="${'background-image: url(&quot;' + bgUrl + '&quot;);'}"
+    <img
+      class="aurora-banner__bg object-cover"
+      th:if="${isSafeBg}"
+      th:src="${resolvedBg}"
+      alt=""
+      loading="eager"
+      decoding="async"
       aria-hidden="true"
-    ></div>
+    />
     <div class="aurora-banner__inner">
       <div class="aurora-banner__crumb">
         <a th:href="@{/}" th:text="#{aurora.breadcrumb.home}">首页</a>

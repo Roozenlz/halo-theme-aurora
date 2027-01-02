@@ -19,9 +19,25 @@
           f1=${hasF and not #strings.isEmpty(theme.config.index?.feature_post1) ? postFinder.getByName(theme.config.index.feature_post1) : null},
           f2=${hasF and not #strings.isEmpty(theme.config.index?.feature_post2) ? postFinder.getByName(theme.config.index.feature_post2) : null},
           heroPost=${pinPost != null ? pinPost : (f1 != null ? f1 : (posts != null and not #lists.isEmpty(posts.items) ? posts.items[0] : null))},
+          indexBannerRaw=${not #strings.isEmpty(theme.config.top?.index_img) ? theme.config.top.index_img : theme.config.top?.default_img},
           catResult=${categoryFinder.list(1, 20)}
         "
     >
+      <!-- Optional index top banner background (used when top.index_img is set and no pinned post cover overrides) -->
+      <div
+        class="app-banner-image pointer-events-none fixed inset-x-0 top-0 -z-10 h-[420px] opacity-20"
+        th:if="${not #strings.isEmpty(indexBannerRaw) and (heroPost == null or #strings.isEmpty(heroPost.spec?.cover))}"
+        aria-hidden="true"
+      >
+        <img
+          th:src="${#strings.startsWith(indexBannerRaw, '/') and !#strings.startsWith(indexBannerRaw, '//') ? thumbnail.gen(indexBannerRaw, 'l') : indexBannerRaw}"
+          alt=""
+          class="h-full w-full object-cover"
+          loading="eager"
+          decoding="async"
+        />
+      </div>
+
       <!-- Magazine top feature card (upstream Feature / HorizontalArticle) -->
       <section th:if="${heroPost != null}" class="pt-2 lg:pt-4" th:aria-label="#{aurora.section.pinned}">
         <ul class="m-0 list-none p-0">
@@ -37,7 +53,9 @@
       >
         <div class="aurora-feature-plate">
           <div class="aurora-feature-plate__inner">
-            <p class="aurora-feature-plate__en">EDITOR'S<br />SELECTION</p>
+            <p class="aurora-feature-plate__en" th:utext="#{aurora.section.editorsSelection}">
+              EDITOR'S<br />SELECTION
+            </p>
             <p class="aurora-feature-plate__zh">
               <span class="icon-[tabler--flame] h-4 w-4 text-[var(--aurora-accent)]" aria-hidden="true"></span>
               <span th:text="#{aurora.section.featured}">推荐文章</span>
@@ -55,7 +73,7 @@
       </section>
 
       <section>
-        <!-- Category tab bar linking to native Halo category archives (B-Halo equivalent) -->
+        <!-- Category tab bar linking to native Halo category archives -->
         <div
           class="aurora-taxonomy-bar is-collapsible"
           th:if="${catResult != null and catResult.items != null and not #lists.isEmpty(catResult.items)}"

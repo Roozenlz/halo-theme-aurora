@@ -2,7 +2,7 @@
   xmlns:th="https://www.thymeleaf.org"
   class="aurora-widget"
   th:fragment="tags"
-  th:with="tagList=${tagFinder.listAll()}"
+  th:with="tagList=${auroraAllTags != null ? auroraAllTags : tagFinder.listAll()}"
 >
   <h2 class="aurora-widget__title">
     <span class="icon-[tabler--tag] h-4 w-4" aria-hidden="true"></span>
@@ -23,13 +23,13 @@
   </div>
   <button
     type="button"
-    class="aurora-sidebar-tags__more"
+    class="aurora-sidebar-tags__more more-btn"
     th:if="${tagList != null and #lists.size(tagList) gt 8}"
     data-aurora-sidebar-tags-more
     aria-expanded="false"
     th:attr="data-label-more=${#messages.msg('aurora.widget.moreTags')},data-label-less=${#messages.msg('aurora.widget.collapseTags')}"
-    th:text="#{aurora.widget.moreTags}"
   >
-    更多标签
+    <span class="more-btn__icon icon-[tabler--dots] h-5 w-5" aria-hidden="true"></span>
+    <span class="more-btn__text" th:text="#{aurora.widget.moreTags}">更多标签</span>
   </button>
 </div>

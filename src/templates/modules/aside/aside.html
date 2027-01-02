@@ -2,19 +2,26 @@
   xmlns:th="https://www.thymeleaf.org"
   class="aurora-aside"
   th:fragment="aside(widgets)"
-  th:with="raw=${widgets != null and widgets != '' ? widgets : 'profile,tags'}"
+  th:with="
+    isList=${widgets != null and widgets instanceof T(java.lang.Iterable)},
+    rawStr=${!isList and widgets != null and widgets.toString() != '' ? widgets.toString() : ''},
+    widgetItems=${isList ? widgets : (rawStr != '' ? #strings.listSplit(rawStr, ',') : #strings.listSplit('profile,tags', ','))}
+  "
 >
-  <th:block th:each="name : ${#strings.listSplit(raw, ',')}">
-    <th:block th:if="${#strings.trim(name) == 'profile'}">
+  <th:block th:each="name : ${widgetItems}">
+    <th:block th:if="${name != null and #strings.trim(name.toString()) == 'profile'}">
       <th:block th:replace="~{modules/aside/profile :: profile}"></th:block>
     </th:block>
-    <th:block th:if="${#strings.trim(name) == 'tags'}">
+    <th:block th:if="${name != null and #strings.trim(name.toString()) == 'tags'}">
       <th:block th:replace="~{modules/aside/tags :: tags}"></th:block>
     </th:block>
-    <th:block th:if="${#strings.trim(name) == 'comments'}">
+    <th:block th:if="${name != null and #strings.trim(name.toString()) == 'categories'}">
+      <th:block th:replace="~{modules/aside/categories :: categories}"></th:block>
+    </th:block>
+    <th:block th:if="${name != null and #strings.trim(name.toString()) == 'comments'}">
       <th:block th:replace="~{modules/aside/comments :: comments}"></th:block>
     </th:block>
-    <th:block th:if="${#strings.trim(name) == 'toc'}">
+    <th:block th:if="${name != null and #strings.trim(name.toString()) == 'toc'}">
       <th:block th:replace="~{modules/aside/toc :: toc}"></th:block>
     </th:block>
   </th:block>

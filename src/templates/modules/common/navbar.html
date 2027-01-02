@@ -2,10 +2,18 @@
   xmlns:th="https://www.thymeleaf.org"
   class="aurora-topbar"
   th:fragment="navbar"
-  th:with="menu=${#strings.isEmpty(theme.config.nav?.menu) ? menuFinder.getPrimary() : menuFinder.getByName(theme.config.nav.menu)},mobileMenu=${#strings.isEmpty(theme.config.nav?.appMenu) ? menu : menuFinder.getByName(theme.config.nav.appMenu)},mStats=${siteStatsFinder.getStats()},mProf=${theme.config.sidebar?.profile},mTagCount=${#lists.size(tagFinder.listAll())}"
+  th:with="
+    menu=${#strings.isEmpty(theme.config.nav?.menu) ? menuFinder.getPrimary() : menuFinder.getByName(theme.config.nav.menu)},
+    mobileMenu=${#strings.isEmpty(theme.config.nav?.appMenu) ? menu : menuFinder.getByName(theme.config.nav.appMenu)},
+    mStats=${auroraStats != null ? auroraStats : siteStatsFinder.getStats()},
+    mProf=${theme.config.sidebar?.profile},
+    mTagCount=${auroraAllTags != null ? #lists.size(auroraAllTags) : #lists.size(tagFinder.listAll())},
+    mShape=${#strings.defaultString(theme.config.appearance?.profile_shape, 'diamond')},
+    mShapeClass=${mShape == 'circle' ? 'circle-avatar' : (mShape == 'rounded' ? 'rounded-avatar' : 'diamond-avatar')}
+  "
 >
   <div class="aurora-container">
-    <div class="aurora-topbar__bar">
+    <div class="aurora-topbar__bar site-header">
       <a th:href="@{/}" class="aurora-brand">
         <img
           th:src="${site.logo != null and site.logo != '' ? site.logo : '/themes/theme-aurora/assets/img/logo.png'}"
@@ -42,56 +50,74 @@
         </li>
       </ul>
 
-      <div class="aurora-topbar__actions">
-        <button
-          type="button"
-          class="aurora-icon-btn"
-          data-aurora-search
-          th:attr="data-search-fallback=@{/}"
-          th:aria-label="#{aurora.nav.search}"
-          th:title="#{aurora.nav.search}"
-        >
-          <span class="icon-[tabler--search] h-5 w-5" aria-hidden="true"></span>
-        </button>
+      <div class="aurora-topbar__actions header-controls">
+        <div class="left-control">
+          <button
+            type="button"
+            class="aurora-icon-btn icon-control"
+            data-aurora-search
+            th:attr="data-search-fallback=@{/search}"
+            th:aria-label="#{aurora.nav.search}"
+            th:title="#{aurora.nav.search}"
+          >
+            <span class="icon-[tabler--search] h-5 w-5" aria-hidden="true"></span>
+          </button>
+        </div>
 
-        <button
-          type="button"
-          class="aurora-theme-switch"
-          data-aurora-theme-toggle
-          th:aria-label="#{aurora.nav.theme}"
-          th:title="#{aurora.nav.theme}"
-        >
-          <span class="aurora-theme-switch__knob" aria-hidden="true">
-            <svg class="aurora-theme-switch__moon" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
-            </svg>
-            <svg
-              class="aurora-theme-switch__sun"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.4"
-              stroke-linecap="round"
-            >
-              <circle cx="12" cy="12" r="4" />
-              <path
-                d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
-              />
-            </svg>
-          </span>
-        </button>
+        <div class="right-control">
+          <button
+            type="button"
+            class="progress-ball reset-ball"
+            data-aurora-progress-ball
+            data-aurora-back-top
+            th:aria-label="#{aurora.action.backTop}"
+            th:title="#{aurora.action.backTop}"
+          >
+            <span class="progress-ball__icon" aria-hidden="true">
+              <span class="icon-[tabler--arrow-up] h-3.5 w-3.5"></span>
+            </span>
+            <span data-aurora-progress-ball-value>0</span>
+          </button>
 
-        <button
-          type="button"
-          class="aurora-icon-btn lg:hidden"
-          data-aurora-mobile-toggle
-          aria-controls="aurora-mobile-menu"
-          aria-expanded="false"
-          th:aria-label="#{aurora.nav.menu}"
-          th:title="#{aurora.nav.menu}"
-        >
-          <span class="icon-[tabler--menu-2] h-5 w-5" aria-hidden="true"></span>
-        </button>
+          <button
+            type="button"
+            class="aurora-theme-switch"
+            data-aurora-theme-toggle
+            th:aria-label="#{aurora.nav.theme}"
+            th:title="#{aurora.nav.theme}"
+          >
+            <span class="aurora-theme-switch__knob" aria-hidden="true">
+              <svg class="aurora-theme-switch__moon" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+              </svg>
+              <svg
+                class="aurora-theme-switch__sun"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+              >
+                <circle cx="12" cy="12" r="4" />
+                <path
+                  d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+                />
+              </svg>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            class="aurora-icon-btn icon-control lg:hidden"
+            data-aurora-mobile-toggle
+            aria-controls="aurora-mobile-menu"
+            aria-expanded="false"
+            th:aria-label="#{aurora.nav.menu}"
+            th:title="#{aurora.nav.menu}"
+          >
+            <span class="icon-[tabler--menu-2] h-5 w-5" aria-hidden="true"></span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -102,12 +128,13 @@
   <aside
     id="aurora-mobile-menu"
     class="aurora-mobile-menu lg:hidden"
-    aria-label="#{aurora.nav.menu}"
+    th:aria-label="#{aurora.nav.menu}"
     th:aria-hidden="true"
   >
     <div class="aurora-mobile-menu__profile">
       <img
         class="aurora-mobile-menu__avatar"
+        th:classappend="${' ' + mShapeClass}"
         th:src="${site.logo != null and site.logo != '' ? site.logo : '/themes/theme-aurora/assets/img/logo.png'}"
         th:alt="${site.title}"
         decoding="async"
@@ -136,7 +163,7 @@
           rel="noopener noreferrer"
           th:aria-label="${not #strings.isEmpty(s.name) ? s.name : #messages.msg('aurora.profile.socialLink')}"
         >
-          <span class="icon-[tabler--link] h-4 w-4" aria-hidden="true"></span>
+          <th:block th:replace="~{modules/common/social-icon :: icon(${s.icon})}"></th:block>
         </a>
       </div>
       <div class="aurora-mobile-menu__stats">

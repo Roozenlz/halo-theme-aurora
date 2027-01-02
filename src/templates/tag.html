@@ -8,8 +8,23 @@
     <script src="/src/scripts/pages/tag.ts" type="module"></script>
   </head>
   <body th:remove="tag">
-    <header class="aurora-post-hero">
-      <div class="aurora-container">
+    <header
+      class="aurora-post-hero"
+      th:with="
+        heroBg=${not #strings.isEmpty(theme.config.top?.tag_img) ? theme.config.top.tag_img : theme.config.top?.default_img},
+        heroSrc=${not #strings.isEmpty(heroBg) and #strings.startsWith(heroBg, '/') and !#strings.startsWith(heroBg, '//') ? thumbnail.gen(heroBg, 'l') : heroBg}
+      "
+    >
+      <img
+        class="aurora-post-hero__bg object-cover"
+        th:if="${not #strings.isEmpty(heroSrc)}"
+        th:src="${heroSrc}"
+        alt=""
+        loading="eager"
+        decoding="async"
+        aria-hidden="true"
+      />
+      <div class="aurora-container relative z-10">
         <nav class="aurora-post-hero__crumb">
           <a th:href="@{/}" th:text="#{aurora.breadcrumb.home}">首页</a>
           <span aria-hidden="true">›</span>
@@ -26,7 +41,7 @@
     <div class="aurora-container space-y-8">
       <div
         class="aurora-surface !p-5"
-        th:with="allTags=${tagFinder.listAll()}"
+        th:with="allTags=${auroraAllTags != null ? auroraAllTags : tagFinder.listAll()}"
         th:if="${allTags != null and not #lists.isEmpty(allTags)}"
       >
         <h2 class="aurora-subheading" th:text="#{aurora.page.tags}">标签</h2>

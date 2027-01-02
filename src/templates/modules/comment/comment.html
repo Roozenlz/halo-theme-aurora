@@ -3,30 +3,25 @@
   th:fragment="comment(group, kind, name, allowComment)"
   th:if="${allowComment != false}"
 >
-  <!-- Optional Twikoo (local vendored script, native script loading without jQuery) -->
-  <th:block
-    th:if="${theme.config.comments?.use == 'Twikoo' and theme.config.comments?.twikooEnable == true and not #strings.isEmpty(theme.config.comments?.twikoos?.envId)}"
-  >
-    <section class="aurora-surface mt-8" id="comments">
-      <h2 class="aurora-subheading">
-        <span class="icon-[tabler--message-circle] h-4 w-4" aria-hidden="true"></span>
-        <span th:text="#{aurora.comment.title}">评论区</span>
-      </h2>
-      <div id="twikoo-wrap"></div>
-    </section>
-  </th:block>
-
-  <!-- Halo official comment integration; guarded by haloCommentEnabled AND plugin availability -->
   <section
     class="aurora-surface aurora-comment-panel mt-8"
     id="aurora-comment-section"
-    th:if="${haloCommentEnabled == true and theme.config.comments?.use != 'Twikoo'}"
+    th:if="${(theme.config.comments?.use == 'Twikoo' and not #strings.isEmpty(theme.config.comments?.twikoos?.envId)) or (haloCommentEnabled == true and theme.config.comments?.use != 'Twikoo')}"
   >
     <h2 class="aurora-subheading">
       <span class="icon-[tabler--message-circle] h-4 w-4" aria-hidden="true"></span>
       <span th:text="#{aurora.comment.title}">评论区</span>
     </h2>
+
+    <!-- Optional Twikoo (local vendored script, native script loading without jQuery) -->
+    <div
+      id="twikoo-wrap"
+      th:if="${theme.config.comments?.use == 'Twikoo' and not #strings.isEmpty(theme.config.comments?.twikoos?.envId)}"
+    ></div>
+
+    <!-- Halo official comment integration; guarded by haloCommentEnabled -->
     <halo:comment
+      th:if="${haloCommentEnabled == true and theme.config.comments?.use != 'Twikoo'}"
       th:attr="name=${name},kind=${kind},group=${group},colorScheme=${#strings.defaultString(theme.config.appearance?.theme_mode, 'auto')}"
     />
   </section>

@@ -74,14 +74,35 @@
             >
           </div>
         </div>
-        <!-- Pure CSS/SVG night-lamp geometric decoration (original theme artwork, no third-party assets) -->
-        <div class="aurora-error-lamp" aria-hidden="true">
-          <div class="aurora-error-lamp__pole"></div>
-          <div class="aurora-error-lamp__light"></div>
-          <div class="aurora-error-lamp__base"></div>
-          <div class="aurora-error-lamp__ground"></div>
-        </div>
+        <!-- Original geometric inline SVG night streetlight & bench (MIT-compatible theme artwork) -->
+        <svg class="aurora-error-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" aria-hidden="true">
+          <defs>
+            <radialGradient id="auroraLampGlow" cx="96" cy="68" r="64" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" style="stop-color: #ffffff; stop-opacity: 0.95" />
+              <stop offset="50%" style="stop-color: #24c6dc; stop-opacity: 0.45">
+                <animate attributeName="stop-opacity" values="0.0; 0.5; 0.0" dur="5000ms" repeatCount="indefinite" />
+              </stop>
+              <stop offset="100%" style="stop-color: #5433ff; stop-opacity: 0" />
+            </radialGradient>
+          </defs>
+          <!-- Streetlight glow -->
+          <circle cx="96" cy="68" r="64" fill="url(#auroraLampGlow)" />
+          <circle cx="96" cy="68" r="24" fill="#f8fafc" opacity="0.95" />
+          <!-- Pole & base -->
+          <rect x="91" y="92" width="10" height="218" rx="4" fill="#1f2937" />
+          <path d="M74 94 Q96 82 118 94 L112 102 L80 102 Z" fill="#334155" />
+          <rect x="78" y="294" width="36" height="44" rx="5" fill="#111827" />
+          <!-- Minimal park bench -->
+          <rect x="168" y="254" width="154" height="10" rx="4" fill="#6b442a" stroke="#0c0e10" stroke-width="1.5" />
+          <rect x="166" y="270" width="158" height="10" rx="4" fill="#5b3a24" stroke="#0c0e10" stroke-width="1.5" />
+          <rect x="158" y="292" width="174" height="11" rx="4" fill="#432d20" stroke="#0c0e10" stroke-width="1.5" />
+          <rect x="178" y="280" width="10" height="58" fill="#0c0e10" />
+          <rect x="302" y="280" width="10" height="58" fill="#0c0e10" />
+          <rect x="164" y="303" width="9" height="35" fill="#18181b" />
+          <rect x="317" y="303" width="9" height="35" fill="#18181b" />
+        </svg>
       </section>
+      <div class="aurora-error-ground" aria-hidden="true"></div>
     </main>
   </body>
 </html>

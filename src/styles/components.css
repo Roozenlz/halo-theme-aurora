@@ -1,0 +1,1299 @@
+/* ==========================================================================
+ * Aurora 1:1 Component Styles & Micro-Interactions
+ * Source: hexo-theme-aurora (MIT License)
+ * ========================================================================== */
+
+@layer base {
+  /* Upstream global scrollbar (index.scss:47-68) */
+  html {
+    scrollbar-color: rgba(82, 82, 82, 0.8) transparent;
+  }
+
+  html::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+
+  html::-webkit-scrollbar-thumb {
+    background: #434343;
+    border-radius: 16px;
+    box-shadow:
+      inset 2px 2px 2px rgba(100, 100, 100, 0.25),
+      inset -2px -2px 2px rgba(0, 0, 0, 0.25);
+  }
+
+  html::-webkit-scrollbar-track {
+    border: none;
+    background: linear-gradient(90deg, #434343, #434343 1px, #111 0, #111);
+  }
+
+  div::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  div::-webkit-scrollbar-thumb {
+    background: #434343;
+    border-radius: 16px;
+    box-shadow:
+      inset 2px 2px 2px rgba(100, 100, 100, 0.25),
+      inset -2px -2px 2px rgba(0, 0, 0, 0.25);
+  }
+
+  div::-webkit-scrollbar-track {
+    border: none;
+    background: transparent !important;
+  }
+}
+
+@layer components {
+  /* ------------------------------------------------------------------------
+   * 4-Layer App Banner (upstream App.vue L273-336)
+   * ------------------------------------------------------------------------ */
+  .app-banner {
+    content: "";
+    display: block;
+    height: 600px;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .app-banner-image {
+    z-index: 1;
+    background-size: cover;
+    background-position: center;
+    opacity: 0;
+    transition: ease-in-out opacity 300ms;
+    background-color: #1a1a1a;
+  }
+
+  .app-banner-image.has-cover {
+    opacity: 0.2;
+  }
+
+  .app-banner-screen {
+    z-index: 2;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 85%;
+    height: 400px;
+    border-radius: 0.5rem;
+    filter: blur(72px);
+    opacity: 0.91;
+    background: var(--main-gradient);
+    transition: ease-in-out all 500ms;
+  }
+
+  .app-banner-screen.has-cover {
+    opacity: 0.8;
+  }
+
+  .app-banner-screen:not(.has-cover) {
+    opacity: 0.99;
+  }
+
+  .app-banner-cover {
+    pointer-events: none;
+    position: absolute;
+    top: 60px;
+    z-index: 3;
+    height: 540px;
+    background: var(--banner-cover);
+  }
+
+  html[data-theme="light"] .app-banner-cover,
+  .theme-light .app-banner-cover {
+    top: 300px;
+    height: 300px;
+  }
+
+  html[data-theme="light"] .app-banner-screen,
+  .theme-light .app-banner-screen {
+    filter: blur(0);
+    border-radius: 0;
+    width: 100%;
+    height: 600px;
+  }
+
+  /* ------------------------------------------------------------------------
+   * Avatar Shapes (upstream theme-variables.scss L277-299 & index.scss)
+   * ------------------------------------------------------------------------ */
+  .ob-avatar {
+    width: 6rem;
+    height: 6rem;
+    margin: 0;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25);
+  }
+
+  .footer-avatar {
+    width: 5rem;
+    height: 5rem;
+    margin: 0;
+    opacity: 0.4;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+  }
+
+  .diamond-avatar {
+    clip-path: polygon(50% 3%, 91% 25%, 91% 75%, 50% 97%, 9% 75%, 9% 25%);
+    border-radius: 0 !important;
+  }
+
+  .circle-avatar {
+    border-radius: 9999px !important;
+  }
+
+  .rounded-avatar {
+    border-radius: 1rem !important;
+  }
+
+  .profile .circle-avatar,
+  .profile .rounded-avatar,
+  .aurora-profile .circle-avatar,
+  .aurora-profile .rounded-avatar {
+    border: 6px solid var(--background-primary);
+  }
+
+  .diamond-clip-path {
+    clip-path: polygon(50% 3%, 91% 25%, 91% 75%, 50% 97%, 9% 75%, 9% 25%);
+    background: var(--background-trans);
+  }
+
+  .diamond-icon {
+    width: 2.7rem;
+    height: 2.7rem;
+    font-size: 1.25rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-bright);
+    cursor: pointer;
+    clip-path: polygon(50% 3%, 91% 25%, 91% 75%, 50% 97%, 9% 75%, 9% 25%);
+    background: var(--background-trans);
+    transition: opacity 250ms ease;
+  }
+
+  .diamond-icon:hover {
+    opacity: 0.5;
+  }
+
+  /* ------------------------------------------------------------------------
+   * Header Active, Logo, Nav Links, Dropdown, Controls & Progress Ball
+   * (upstream Header.vue, Logo.vue, Navigation.vue, Controls.vue)
+   * ------------------------------------------------------------------------ */
+  .aurora-topbar {
+    transition: 0.3s background ease, box-shadow 0.3s ease, backdrop-filter 0.3s ease;
+  }
+
+  .aurora-topbar.header-active,
+  .aurora-topbar.is-scrolled {
+    background: var(--background-backdrop);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.14);
+    color: var(--text-bright);
+  }
+
+  .aurora-topbar__bar,
+  .site-header {
+    padding: 1rem 0;
+    transition: 0.3s padding ease-in-out;
+  }
+
+  .aurora-topbar.header-active .aurora-topbar__bar,
+  .aurora-topbar.is-scrolled .aurora-topbar__bar,
+  .header-active .site-header {
+    padding: 0.5rem 0;
+  }
+
+  .aurora-brand,
+  .header-logo {
+    transition: transform 500ms;
+    transform-origin: center;
+  }
+
+  .aurora-brand:hover,
+  .header-logo:hover {
+    transform: scale(1.1);
+  }
+
+  .aurora-brand img,
+  .logo-image {
+    transform: scale(1.25);
+    transition: 0.3s all ease;
+  }
+
+  .aurora-topbar.header-active .aurora-brand img,
+  .aurora-topbar.is-scrolled .aurora-brand img,
+  .header-active .logo-image {
+    transform: scale(1);
+  }
+
+  /* Nav link expanded pill highlight */
+  .aurora-menu__link::before,
+  .nav-link::before {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    width: calc(100% + 8px);
+    height: calc(100% + 8px);
+    border-radius: 0.5rem;
+    opacity: 0;
+    background: transparent;
+    transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: -1;
+  }
+
+  .aurora-menu__link:hover,
+  .nav-link:hover {
+    color: #ffffff;
+  }
+
+  .aurora-menu__link:hover::before,
+  .nav-link:hover::before {
+    opacity: 0.6;
+    background: #1f2937;
+  }
+
+  .aurora-topbar.header-active .aurora-menu__link,
+  .aurora-topbar.is-scrolled .aurora-menu__link,
+  .header-active .nav-link {
+    color: var(--text-bright);
+  }
+
+  .aurora-topbar.header-active .aurora-menu__link:hover::before,
+  .aurora-topbar.is-scrolled .aurora-menu__link:hover::before,
+  .header-active .nav-link:hover::before {
+    opacity: 0.6;
+    background: var(--background-trans);
+  }
+
+  /* Dropdown submenu transition (dropdown-content 0.2s) */
+  .aurora-submenu {
+    display: flex;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-5px);
+    transition: all 0.2s;
+    pointer-events: none;
+  }
+
+  .aurora-menu__item:hover .aurora-submenu,
+  .aurora-menu__item:focus-within .aurora-submenu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .aurora-submenu a:hover {
+    background: var(--background-trans);
+    color: var(--text-bright);
+    opacity: 1;
+  }
+
+  /* Controls.vue: left-control shift + icon-control label expand + progress-ball */
+  .left-control,
+  .right-control {
+    display: flex;
+    position: relative;
+    align-items: center;
+    font-weight: 800;
+  }
+
+  .left-control {
+    z-index: 50;
+    margin-right: -2.5rem;
+    transition: 0.2s margin ease-out;
+  }
+
+  .left-control.moved-right {
+    margin-right: 0;
+  }
+
+  .right-control {
+    z-index: 40;
+    gap: 0.35rem;
+  }
+
+  .icon-control span {
+    margin-right: -2.5rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: 0.3s all ease;
+  }
+
+  .icon-control:hover span,
+  .icon-control:active span {
+    margin-right: 0;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .progress-ball {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: var(--text-bright);
+    color: var(--text-invert);
+    height: 1.5rem;
+    width: 1.5rem;
+    border-radius: 9999px;
+    border: 0;
+    padding: 0;
+    margin-right: 0.5rem;
+    font-size: 0.625rem;
+    font-weight: 800;
+    cursor: pointer;
+    overflow: hidden;
+    transform: scale(0);
+    transition: 0.3s transform ease;
+  }
+
+  .progress-ball.activated-ball {
+    transform: scale(1);
+  }
+
+  .progress-ball.reset-ball {
+    transform: scale(0);
+  }
+
+  .progress-ball:hover {
+    transform: scale(1.5);
+  }
+
+  .progress-ball .progress-ball__icon,
+  .progress-ball.reset-ball .progress-ball__icon {
+    margin-top: -1.75rem;
+    margin-bottom: 0.35rem;
+    opacity: 0;
+    transition: 0.3s all ease;
+    display: inline-flex;
+  }
+
+  .progress-ball:hover .progress-ball__icon {
+    margin-top: 1.25rem;
+    opacity: 1;
+  }
+
+  /* ------------------------------------------------------------------------
+   * Theme Toggle Switch (1:1 upstream Toggle.vue: 40x22 track, 28x28 slider)
+   * ------------------------------------------------------------------------ */
+  .aurora-theme-switch,
+  .toggler {
+    position: relative;
+    width: 40px;
+    height: 22px;
+    background-color: var(--background-primary);
+    border-radius: 24px;
+    border: 3px solid rgba(110, 64, 201, 0.35);
+    box-sizing: border-box;
+    padding: 0;
+    cursor: pointer;
+    transition: background-color 250ms ease;
+  }
+
+  .aurora-theme-switch__knob,
+  .slider {
+    position: absolute;
+    top: -6px;
+    left: -6px;
+    width: 28px;
+    height: 28px;
+    background-color: #100e16;
+    border-radius: 50%;
+    transform: translateX(0);
+    transition: all 250ms cubic-bezier(0.4, 0.03, 0, 1) 0s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.25);
+    color: #fde047;
+  }
+
+  html[data-theme="dark"] .aurora-theme-switch__knob,
+  .theme-dark .aurora-theme-switch__knob,
+  html[data-theme="dark"] .slider,
+  .theme-dark .slider {
+    background-color: #6e40c9;
+    transform: translateX(18px);
+  }
+
+  /* ------------------------------------------------------------------------
+   * Top Copy / Notification Bar (1:1 upstream Notification.vue)
+   * ------------------------------------------------------------------------ */
+  .aurora-copy-toast {
+    position: fixed;
+    top: -100%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1300;
+    min-width: 14rem;
+    max-width: min(92vw, 28rem);
+    padding: 0.7rem 1.25rem 0.9rem;
+    border-radius: 0.75rem;
+    background: var(--background-secondary);
+    color: var(--text-bright);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-align: center;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.28);
+    overflow: hidden;
+    transition: top 300ms ease-in-out;
+  }
+
+  .aurora-copy-toast.open {
+    top: 1.5rem;
+  }
+
+  .aurora-copy-toast__bar {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 3px;
+    width: 100%;
+    background: var(--main-gradient);
+    transition: width 1s linear;
+  }
+
+  /* ------------------------------------------------------------------------
+   * Article Cards: EXACT upstream scale(1.015) 0.2s, NO thumbnail zoom,
+   * badge text slide-out (0.3s all ease-in-out)
+   * ------------------------------------------------------------------------ */
+  .article-container:hover .article,
+  .article-container:hover .feature-article,
+  .aurora-card:hover {
+    transform: scale(1.015);
+  }
+
+  .article,
+  .feature-article,
+  .aurora-card {
+    transition: transform 0.2s ease-in-out, box-shadow 0.25s ease;
+  }
+
+  .aurora-card__media img {
+    transition: none;
+  }
+
+  .aurora-card:hover .aurora-card__media img {
+    transform: none;
+  }
+
+  .aurora-badge .aurora-badge__label,
+  b.article-tag span span {
+    display: inline-block;
+    max-width: 0;
+    margin-right: -28px;
+    opacity: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    vertical-align: middle;
+    transition: 0.3s all ease-in-out;
+  }
+
+  .aurora-card--featured .aurora-badge .aurora-badge__label,
+  .feature-content b.article-tag span span {
+    margin-right: -30px;
+  }
+
+  .aurora-card:hover .aurora-badge .aurora-badge__label,
+  .article-container:hover .article-content span b.article-tag span span,
+  .article-container:hover .feature-content span b.article-tag span span {
+    max-width: 8rem;
+    margin-right: 0;
+    opacity: 1;
+  }
+
+  .aurora-card__cat:hover,
+  .aurora-card__tags a:hover {
+    opacity: 0.6;
+  }
+
+  .aurora-card__author:hover {
+    color: var(--text-accent);
+    opacity: 0.5;
+  }
+
+  .aurora-card__meta img:hover {
+    opacity: 0.5;
+  }
+
+  /* Category tab bar height transition (400ms ease) */
+  .aurora-taxonomy-bar__list,
+  .tab {
+    transition: height 400ms ease, max-height 400ms ease;
+  }
+
+  .aurora-taxonomy-bar.is-collapsible:not(.is-expanded) .aurora-taxonomy-bar__list {
+    height: 3.5rem;
+    max-height: 3.5rem;
+    overflow-y: hidden;
+  }
+
+  .aurora-taxonomy-bar.is-expanded .aurora-taxonomy-bar__list,
+  .tab.expanded-tab {
+    height: auto;
+    max-height: 40rem;
+    overflow-y: initial;
+  }
+
+  .aurora-taxonomy-bar__expand,
+  .tab-expander {
+    opacity: 0.8;
+    transition: opacity 250ms ease;
+  }
+
+  .aurora-taxonomy-bar__expand:hover,
+  .tab-expander:hover {
+    opacity: 0.5;
+  }
+
+  .aurora-taxonomy-bar__expand svg,
+  .tab-expander svg {
+    transition: transform 400ms ease;
+  }
+
+  .aurora-taxonomy-bar.is-expanded .aurora-taxonomy-bar__expand svg,
+  .tab-expander.expanded svg {
+    transform: rotate(180deg);
+  }
+
+  /* ------------------------------------------------------------------------
+   * Sidebar Widgets (Profile, RecentComment, TagBox, TagItem, Categories, TOC)
+   * ------------------------------------------------------------------------ */
+  .aurora-profile-frame__plate,
+  .ob-gradient-cut-plate {
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.14);
+    transition: box-shadow 300ms ease;
+  }
+
+  .aurora-profile-frame__plate:hover,
+  .ob-gradient-cut-plate:hover {
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+  }
+
+  .aurora-diamond-icon {
+    width: 2.7rem;
+    height: 2.7rem;
+    clip-path: polygon(50% 3%, 91% 25%, 91% 75%, 50% 97%, 9% 75%, 9% 25%);
+    background: var(--background-trans);
+    color: var(--text-bright);
+    transition: opacity 200ms ease, background 200ms ease, color 200ms ease;
+  }
+
+  .aurora-diamond-icon:hover {
+    opacity: 0.5;
+  }
+
+  /* Recent comment hover scale(1.05) 300ms */
+  #aurora-recent-comments > li {
+    transition: all 300ms ease-in-out;
+  }
+
+  #aurora-recent-comments > li:hover {
+    transform: scale(1.05);
+  }
+
+  /* TagBox more-btn icon fade-out / label slide-in (0.2s) */
+  .aurora-sidebar-tags__more,
+  .more-btn {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 2.25rem;
+    transition: 0.2s all ease-in-out;
+  }
+
+  .aurora-sidebar-tags__more .more-btn__icon,
+  .more-btn svg {
+    transition: 0.2s all ease-in-out;
+  }
+
+  .aurora-sidebar-tags__more .more-btn__text,
+  .more-btn span {
+    opacity: 0;
+    margin-bottom: -1.75rem;
+    transition: 0.2s all ease-in-out;
+  }
+
+  .aurora-sidebar-tags__more:hover .more-btn__icon,
+  .more-btn:hover svg {
+    opacity: 0;
+  }
+
+  .aurora-sidebar-tags__more:hover .more-btn__text,
+  .more-btn:hover span {
+    transform: scale(1.1);
+    opacity: 1;
+    margin-bottom: 0.125rem;
+  }
+
+  /* Large tag pill hover scale(1.1) & sub 0.75rem -> 1.125rem (300ms) */
+  .aurora-tag-item-lg,
+  .large-tag-item {
+    transition: all 300ms ease-in-out;
+  }
+
+  .aurora-tag-item-lg sub,
+  .large-tag-item sub {
+    font-size: 0.75rem;
+    transition: all 300ms ease-in-out;
+  }
+
+  .aurora-tag-item-lg:hover,
+  .large-tag-item:hover {
+    transform: scale(1.1);
+  }
+
+  .aurora-tag-item-lg:hover sub,
+  .large-tag-item:hover sub {
+    font-size: 1.125rem;
+  }
+
+  /* Sidebar categories hover */
+  .aurora-sidebar-categories li {
+    transition: opacity 200ms ease;
+  }
+
+  .aurora-sidebar-categories li:hover {
+    opacity: 0.5;
+  }
+
+  /* TOC active */
+  .aurora-toc-list li.active > a,
+  .aurora-toc-list a.is-active,
+  .toc li.active {
+    color: var(--text-accent);
+  }
+
+  .aurora-sidebar-nav button:hover,
+  .aurora-sidebar-nav a:hover {
+    opacity: 0.5;
+    color: var(--text-accent);
+  }
+
+  /* ------------------------------------------------------------------------
+   * Comment Area (upstream Comment.vue hover shadow + gradient submit)
+   * ------------------------------------------------------------------------ */
+  #aurora-comment-section .tk-comment,
+  #aurora-comment-section .comment-item,
+  #aurora-comment-section .vcard {
+    transition: var(--trans-ease);
+  }
+
+  #aurora-comment-section .tk-comment:hover,
+  #aurora-comment-section .comment-item:hover,
+  #aurora-comment-section .vcard:hover {
+    box-shadow: var(--accent-shadow);
+  }
+
+  #aurora-comment-section .el-button--primary,
+  #aurora-comment-section .tk-submit,
+  #aurora-comment-section button[type="submit"] {
+    background: var(--main-gradient);
+    border-color: transparent;
+    color: #ffffff;
+    transition: opacity 250ms ease;
+  }
+
+  #aurora-comment-section .el-button--primary:hover,
+  #aurora-comment-section .tk-submit:hover,
+  #aurora-comment-section button[type="submit"]:hover {
+    opacity: 0.5;
+  }
+
+  /* ------------------------------------------------------------------------
+   * Pagination (upstream Paginator.vue: scale(1.25) 200ms, arrows 300ms)
+   * ------------------------------------------------------------------------ */
+  .aurora-pagination__item svg,
+  .aurora-pagination__item span {
+    opacity: 0.7;
+    transition: 200ms all ease-in-out;
+  }
+
+  .aurora-pagination a.aurora-pagination__item:not(.aurora-pagination__nav):hover span,
+  .aurora-pagination a.aurora-pagination__item:not(.aurora-pagination__nav):hover {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+
+  .aurora-pagination a.aurora-pagination__item:hover svg {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+
+  .aurora-pagination__nav {
+    width: 5rem;
+    overflow: hidden;
+  }
+
+  .aurora-pagination__nav--prev span,
+  .navigator-right span {
+    display: inline-block;
+    margin-right: -2.5rem;
+    opacity: 0;
+    transition: 300ms all ease-in-out;
+  }
+
+  .aurora-pagination__nav--next span,
+  .navigator-left span {
+    display: inline-block;
+    margin-left: -2.5rem;
+    opacity: 0;
+    transition: 300ms all ease-in-out;
+  }
+
+  .aurora-pagination__nav--prev:hover span,
+  .navigator-right:hover span {
+    opacity: 1;
+    margin-right: 0;
+  }
+
+  .aurora-pagination__nav--next:hover span,
+  .navigator-left:hover span {
+    opacity: 1;
+    margin-left: 0;
+  }
+
+  /* ------------------------------------------------------------------------
+   * Friend Links Marquee (1:1 upstream LinkBox.vue: 25rem frame + rowup 60s)
+   * ------------------------------------------------------------------------ */
+  .aurora-links-marquee {
+    position: relative;
+    height: 25rem;
+    width: 100%;
+    border-radius: 1rem;
+    background: var(--main-gradient);
+    padding: 0.25rem;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+    margin-bottom: 2rem;
+    display: flex;
+  }
+
+  .aurora-links-marquee__plate {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 0.75rem;
+    background: var(--background-primary);
+    opacity: 0.92;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.14);
+    transition: box-shadow 300ms ease;
+  }
+
+  .aurora-links-marquee__plate:hover {
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+  }
+
+  .aurora-links-marquee__track,
+  .link-group-wrapper {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1.5rem 0;
+    will-change: transform;
+    /* Upstream CHANGELOG a1c4b51: hover does NOT pause marquee */
+    animation: rowup 60s linear infinite;
+  }
+
+  .aurora-links-marquee__track > a:nth-child(even) {
+    transform: translateY(-18px);
+  }
+
+  .aurora-links-marquee__track > a:nth-child(odd) {
+    transform: translateY(18px);
+  }
+
+  .aurora-links-marquee__avatar {
+    display: block;
+    width: 4.5rem;
+    height: 4.5rem;
+    flex-shrink: 0;
+    clip-path: polygon(50% 3%, 91% 25%, 91% 75%, 50% 97%, 9% 75%, 9% 25%);
+    background: var(--background-secondary);
+    overflow: hidden;
+    box-shadow: 0 8px 16px -6px rgba(0, 0, 0, 0.3);
+  }
+
+  .aurora-links-marquee__avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    margin: 0;
+  }
+
+  /* Link grid display styles (beautify / default) */
+  @media (min-width: 768px) {
+    .aurora-link-grid--default {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1024px) {
+    .aurora-link-grid--default {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1280px) {
+    .aurora-link-grid--default {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    .aurora-link-grid--beautify {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .aurora-link-card--beautify {
+    border: 2px solid transparent;
+    background-image: linear-gradient(var(--background-secondary), var(--background-secondary)), var(--main-gradient);
+    background-origin: border-box;
+    background-clip: padding-box, border-box;
+  }
+
+  .aurora-link-card--beautify:hover {
+    box-shadow: var(--accent-shadow), 0 0 24px -8px rgba(36, 198, 220, 0.4);
+  }
+
+  /* ------------------------------------------------------------------------
+   * Footer Link Divider & Random Links (upstream FooterLink.vue)
+   * ------------------------------------------------------------------------ */
+  .footer-link-divider {
+    display: flex;
+    height: 0.25rem;
+    width: 66.6667%;
+    margin: 1rem auto 2rem;
+    position: relative;
+    opacity: 0.7;
+    border-radius: 9999px;
+    background: var(--main-gradient);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.14);
+  }
+
+  @media (min-width: 1024px) {
+    .footer-link-divider {
+      width: 40%;
+    }
+  }
+
+  .footer-link-img-wrapper {
+    margin: 0;
+    height: 2.5rem;
+    width: 2.5rem;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+    position: absolute;
+    border-radius: 9999px;
+    box-sizing: content-box;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    border: 4px solid var(--background-primary);
+    background: var(--background-primary);
+    overflow: hidden;
+  }
+
+  .footer-link-img-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    margin: 0;
+  }
+
+  .aurora-footer-links {
+    padding: 2rem 0 0.75rem;
+    text-align: center;
+  }
+
+  .aurora-footer-links__head {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .aurora-footer-links__title {
+    color: var(--text-dim);
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+
+  .aurora-footer-links__refresh {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    background: transparent;
+    color: var(--text-dim);
+    cursor: pointer;
+    padding: 0.2rem;
+    border-radius: 9999px;
+    transition: color 200ms ease;
+  }
+
+  .aurora-footer-links__refresh:hover {
+    color: var(--text-accent);
+  }
+
+  .aurora-footer-links__list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 1.5rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  /* ------------------------------------------------------------------------
+   * Mobile Drawer (1:1 upstream MobileMenu.vue: 80% width, 0.65s ease,
+   * backdrop opacity_show / opacity_hide 0.85s ease)
+   * ------------------------------------------------------------------------ */
+  .aurora-drawer-backdrop {
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    background: var(--background-blur);
+    z-index: 1001;
+  }
+
+  .aurora-drawer-backdrop.is-open {
+    animation: 0.85s ease 0s 1 normal none running opacity_show;
+  }
+
+  .aurora-drawer-backdrop.is-closing {
+    animation: 0.85s ease 0s 1 normal none running opacity_hide;
+  }
+
+  .aurora-mobile-menu {
+    width: 80%;
+    z-index: 1002;
+    transform: translateX(100%);
+    opacity: 0;
+    transition: transform 0.65s ease, opacity 0.45s ease;
+  }
+
+  .aurora-mobile-menu.is-open {
+    transform: translateX(0);
+    opacity: 1;
+  }
+
+  /* ------------------------------------------------------------------------
+   * Floating Navigator Ball (1:1 upstream Navigator.vue)
+   * Exact radial coordinates & 0.55s cubic-bezier(0, 1.8, 1, 1.2)
+   * ------------------------------------------------------------------------ */
+  #Ob-Navigator.Ob-Navigator {
+    position: fixed;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    bottom: 1rem;
+    right: 1rem;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 9999px;
+    z-index: 40;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.25);
+    color: #ffffff;
+    font-size: 1.5rem;
+    border: 2px solid var(--background-primary);
+    cursor: pointer;
+    opacity: 1;
+    transition: all 0.55s cubic-bezier(0, 1.8, 1, 1.2);
+  }
+
+  #Ob-Navigator.Ob-Navigator--scrolling {
+    transform: translateX(calc(3rem * 0.8));
+    opacity: 0.6;
+  }
+
+  .Ob-Navigator-ball {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: var(--background-secondary);
+    width: 100%;
+    height: 100%;
+    padding: 0.125rem;
+    border-radius: 9999px;
+    border: 0;
+    color: #ffffff;
+    cursor: pointer;
+    box-shadow:
+      0 2px 4px rgba(0, 0, 0, 0.1),
+      0 12px 28px rgba(0, 0, 0, 0.2);
+    z-index: 200;
+  }
+
+  .Ob-Navigator-ball > div {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 9999px;
+    background: var(--main-gradient);
+    transition: all 0.35s cubic-bezier(0, 1.8, 1, 1.2);
+  }
+
+  .Ob-Navigator-submenu {
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .Ob-Navigator-submenu li {
+    position: absolute;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: var(--background-primary);
+    border-radius: 9999px;
+    width: 3rem;
+    height: 3rem;
+    padding: 0.125rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.55s cubic-bezier(0, 1.8, 1, 1.2);
+  }
+
+  .Ob-Navigator-submenu li > button,
+  .Ob-Navigator-submenu li > a {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: var(--background-secondary);
+    color: var(--text-bright);
+    width: 100%;
+    height: 100%;
+    border-radius: 9999px;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .Ob-Navigator-submenu li:hover .Ob-Navigator-tips {
+    opacity: 1;
+    transform: translateX(-15%);
+  }
+
+  .Ob-Navigator-tips {
+    position: absolute;
+    background: var(--background-secondary);
+    padding: 0.25rem 0.45rem;
+    z-index: 50;
+    font-size: 0.75rem;
+    color: var(--text-bright);
+    white-space: nowrap;
+    border-radius: 0.375rem;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    pointer-events: none;
+    opacity: 0;
+    right: 110%;
+    transition: all 0.55s cubic-bezier(0, 1.8, 1, 1.2);
+  }
+
+  #Ob-Navigator.Ob-Navigator--open .Ob-Navigator-submenu li {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  #Ob-Navigator.Ob-Navigator--open .Ob-Navigator-submenu li:first-of-type {
+    transform: translateX(-4.8rem);
+  }
+
+  #Ob-Navigator.Ob-Navigator--open .Ob-Navigator-submenu li:nth-of-type(2) {
+    transform: translate(-3.6rem, -3.6rem);
+  }
+
+  #Ob-Navigator.Ob-Navigator--open .Ob-Navigator-submenu li:nth-of-type(3) {
+    transform: translateY(-4.8rem);
+  }
+
+  #Ob-Navigator.Ob-Navigator--open .Ob-Navigator-submenu li:nth-of-type(4) {
+    transform: translateY(-8.4rem);
+  }
+
+  @media (max-width: 640px) {
+    #Ob-Navigator.Ob-Navigator {
+      right: 0.7rem;
+      bottom: max(0.75rem, env(safe-area-inset-bottom));
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+   * Lightbox (opacity_show / opacity_hide + controls)
+   * ------------------------------------------------------------------------ */
+  .aurora-lightbox {
+    animation: 0.35s ease 0s 1 normal none running opacity_show;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .aurora-lightbox.is-closing {
+    animation: 0.3s ease 0s 1 normal none running opacity_hide;
+  }
+
+  .aurora-lightbox__img {
+    max-height: 88vh;
+    max-width: 90vw;
+    border-radius: 0.75rem;
+    object-fit: contain;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+    transition: transform 250ms ease;
+    cursor: zoom-in;
+  }
+
+  .aurora-lightbox__img.is-zoomed {
+    transform: scale(1.65);
+    cursor: zoom-out;
+  }
+
+  .aurora-lightbox__btn {
+    position: fixed;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 9999px;
+    border: 0;
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    font-size: 1.25rem;
+    cursor: pointer;
+    transition: background 200ms ease, transform 200ms ease;
+  }
+
+  .aurora-lightbox__btn:hover {
+    background: rgba(255, 255, 255, 0.28);
+    transform: scale(1.08);
+  }
+
+  .aurora-lightbox__close {
+    top: 1.25rem;
+    right: 1.25rem;
+  }
+
+  .aurora-lightbox__prev {
+    left: 1.25rem;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .aurora-lightbox__next {
+    right: 1.25rem;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .aurora-lightbox__counter {
+    position: fixed;
+    bottom: 1.25rem;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0.25rem 0.85rem;
+    border-radius: 9999px;
+    background: rgba(0, 0, 0, 0.55);
+    color: #ffffff;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  /* ------------------------------------------------------------------------
+   * Search Page (aligned with upstream search-modal.scss)
+   * ------------------------------------------------------------------------ */
+  .aurora-search-form {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 3.5rem;
+    padding: 0 0.75rem;
+    border-radius: 0.75rem;
+    border: 2px solid var(--text-accent);
+    background: var(--background-secondary);
+    box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.18);
+  }
+
+  .aurora-search-input {
+    flex: 1;
+    border: 0;
+    background: transparent;
+    color: var(--text-bright);
+    font-size: 1.15rem;
+    outline: none;
+  }
+
+  [data-aurora-search-results] > a:hover,
+  [data-aurora-search-results] > a:focus-visible,
+  [data-aurora-search-results] > a.active {
+    border-color: var(--text-accent);
+    transform: translateY(-1px);
+  }
+
+  /* ------------------------------------------------------------------------
+   * 404 / Error Stage (1:1 upstream [...all].vue)
+   * ------------------------------------------------------------------------ */
+  .aurora-error-page {
+    min-height: 100vh;
+    position: relative;
+  }
+
+  .aurora-error-ground {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 25vh;
+    background: #0c0e10;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  @media (max-width: 770px) {
+    .aurora-error-stage {
+      flex-direction: column;
+      text-align: center;
+      padding: 2rem 1.25rem 0;
+    }
+    .aurora-error-ground {
+      height: 0;
+    }
+    .aurora-error-stage__code {
+      font-size: 7em;
+    }
+  }
+
+  @media (min-width: 771px) {
+    .aurora-error-stage__code {
+      font-size: 9em;
+    }
+  }
+
+  .aurora-error-stage__code {
+    animation: glow 3s ease-in-out infinite;
+  }
+
+  .aurora-error-svg {
+    width: min(100%, 24rem);
+    height: auto;
+    display: block;
+    flex-shrink: 0;
+    z-index: 2;
+  }
+}

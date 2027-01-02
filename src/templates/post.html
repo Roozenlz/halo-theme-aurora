@@ -10,14 +10,27 @@
   <body th:remove="tag">
     <header
       class="aurora-post-hero"
-      th:with="wordCount=${post.status != null and post.status.excerpt != null ? #strings.length(post.status.excerpt) : 0},readMins=${wordCount > 120 ? 3 : 1}"
+      th:with="
+        rawHtml=${post.content != null and post.content.content != null ? post.content.content : ''},
+        plainText=${rawHtml != '' ? rawHtml.replaceAll('<[^>]+>', ' ').replaceAll('\\s+', ' ').trim() : ''},
+        charCount=${#strings.length(plainText)},
+        wordCount=${charCount > 0 ? charCount : 0},
+        readMins=${T(java.lang.Math).max(1, T(java.lang.Math).round(wordCount / 300.0))},
+        heroCover=${post.spec?.cover},
+        isLocalHero=${not #strings.isEmpty(heroCover) and #strings.startsWith(heroCover, '/') and !#strings.startsWith(heroCover, '//')},
+        heroCoverSrc=${isLocalHero ? thumbnail.gen(heroCover, 'l') : heroCover}
+      "
     >
-      <div
-        class="aurora-post-hero__bg"
-        th:if="${not #strings.isEmpty(post.spec?.cover)}"
-        th:style="${'background-image: url(&quot;' + post.spec.cover + '&quot;);'}"
+      <img
+        class="aurora-post-hero__bg object-cover"
+        th:if="${not #strings.isEmpty(heroCoverSrc)}"
+        th:src="${heroCoverSrc}"
+        alt=""
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
         aria-hidden="true"
-      ></div>
+      />
       <div class="aurora-container relative z-10">
         <nav class="aurora-post-hero__crumb" th:aria-label="#{aurora.breadcrumb.home}">
           <a th:href="@{/}" th:text="#{aurora.breadcrumb.home}">首页</a>
@@ -51,6 +64,7 @@
             <img
               th:src="${post.owner?.avatar != null and post.owner.avatar != '' ? post.owner.avatar : (site.logo ?: '/themes/theme-aurora/assets/img/logo.png')}"
               th:alt="${post.owner?.displayName}"
+              decoding="async"
             />
             <a
               th:if="${post.owner?.permalink != null}"
@@ -67,8 +81,13 @@
             <time th:text="${#temporals.format(post.spec.publishTime, 'yyyy-MM-dd')}"></time>
           </span>
           <span class="aurora-post-hero__stat">
+            <span class="icon-[tabler--file-text] h-4 w-4" aria-hidden="true"></span>
+            <span th:text="${wordCount}">0</span>
+            <span th:text="#{aurora.post.wordCount}">字</span>
+          </span>
+          <span class="aurora-post-hero__stat">
             <span class="icon-[tabler--clock] h-4 w-4" aria-hidden="true"></span>
-            <span th:text="${readMins}"></span>
+            <span th:text="${readMins}">1</span>
             <span th:text="#{aurora.post.minRead}">分钟阅读</span>
           </span>
           <span class="aurora-post-hero__stat" th:if="${post.stats != null}">

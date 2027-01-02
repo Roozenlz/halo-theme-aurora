@@ -1,40 +1,71 @@
 <div xmlns:th="https://www.thymeleaf.org" th:fragment="navigator">
-  <div class="aurora-fab" data-aurora-fab>
-    <div class="aurora-fab__menu">
-      <button type="button" class="aurora-fab__item" data-aurora-back-top>
-        <span class="icon-[tabler--arrow-up] h-4 w-4" aria-hidden="true"></span>
-        <span th:text="#{aurora.action.backTop}">返回顶部</span>
-      </button>
-      <button type="button" class="aurora-fab__item" data-aurora-search th:attr="data-search-fallback=@{/search}">
-        <span class="icon-[tabler--search] h-4 w-4" aria-hidden="true"></span>
-        <span th:text="#{aurora.nav.search}">搜索</span>
-      </button>
-      <a th:href="@{/}" class="aurora-fab__item">
-        <span class="icon-[tabler--home] h-4 w-4" aria-hidden="true"></span>
-        <span th:text="#{aurora.nav.home}">首页</span>
-      </a>
-      <button type="button" class="aurora-fab__item" data-aurora-theme-toggle>
-        <span class="icon-[tabler--moon] h-4 w-4" aria-hidden="true"></span>
-        <span th:text="#{aurora.nav.theme}">主题</span>
-      </button>
-    </div>
+  <div id="Ob-Navigator" class="Ob-Navigator" data-aurora-fab>
+    <ul class="Ob-Navigator-submenu">
+      <li id="Ob-Navigator-top">
+        <button type="button" data-aurora-back-top th:aria-label="#{aurora.action.backTop}">
+          <span class="icon-[tabler--arrow-up] h-4 w-4" aria-hidden="true"></span>
+        </button>
+        <span class="Ob-Navigator-tips" th:text="#{aurora.action.backTop}">返回顶部</span>
+      </li>
+      <li id="Ob-Navigator-theme">
+        <button type="button" data-aurora-theme-toggle th:aria-label="#{aurora.nav.theme}">
+          <span class="icon-[tabler--moon] h-4 w-4" aria-hidden="true"></span>
+        </button>
+        <span class="Ob-Navigator-tips" th:text="#{aurora.nav.theme}">主题</span>
+      </li>
+      <li id="Ob-Navigator-home">
+        <a th:href="@{/}" th:aria-label="#{aurora.nav.home}">
+          <span class="icon-[tabler--home] h-4 w-4" aria-hidden="true"></span>
+        </a>
+        <span class="Ob-Navigator-tips" th:text="#{aurora.nav.home}">首页</span>
+      </li>
+      <li id="Ob-Navigator-search">
+        <button
+          type="button"
+          data-aurora-search
+          th:attr="data-search-fallback=@{/search}"
+          th:aria-label="#{aurora.nav.search}"
+        >
+          <span class="icon-[tabler--search] h-4 w-4" aria-hidden="true"></span>
+        </button>
+        <span class="Ob-Navigator-tips" th:text="#{aurora.nav.search}">搜索</span>
+      </li>
+    </ul>
+
     <button
       type="button"
-      class="aurora-fab__ball"
+      class="Ob-Navigator-ball"
       data-aurora-fab-toggle
       aria-expanded="false"
       th:aria-label="#{aurora.nav.quickNav}"
     >
-      <span class="icon-[tabler--dots] h-4 w-4" aria-hidden="true"></span>
-      <span data-aurora-scroll-percent>0%</span>
+      <div>
+        <span class="icon-[tabler--dots] h-4 w-4" aria-hidden="true"></span>
+        <span class="text-[10px] leading-none font-bold" data-aurora-scroll-percent>0%</span>
+      </div>
     </button>
   </div>
 
-  <div class="aurora-bot" data-aurora-bot aria-hidden="true">
-    <div class="aurora-bot__head">
-      <span class="aurora-bot__eye aurora-bot__eye--l"></span>
-      <span class="aurora-bot__eye aurora-bot__eye--r"></span>
+  <div
+    id="bot-container"
+    data-aurora-bot
+    th:attr="data-tip=#{aurora.bot.tip},data-copy-tip=#{aurora.copy.notice}"
+    aria-hidden="true"
+    th:if="${theme.config.appearance?.enable_dia != false}"
+  >
+    <div id="Aurora-Dia--body">
+      <div id="Aurora-Dia--tips-wrapper">
+        <div id="Aurora-Dia--tips" class="Aurora-Dia--tips" th:text="#{aurora.bot.tip}">
+          Aurora 2.0 · Powered by Halo 2.28
+        </div>
+      </div>
+      <div id="Aurora-Dia" class="Aurora-Dia">
+        <div id="Aurora-Dia--eyes" class="Aurora-Dia--eyes">
+          <div id="Aurora-Dia--left-eye" class="Aurora-Dia--eye left"></div>
+          <div id="Aurora-Dia--right-eye" class="Aurora-Dia--eye right"></div>
+        </div>
+      </div>
+      <div class="Aurora-Dia--platform"></div>
     </div>
-    <div class="aurora-bot__tip">Aurora 2.0 · Powered by Halo 2.28</div>
   </div>
 </div>

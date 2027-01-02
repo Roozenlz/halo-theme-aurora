@@ -9,7 +9,7 @@
   </head>
   <body th:remove="tag">
     <th:block
-      th:replace="~{modules/common/banner :: banner(${null}, #{aurora.page.photos}, ${photo?.spec?.displayName ?: #messages.msg('aurora.page.photoDetail')})}"
+      th:replace="~{modules/common/banner :: banner(${theme.config.top?.photos_img}, #{aurora.page.photos}, ${photo?.spec?.displayName ?: #messages.msg('aurora.page.photoDetail')})}"
     ></th:block>
     <div
       class="aurora-container"
@@ -29,6 +29,7 @@
           th:src="${photo.spec.url}"
           th:alt="${photo.spec.displayName ?: #messages.msg('aurora.page.photoAlt')}"
           class="mx-auto max-h-[70vh] rounded-2xl object-contain"
+          decoding="async"
         />
         <p
           th:if="${not #strings.isEmpty(photo.spec.description)}"

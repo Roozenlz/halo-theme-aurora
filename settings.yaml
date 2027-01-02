@@ -19,7 +19,48 @@ spec:
             - label: 浅色 (light)
               value: light
             - label: 深色 (dark)
-              value: dark
+        - $formkit: select
+          name: profile_shape
+          id: profile_shape
+          key: profile_shape
+          label: 博主头像形态
+          help: 控制个人卡片、页脚与移动端菜单中头像的裁剪形态
+          value: diamond
+          options:
+            - label: 菱形六边形 (diamond)
+              value: diamond
+            - label: 圆形 (circle)
+              value: circle
+            - label: 圆角矩形 (rounded)
+              value: rounded
+        - $formkit: color
+          name: gradient_color_1
+          id: gradient_color_1
+          key: gradient_color_1
+          label: 主渐变起始色
+          help: 极光三色渐变第 1 色，默认 #24c6dc；深色模式用作主强调色
+          value: "#24c6dc"
+        - $formkit: color
+          name: gradient_color_2
+          id: gradient_color_2
+          key: gradient_color_2
+          label: 主渐变过渡色
+          help: 极光三色渐变第 2 色，默认 #5433ff；浅色模式用作副强调色
+          value: "#5433ff"
+        - $formkit: color
+          name: gradient_color_3
+          id: gradient_color_3
+          key: gradient_color_3
+          label: 主渐变结束色
+          help: 极光三色渐变第 3 色，默认 #ff0099；浅色模式用作主强调色
+          value: "#ff0099"
+        - $formkit: switch
+          name: enable_dia
+          id: enable_dia
+          key: enable_dia
+          label: 显示 Aurora Dia 看板娘
+          help: 在桌面端左下角显示可互动的极光小机器人装饰
+          value: true
     - group: basics
       label: 基础
       formSchema:
@@ -27,17 +68,39 @@ spec:
           name: siteStartTime
           label: 建站时间
           value: "2023-08-13"
-          help: 用于个人卡片展示建站天数
+          help: 用于页脚与个人卡片展示建站年份区间与运行天数（留空则隐藏）
         - $formkit: text
           name: icp
           label: ICP 备案
           placeholder: 请输入 ICP 备案号
-          help: 格式：皖ICP备 xxxxxxxx 号
+          help: 格式示例：皖ICP备xxxxxxxx号（留空则隐藏）
         - $formkit: text
           name: gongan
           label: 公安备案
           placeholder: 请输入公安备案号
-          help: 格式：皖公网安备 xxxxxxxx 号
+          help: 格式示例：皖公网安备xxxxxxxx号（留空则隐藏）
+        - $formkit: switch
+          name: copy_protection
+          id: copy_protection
+          key: copy_protection
+          label: 启用复制版权声明
+          help: 复制正文达到一定长度时自动附加来源链接与许可协议说明
+          value: false
+        - $formkit: text
+          if: "$get(copy_protection).value === true"
+          name: copy_license
+          id: copy_license
+          key: copy_license
+          label: 版权许可协议名称
+          placeholder: CC BY-NC-SA 4.0
+          value: CC BY-NC-SA 4.0
+        - $formkit: switch
+          name: footer_random_links
+          id: footer_random_links
+          key: footer_random_links
+          label: 页脚显示随机友链
+          help: 需已安装并启用 PluginLinks 插件；开启后在页脚展示可刷新的随机友链栏
+          value: false
     - group: top
       label: 顶部背景
       formSchema:
@@ -50,6 +113,7 @@ spec:
         - $formkit: attachment
           name: index_img
           label: 首页顶部背景图
+          help: 首页无置顶文章封面时作为顶部 Banner 默认背景图
         - $formkit: attachment
           name: archives_img
           label: 文章归档页顶部背景图
@@ -59,15 +123,24 @@ spec:
         - $formkit: attachment
           name: tag_img
           label: 标签页顶部背景图
+          help: 同时用于标签云页与标签详情页
         - $formkit: attachment
           name: category_img
           label: 分类页顶部背景图
+          help: 同时用于分类汇总页与分类详情页
         - $formkit: attachment
           name: moments_img
           label: 瞬间页顶部背景图
         - $formkit: attachment
           name: bangumis_img
           label: 追番页顶部背景图
+        - $formkit: attachment
+          name: photos_img
+          label: 图库页顶部背景图
+          help: 同时用于图库列表页与照片详情页
+        - $formkit: attachment
+          name: search_img
+          label: 搜索页顶部背景图
         - $formkit: attachment
           name: author_img
           label: 作者归档页顶部背景图
@@ -136,6 +209,13 @@ spec:
           validation: "min:1|max:4"
           min: 1
           max: 4
+        - $formkit: switch
+          name: enable_lightbox
+          id: enable_lightbox
+          key: enable_lightbox
+          label: 启用正文图片灯箱
+          help: 点击文章或单页正文中的图片可放大预览
+          value: true
     - group: nav
       label: 导航
       formSchema:
@@ -155,29 +235,97 @@ spec:
         - $formkit: group
           name: widgets
           label: 侧边栏部件组合
-          help: 可选部件：profile（站点资料）、tags（标签云）、comments（最新评论）、toc（文章目录，仅文章页有效）
+          help: 勾选需要在各页面侧边栏显示的部件（兼容旧版逗号分隔字符串配置）
           value:
-            indexWidgets: profile,tags,comments
-            postWidgets: profile,toc
-            tagWidgets: profile,tags
-            categoryWidgets: profile,tags
-            pageWidgets: profile,tags
+            indexWidgets:
+              - profile
+              - tags
+              - comments
+            postWidgets:
+              - profile
+              - toc
+            tagWidgets:
+              - profile
+              - tags
+              - categories
+            categoryWidgets:
+              - profile
+              - tags
+              - categories
+            pageWidgets:
+              - profile
+              - tags
           children:
-            - $formkit: text
+            - $formkit: checkbox
               name: indexWidgets
               label: 首页侧栏
-            - $formkit: text
+              options:
+                - label: 个人资料
+                  value: profile
+                - label: 标签云
+                  value: tags
+                - label: 分类列表
+                  value: categories
+                - label: 最新评论
+                  value: comments
+                - label: 文章目录
+                  value: toc
+            - $formkit: checkbox
               name: postWidgets
               label: 文章页侧栏
-            - $formkit: text
+              options:
+                - label: 个人资料
+                  value: profile
+                - label: 标签云
+                  value: tags
+                - label: 分类列表
+                  value: categories
+                - label: 最新评论
+                  value: comments
+                - label: 文章目录
+                  value: toc
+            - $formkit: checkbox
               name: tagWidgets
               label: 标签页侧栏
-            - $formkit: text
+              options:
+                - label: 个人资料
+                  value: profile
+                - label: 标签云
+                  value: tags
+                - label: 分类列表
+                  value: categories
+                - label: 最新评论
+                  value: comments
+                - label: 文章目录
+                  value: toc
+            - $formkit: checkbox
               name: categoryWidgets
               label: 分类页侧栏
-            - $formkit: text
+              options:
+                - label: 个人资料
+                  value: profile
+                - label: 标签云
+                  value: tags
+                - label: 分类列表
+                  value: categories
+                - label: 最新评论
+                  value: comments
+                - label: 文章目录
+                  value: toc
+            - $formkit: checkbox
               name: pageWidgets
               label: 独立页侧栏
+              options:
+                - label: 个人资料
+                  value: profile
+                - label: 标签云
+                  value: tags
+                - label: 分类列表
+                  value: categories
+                - label: 最新评论
+                  value: comments
+                - label: 文章目录
+                  value: toc
         - $formkit: group
           name: profile
           label: 个人卡片
@@ -205,12 +353,42 @@ spec:
                   label: "$value.name"
               value: []
               children:
-                - $formkit: text
+                - $formkit: select
                   name: icon
                   label: 图标标识
-                  placeholder: simple-icons:github
-                  help: 使用 Iconify 名称，如 simple-icons:github、tabler:mail、simple-icons:bilibili；留空使用默认链接图标
-                  value: ""
+                  help: 使用静态白名单图标映射，确保 Tailwind CSS 生产构建不丢失样式
+                  value: link
+                  options:
+                    - label: 默认链接
+                      value: link
+                    - label: GitHub
+                      value: github
+                    - label: Bilibili
+                      value: bilibili
+                    - label: Twitter / X
+                      value: twitter
+                    - label: 微博
+                      value: weibo
+                    - label: 知乎
+                      value: zhihu
+                    - label: 掘金
+                      value: juejin
+                    - label: 邮箱
+                      value: mail
+                    - label: RSS
+                      value: rss
+                    - label: QQ
+                      value: qq
+                    - label: 微信
+                      value: wechat
+                    - label: Telegram
+                      value: telegram
+                    - label: Discord
+                      value: discord
+                    - label: YouTube
+                      value: youtube
+                    - label: Instagram
+                      value: instagram
                 - $formkit: text
                   name: name
                   label: 名称
@@ -221,18 +399,33 @@ spec:
           name: newcommentnumber
           label: 最新评论展示条数
           value: 5
-          help: 小于等于 0 时展示 5 条
+          min: 1
+          max: 20
+          validation: "min:1|max:20"
+          help: 范围 1–20，默认 5 条
     - group: link
       label: 友链
       formSchema:
-        - $formkit: switch
-          name: linksCanvas
-          label: 显示互动友链物理画布
-          value: true
+        - $formkit: select
+          name: heroStyle
+          id: heroStyle
+          key: heroStyle
+          label: 友链顶部展示方式
+          help: 选择上游六边形滚动头像墙、互动物理碰撞画布，或关闭顶部展示区
+          value: marquee
+          options:
+            - label: 滚动头像墙 (marquee)
+              value: marquee
+            - label: 互动物理画布 (canvas)
+              value: canvas
+            - label: 关闭顶部展示 (none)
+              value: none
         - $formkit: text
           name: contact
           label: 免责声明联系邮箱
-          value: xxx@example.com
+          placeholder: name@example.com
+          help: 留空则不显示联系邮箱
+          value: ""
         - $formkit: textarea
           name: applicationFormat
           label: 友链申请格式说明
@@ -252,15 +445,8 @@ spec:
               value: commentWidget
             - label: Twikoo（需已本地托管 Twikoo 脚本）
               value: Twikoo
-        - $formkit: switch
-          if: "$get(use).value === 'Twikoo'"
-          name: twikooEnable
-          id: twikooEnable
-          key: twikooEnable
-          label: 启用 Twikoo
-          value: false
         - $formkit: group
-          if: "$get(twikooEnable).value === true"
+          if: "$get(use).value === 'Twikoo'"
           name: twikoos
           id: twikoos
           key: twikoos
@@ -272,14 +458,7 @@ spec:
               name: envId
               label: Twikoo 环境 ID 或后端 URL
               placeholder: https://your-twiko-backend.example.com
-            - $formkit: text
-              name: accessToken
-              label: Twikoo 管理员令牌（已停用）
-              help: 安全红线：主题自 2.0.0 起绝不在前端模板中输出任何 Twikoo 管理员令牌。此键仅为兼容旧配置保留，请留空；弹幕/管理员登录请仅在 Twikoo 官方安全方案下于本地浏览器自行处理。
-            - $formkit: text
-              name: mailMd5
-              label: 博主邮箱 MD5（前端不再使用）
-              help: 出于隐私与安全考虑，主题不再向前端输出邮箱哈希。
+              help: 主题仅在前端序列化 envId 与本地脚本地址，不接收或输出任何管理员令牌或邮箱哈希
     - group: code
       label: 代码块工具栏
       formSchema:
@@ -338,6 +517,9 @@ spec:
           key: height_limit
           if: "$get(enable_height_limit).value === true"
           value: 300
+          min: 120
+          max: 2000
+          validation: "min:120|max:2000"
           label: 折叠高度阈值 (px)
         - $formkit: select
           name: theme_light
@@ -363,6 +545,8 @@ spec:
               label: One Dark
             - value: dracula
               label: Dracula
+            - value: tokyo-night
+              label: Tokyo Night
     - group: seo
       label: SEO 与结构化数据
       formSchema:
@@ -381,7 +565,8 @@ spec:
         - $formkit: text
           name: moments_title
           label: 瞬间页面顶部文字
-          value: 我的瞬间
+          placeholder: 留空使用多语言默认值
+          value: ""
     - group: other
       label: 错误页文案
       formSchema:
@@ -389,17 +574,19 @@ spec:
           name: error_404
           label: 404 页面
           value:
-            subtitle: 看起来您要查找的页面不再在这里。
+            subtitle: ""
           children:
             - $formkit: text
               name: subtitle
               label: 副标题
+              placeholder: 留空使用多语言默认值
         - $formkit: group
           name: error_500
           label: 500 页面
           value:
-            subtitle: 服务器内部出现错误，请稍后再试
+            subtitle: ""
           children:
             - $formkit: text
               name: subtitle
               label: 副标题
+              placeholder: 留空使用多语言默认值

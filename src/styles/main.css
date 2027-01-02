@@ -4,99 +4,10 @@
  * Copyright (c) 2021 Auroral-UI / Benny Guo) and implemented natively for Halo.
  * ========================================================================== */
 
-:root {
-  --aurora-font-sans: "Rubik", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
-  --aurora-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --aurora-gradient: linear-gradient(130deg, #24c6dc 0%, #5433ff 41.07%, #ff0099 76.05%);
-  --aurora-gradient-soft: linear-gradient(130deg, rgba(36, 198, 220, 0.18), rgba(84, 51, 255, 0.14), rgba(255, 0, 153, 0.12));
-  --aurora-strong-gradient: linear-gradient(62deg, #188bfd 0%, #a03bff 100%);
-
-  --aurora-page-bg: #f1f3f9;
-  --aurora-page-bg-alt: #fafafa;
-  --aurora-text: #333333;
-  --aurora-heading: #222222;
-  --aurora-heading-sub: #2b3445;
-  --aurora-text-dim: #6b7280;
-  --aurora-text-faint: #9ca3af;
-  --aurora-card: #ffffff;
-  --aurora-card-solid: #ffffff;
-  --aurora-surface-soft: rgba(233, 55, 150, 0.06);
-  --aurora-border: rgba(17, 24, 39, 0.08);
-  --aurora-shadow: 0 20px 25px -5px rgba(232, 57, 255, 0.06), 0 10px 10px -5px rgba(53, 11, 59, 0.1);
-  --aurora-shadow-hover: 0 24px 40px -12px rgba(84, 51, 255, 0.2), 0 12px 20px -10px rgba(36, 198, 220, 0.15);
-  --aurora-accent: #e93796;
-  --aurora-accent-cyan: #0ea5c4;
-  --aurora-accent-pink: #e93796;
-  --aurora-accent-sub: #547ce7;
-  --aurora-link: #db4d52;
-  --aurora-bg-accent-55: rgba(244, 86, 157, 0.55);
-  --aurora-bg-sub-accent-55: rgba(13, 185, 215, 0.45);
-  --aurora-banner-cover: linear-gradient(180deg, rgba(241, 243, 249, 0) 0%, rgba(241, 243, 249, 0.12) 28%, rgba(241, 243, 249, 0.55) 58%, rgba(241, 243, 249, 0.92) 86%, #f1f3f9 100%);
-  --aurora-cover-fade: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.06) 32%, rgba(255, 255, 255, 0.52) 68%, rgba(255, 255, 255, 0.94) 92%, #ffffff 100%);
-  --aurora-topbar-stuck-bg: rgba(241, 243, 249, 0.82);
-  --aurora-topbar-stuck-text: #1f2937;
-  --aurora-code-bg: #1e2230;
-  --aurora-code-text: #e2e8f0;
-  --aurora-cover-fade-hz: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.25) 35%, rgba(255, 255, 255, 0.88) 78%, #ffffff 100%);
-  --aurora-feature-plate-bg: #ffffff;
-  --aurora-radius-card: 1rem;
-  --aurora-radius-pill: 0.75rem;
-  --aurora-radius-sm: 0.5rem;
-
-  /* Halo SearchWidget theme variables (Aurora palette + upstream modal geometry) */
-  --halo-search-widget-base-rounded: 1rem;
-  --halo-search-widget-base-border-radius: 0.65rem;
-  --halo-search-widget-primary-color: #e93796;
-  --halo-search-widget-base-bg-color: #212121;
-  --halo-search-widget-modal-bg-color: #212121;
-  --halo-search-widget-color-modal-content-bg: #212121;
-  --halo-search-widget-hit-bg-color: #2a2a2a;
-  --halo-search-widget-color-result-item-bg: #2a2a2a;
-  --halo-search-widget-content-color: #e5e7eb;
-  --halo-search-widget-color-form-input: #ffffff;
-  --halo-search-widget-muted-color: #9ca3af;
-  --halo-search-widget-color-modal-layer: rgba(10, 8, 20, 0.55);
-  --halo-search-widget-modal-layer-color: rgba(13, 11, 18, 0.6);
-  --halo-search-widget-divider-color: rgba(255, 255, 255, 0.08);
-  --halo-search-widget-color-form-divider: rgba(255, 255, 255, 0.08);
-  --halo-search-widget-kbd-border-color: rgba(255, 255, 255, 0.16);
-  --halo-search-widget-color-command-kbd-border: rgba(255, 255, 255, 0.16);
-}
-
-html[data-theme="dark"] {
-  --aurora-page-bg: #1a1a1a;
-  --aurora-page-bg-alt: #0d0b12;
-  --aurora-text: #bebebe;
-  --aurora-heading: #f3f4f6;
-  --aurora-heading-sub: #cbdbe5;
-  --aurora-text-dim: #9ca3af;
-  --aurora-text-faint: #6d6d6d;
-  --aurora-card: #212121;
-  --aurora-card-solid: #212121;
-  --aurora-surface-soft: rgba(15, 182, 214, 0.1);
-  --aurora-border: rgba(255, 255, 255, 0.06);
-  --aurora-shadow: 0 20px 25px -5px rgba(11, 42, 59, 0.35), 0 10px 10px -5px rgba(11, 42, 59, 0.14);
-  --aurora-shadow-hover: 0 24px 44px -12px rgba(0, 0, 0, 0.55), 0 0 28px -12px rgba(15, 182, 214, 0.25);
-  --aurora-accent: #0fb6d6;
-  --aurora-accent-cyan: #0fb6d6;
-  --aurora-accent-pink: #f4569d;
-  --aurora-accent-sub: #f4569d;
-  --aurora-link: #6bcafb;
-  --aurora-bg-accent-55: rgba(13, 185, 215, 0.55);
-  --aurora-bg-sub-accent-55: rgba(244, 86, 157, 0.5);
-  --aurora-strong-gradient: linear-gradient(62deg, #87c2fd 0%, #dcb9fc 100%);
-  --aurora-banner-cover: linear-gradient(180deg, rgba(26, 26, 26, 0) 0%, rgba(26, 26, 26, 0.14) 30%, rgba(26, 26, 26, 0.6) 62%, rgba(26, 26, 26, 0.94) 88%, #1a1a1a 100%);
-  --aurora-cover-fade: linear-gradient(180deg, rgba(33, 33, 33, 0) 0%, rgba(33, 33, 33, 0.05) 30%, rgba(33, 33, 33, 0.55) 68%, rgba(33, 33, 33, 0.95) 92%, #212121 100%);
-  --aurora-cover-fade-hz: linear-gradient(90deg, rgba(33, 33, 33, 0) 0%, rgba(33, 33, 33, 0.25) 35%, rgba(33, 33, 33, 0.85) 78%, #212121 100%);
-  --aurora-code-bg: #15181e;
-  --aurora-topbar-stuck-bg: rgba(26, 26, 26, 0.8);
-  --aurora-topbar-stuck-text: #f3f4f6;
-  --aurora-feature-plate-bg: #181818;
-  --aurora-code-text: #dbe4ff;
-  --halo-search-widget-base-bg-color: #212121;
-  --halo-search-widget-color-modal-content-bg: #212121;
-  --halo-search-widget-primary-color: #0fb6d6;
-}
+/* Design tokens live in src/styles/tokens.css (loaded before main.css).
+ * Do not redeclare :root or html[data-theme="dark"] here so user-configured
+ * gradient_color_1/2/3, dynamic --text-accent/--text-sub-accent, and
+ * 16-stop smooth gradient masks remain the single source of truth. */
 
 @layer base {
   *,
@@ -439,7 +350,7 @@ html[data-theme="dark"] {
     transition: transform 0.4s ease;
   }
   .aurora-brand:hover {
-    transform: scale(1.06);
+    transform: scale(1.1);
     color: inherit;
   }
   .aurora-brand img {
@@ -908,7 +819,7 @@ html[data-theme="dark"] {
     background: var(--aurora-card);
     box-shadow: var(--aurora-shadow);
     overflow: hidden;
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    transition: transform 0.2s ease-in-out, box-shadow 0.25s ease;
   }
   .aurora-card:hover {
     transform: scale(1.015);
@@ -984,10 +895,6 @@ html[data-theme="dark"] {
     height: 100%;
     object-fit: cover;
     margin: 0;
-    transition: transform 0.45s ease;
-  }
-  .aurora-card:hover .aurora-card__media img {
-    transform: scale(1.04);
   }
   .aurora-badge {
     display: inline-flex;
@@ -1790,7 +1697,6 @@ html[data-theme="dark"] {
   }
   .aurora-pagination a.aurora-pagination__item:hover {
     color: var(--aurora-accent);
-    transform: translateY(-2px);
   }
   .aurora-pagination__item.is-active {
     color: var(--aurora-accent);
@@ -1802,18 +1708,7 @@ html[data-theme="dark"] {
     background: transparent;
   }
   .aurora-pagination__nav span {
-    display: none;
     font-weight: 700;
-  }
-  @media (hover: hover) and (min-width: 768px) {
-    .aurora-pagination__nav span {
-      display: inline;
-      margin-left: 0.25rem;
-    }
-    .aurora-pagination__nav--next span {
-      margin-left: 0;
-      margin-right: 0.25rem;
-    }
   }
 
   /* Links */
@@ -1882,7 +1777,7 @@ html[data-theme="dark"] {
     background: var(--aurora-card);
     overflow: hidden;
     box-shadow: var(--aurora-shadow);
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    transition: transform 0.2s ease-in-out, box-shadow 0.25s ease;
   }
   .aurora-link-card:hover {
     transform: scale(1.015);
@@ -1977,7 +1872,7 @@ html[data-theme="dark"] {
     overflow: hidden;
     background: var(--aurora-card);
     box-shadow: var(--aurora-shadow);
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    transition: transform 0.2s ease-in-out, box-shadow 0.25s ease;
   }
   .aurora-bangumi-card:hover {
     transform: scale(1.02);
@@ -2173,7 +2068,7 @@ html[data-theme="dark"] {
     box-shadow: var(--aurora-shadow);
     padding: 1.25rem 1.5rem 1.35rem;
     overflow: hidden;
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    transition: transform 0.2s ease-in-out, box-shadow 0.25s ease;
     border-top: 3px solid transparent;
     background-image: linear-gradient(var(--aurora-card), var(--aurora-card)), var(--aurora-gradient);
     background-origin: border-box;

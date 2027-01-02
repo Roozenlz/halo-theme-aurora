@@ -54,6 +54,7 @@ export function buildRecentCommentNode(input: {
   relativeTime?: string;
   url?: string;
   fallbackAvatar: string;
+  anonymousLabel?: string;
 }): HTMLLIElement {
   const li = document.createElement("li");
   li.className = "flex items-start gap-3 py-2.5 border-b border-[var(--aurora-border)] last:border-b-0";
@@ -77,7 +78,7 @@ export function buildRecentCommentNode(input: {
   head.className = "flex items-center justify-between gap-2";
   const nick = document.createElement("strong");
   nick.className = "text-[var(--aurora-heading)] truncate";
-  nick.textContent = (input.nick || "匿名访客").slice(0, 40);
+  nick.textContent = (input.nick || input.anonymousLabel || "Guest").slice(0, 40);
   const time = document.createElement("span");
   time.className = "text-[var(--aurora-text-dim)] shrink-0";
   time.textContent = (input.relativeTime || "").slice(0, 24);
@@ -120,8 +121,9 @@ export function initComments(): void {
         if (!Array.isArray(items)) return;
         list.replaceChildren();
         const fallback = list.dataset.fallbackAvatar || "/themes/theme-aurora/assets/img/logo.png";
+        const anonymousLabel = list.dataset.anonymousLabel || "Guest";
         for (const item of items) {
-          list.appendChild(buildRecentCommentNode({ ...item, fallbackAvatar: fallback }));
+          list.appendChild(buildRecentCommentNode({ ...item, fallbackAvatar: fallback, anonymousLabel }));
         }
       });
     })

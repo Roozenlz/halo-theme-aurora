@@ -1,0 +1,33 @@
+<div
+  xmlns:th="https://www.thymeleaf.org"
+  class="aurora-widget"
+  th:fragment="categories"
+  th:with="catList=${auroraAllCategories != null ? auroraAllCategories : categoryFinder.listAll()}"
+>
+  <h2 class="aurora-widget__title">
+    <span class="icon-[tabler--folder] h-4 w-4" aria-hidden="true"></span>
+    <span th:text="#{aurora.widget.categories}">分类目录</span>
+  </h2>
+  <ul
+    class="aurora-sidebar-categories m-0 list-none space-y-1.5 p-0"
+    th:if="${catList != null and not #lists.isEmpty(catList)}"
+  >
+    <li th:each="c : ${catList}" th:if="${c != null and c.spec != null}">
+      <a
+        class="aurora-sidebar-category flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-sm transition hover:opacity-70"
+        th:href="@{${c.status.permalink}}"
+      >
+        <span class="truncate" th:text="${c.spec.displayName}"></span>
+        <small
+          class="text-xs text-[var(--aurora-text-dim)]"
+          th:text="${c.status.visiblePostCount ?: c.status.postCount ?: 0}"
+        ></small>
+      </a>
+    </li>
+  </ul>
+  <p
+    class="m-0 text-xs text-[var(--aurora-text-dim)]"
+    th:if="${catList == null or #lists.isEmpty(catList)}"
+    th:text="#{aurora.page.empty}"
+  ></p>
+</div>
