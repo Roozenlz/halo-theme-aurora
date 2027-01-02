@@ -12,6 +12,7 @@ import os from "node:os";
 import path from "node:path";
 import process from "node:process";
 import readline from "node:readline";
+import { fileURLToPath } from "node:url";
 
 const API_BASE_PATH = "/apis/console.api.worktree.roozen.top/v1alpha1";
 const REQUEST_TIMEOUT_MS = 20_000;
@@ -198,7 +199,7 @@ function maskSecret(val) {
 }
 
 function normalizeBaseUrl(rawUrl) {
-  const trimmed = String(rawUrl || "").trim().replace(/\/+$/, "");
+  const trimmed = String(rawUrl || "").trim();
   let parsed;
   try {
     parsed = new URL(trimmed);
@@ -208,7 +209,8 @@ function normalizeBaseUrl(rawUrl) {
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
     throw new Error(`Unsupported URL protocol: ${parsed.protocol}`);
   }
-  return parsed.origin;
+  const cleanPath = parsed.pathname.replace(/\/+$/, "");
+  return cleanPath && cleanPath !== "/" ? `${parsed.origin}${cleanPath}` : parsed.origin;
 }
 
 function buildHeadersFromAuth(auth) {
@@ -218,7 +220,7 @@ function buildHeadersFromAuth(auth) {
   if (auth.authType === "cookie") {
     return { Cookie: auth.cookie };
   }
-  const encoded = Buffer.from(`${auth.username || "admin"}:${auth.password || "admin"}`, "utf8").toString("base64");
+  const encoded = Buffer.from(`${auth.username || ""}:${auth.password || ""}`, "utf8").toString("base64");
   return { Authorization: `Basic ${encoded}` };
 }
 
@@ -229,7 +231,7 @@ function describeAuth(auth) {
   if (auth.authType === "cookie") {
     return { authType: "cookie", credentialPreview: maskSecret(auth.cookie) };
   }
-  return { authType: "basic", username: auth.username || "admin", credentialPreview: auth.password ? "****" : "" };
+  return { authType: "basic", username: auth.username || "", credentialPreview: auth.password ? "****" : "" };
 }
 
 function resolveConnection(opts, config) {
@@ -267,11 +269,11 @@ function resolveConnection(opts, config) {
 
   const hasEnvUser = Object.hasOwn(process.env, "HALO_USERNAME") && process.env.HALO_USERNAME !== "";
   const hasEnvPass = Object.hasOwn(process.env, "HALO_PASSWORD") && process.env.HALO_PASSWORD !== "";
-  if (hasEnvUser || hasEnvPass) {
+  if (hasEnvUser && hasEnvPass) {
     const auth = {
       authType: "basic",
-      username: process.env.HALO_USERNAME || "admin",
-      password: process.env.HALO_PASSWORD || "admin",
+      username: process.env.HALO_USERNAME,
+      password: process.env.HALO_PASSWORD,
     };
     return {
       baseUrl,
@@ -291,25 +293,23 @@ function resolveConnection(opts, config) {
       username: saved.username || "",
       password: saved.password || "",
     };
-    return {
-      baseUrl,
-      profile: profileName,
-      source: "profile",
-      auth,
-      headers: buildHeadersFromAuth(auth),
-      ...describeAuth(auth),
-    };
+    const hasCredential =
+      (auth.authType === "bearer" && Boolean(auth.token)) ||
+      (auth.authType === "cookie" && Boolean(auth.cookie)) ||
+      (auth.authType === "basic" && Boolean(auth.username) && Boolean(auth.password));
+    if (hasCredential) {
+      return {
+        baseUrl,
+        profile: profileName,
+        source: "profile",
+        auth,
+        headers: buildHeadersFromAuth(auth),
+        ...describeAuth(auth),
+      };
+    }
   }
 
-  const fallback = { authType: "basic", username: "admin", password: "admin" };
-  return {
-    baseUrl,
-    profile: null,
-    source: "default",
-    auth: fallback,
-    headers: buildHeadersFromAuth(fallback),
-    ...describeAuth(fallback),
-  };
+  throw new Error(`No Halo credentials configured. ${authRemediationHint(baseUrl)}`);
 }
 
 function authRemediationHint(baseUrl) {
@@ -616,8 +616,11 @@ function matchWorktree(items, local, opts) {
 }
 
 function buildWorktreeUrls(baseUrl, slug) {
-  const u = new URL(baseUrl);
+  const normalized = normalizeBaseUrl(baseUrl);
+  const u = new URL(normalized);
   const origin = u.origin;
+  const subPath = u.pathname.replace(/\/+$/, "");
+  const pathPrefix = subPath && subPath !== "/" ? subPath : "";
   const protocol = u.protocol;
   const portPart = u.port ? `:${u.port}` : "";
   const hostname = u.hostname.toLowerCase();
@@ -626,10 +629,14 @@ function buildWorktreeUrls(baseUrl, slug) {
   const encodedSlug = encodeURIComponent(slug);
 
   return {
-    previewUrl: isLoopback ? `${protocol}//${slug}.localhost${portPart}/` : `${origin}/?__wt=${encodedSlug}`,
-    consoleUrl: isLoopback ? `${protocol}//${slug}.localhost${portPart}/console/` : `${origin}/console/`,
-    cookieSwitchUrl: `${origin}/?__wt=${encodedSlug}`,
-    cookieClearUrl: `${origin}/?__wt=__clear__`,
+    previewUrl: isLoopback
+      ? `${protocol}//${slug}.localhost${portPart}${pathPrefix}/`
+      : `${origin}${pathPrefix}/?__wt=${encodedSlug}`,
+    consoleUrl: isLoopback
+      ? `${protocol}//${slug}.localhost${portPart}${pathPrefix}/console/`
+      : `${origin}${pathPrefix}/console/`,
+    cookieSwitchUrl: `${origin}${pathPrefix}/?__wt=${encodedSlug}`,
+    cookieClearUrl: `${origin}${pathPrefix}/?__wt=__clear__`,
     header: { "X-Halo-Worktree": slug },
   };
 }
@@ -1088,7 +1095,8 @@ async function main() {
         const result = await apiRequest(conn, "POST", "/worktrees/sync-config-all");
         emit({ baseUrl, action: "sync-config-all", result }, opts.json, (p) => {
           const r = p.result || {};
-          return `Sync all: total=${r.total ?? 0} succeeded=${r.succeeded ?? 0} failed=${r.failed ?? 0}`;
+          const unchangedPart = r.unchanged ? ` unchanged=${r.unchanged}` : "";
+          return `Sync all: total=${r.total ?? 0} succeeded=${r.succeeded ?? 0}${unchangedPart} failed=${r.failed ?? 0}`;
         });
         return;
       }
@@ -1096,9 +1104,16 @@ async function main() {
       const target = requireMatchedWorktree(listResp.items || [], local, opts);
       const name = target.metadata.name;
       const saved = await apiRequest(conn, "POST", `/worktrees/${encodeURIComponent(name)}/sync-config`);
-      const payload = { baseUrl, action: "sync-config", worktree: summarizeWorktree(saved, baseUrl) };
+      const wtObj = saved?.worktree || saved;
+      const statusLabel = saved?.status || (saved?.updated ? "UPDATED" : "");
+      const payload = {
+        baseUrl,
+        action: "sync-config",
+        ...(statusLabel ? { status: statusLabel, updated: Boolean(saved?.updated), message: saved?.message || "" } : {}),
+        worktree: summarizeWorktree(wtObj, baseUrl),
+      };
       emit(payload, opts.json, (p) =>
-        `Synced config for ${p.worktree.name} (slug=${p.worktree.slug}, mode=${p.worktree.configMode})`,
+        `Synced config for ${p.worktree.name} (slug=${p.worktree.slug}, mode=${p.worktree.configMode}${p.status ? `, status=${p.status}` : ""})`,
       );
       return;
     }
@@ -1138,7 +1153,39 @@ async function main() {
   }
 }
 
-main().catch((err) => {
-  process.stderr.write(`Error: ${err?.message || String(err)}\n`);
-  process.exitCode = 1;
-});
+function isMainModule() {
+  if (!process.argv[1]) {
+    return false;
+  }
+  try {
+    const entry = fs.realpathSync(path.resolve(process.argv[1]));
+    const self = fs.realpathSync(fileURLToPath(import.meta.url));
+    return process.platform === "win32" ? entry.toLowerCase() === self.toLowerCase() : entry === self;
+  } catch {
+    return false;
+  }
+}
+
+export {
+  API_BASE_PATH,
+  parseArgs,
+  normalizeBaseUrl,
+  resolveConnection,
+  buildHeadersFromAuth,
+  describeAuth,
+  authRemediationHint,
+  sanitizeSlug,
+  parseThemeNameFromYaml,
+  inspectLocalDir,
+  matchWorktree,
+  buildWorktreeUrls,
+  summarizeWorktree,
+  apiRequest,
+};
+
+if (isMainModule()) {
+  main().catch((err) => {
+    process.stderr.write(`Error: ${err?.message || String(err)}\n`);
+    process.exitCode = 1;
+  });
+}
